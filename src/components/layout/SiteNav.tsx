@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import TextLogo from "@/assets/images/textLogo.png";
+import TextLogo from "@/assets/images/text-logo.png";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import { DISCORD_BOT_INSTALL_URL } from "@/constants/links";

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="src/assets/images/textLogo.png" alt="GMOK" width="200" />
+  <img src="src/assets/images/text-logo.png" alt="GMOK" width="200" />
 
   <p>리그 오브 레전드 <b>내전 전적</b> 서비스의 프론트엔드</p>
 

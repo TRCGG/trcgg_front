@@ -1,5 +1,5 @@
 import Link from "next/link";
-import TextLogo from "@/assets/images/textLogo.png";
+import TextLogo from "@/assets/images/text-logo.png";
 import { DISCORD_SUPPORT_URL } from "@/constants/links";
 
 // 자식은 반드시 <a>여야 한다. Next 12의 next/link는 자식이 <span>이면 href를 렌더하지

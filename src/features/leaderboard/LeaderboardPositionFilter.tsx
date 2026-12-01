@@ -1,9 +1,9 @@
 import Image, { StaticImageData } from "next/image";
-import LaneTopLogo from "@/assets/images/laneTop.png";
-import LaneJungleLogo from "@/assets/images/laneJungle.png";
-import LaneMidLogo from "@/assets/images/laneMid.png";
-import LaneSupportLogo from "@/assets/images/laneSupport.png";
-import LaneBottomLogo from "@/assets/images/laneBottom.png";
+import LaneTopLogo from "@/assets/images/lane-top.png";
+import LaneJungleLogo from "@/assets/images/lane-jungle.png";
+import LaneMidLogo from "@/assets/images/lane-mid.png";
+import LaneSupportLogo from "@/assets/images/lane-support.png";
+import LaneBottomLogo from "@/assets/images/lane-bottom.png";
 import { Position } from "@/services/statistics";
 
 export const LANE_ICONS: Record<Exclude<Position, "ALL">, StaticImageData> = {

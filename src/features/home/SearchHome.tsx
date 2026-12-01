@@ -9,7 +9,7 @@ import SummonerSearchBox from "@/features/search/SummonerSearchBox";
 import SiteLiveTag from "@/features/statistics/SiteLiveTag";
 import useModal from "@/hooks/common/useModal";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
-import MainLogo from "@/assets/images/mainLogo.png";
+import MainLogo from "@/assets/images/main-logo.png";
 import startDiscordLogin from "@/utils/discordLogin";
 
 /** 로그인한 사용자의 `/`: 소환사 검색 화면. */

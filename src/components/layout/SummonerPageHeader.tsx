@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useRef, useState } from "react";
-import TextLogo from "@/assets/images/textLogo.png";
+import TextLogo from "@/assets/images/text-logo.png";
 import NavBar from "@/components/layout/NavBar";
 import SearchBarSmall from "@/components/form/SearchBarSmall";
 import SearchBarResultList from "@/features/search/SearchBarResultList";
