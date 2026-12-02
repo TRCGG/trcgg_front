@@ -15,8 +15,8 @@ const DonateLinkButton = () => (
       >
         <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 000-7.8z" />
       </svg>
-      <span className="text-primary3">서버 운영을 응원해 주세요</span>
-      <span aria-hidden="true" className="text-primary3">
+      <span className="text-primary2">서버 운영을 응원해 주세요</span>
+      <span aria-hidden="true" className="text-primary2">
         ·
       </span>
       <span className="text-primary2 transition-colors group-hover:text-primary1">후원하기 ›</span>

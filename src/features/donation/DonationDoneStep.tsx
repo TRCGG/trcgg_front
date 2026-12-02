@@ -8,7 +8,7 @@ const DonationDoneStep = ({ flow }: { flow: DonationFlow }) => {
     <div className="px-2 pb-2 pt-4 text-center">
       <span
         aria-hidden="true"
-        className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-blue text-blueText"
+        className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-surface-accentBg text-surface-accentText"
       >
         <svg
           width="26"

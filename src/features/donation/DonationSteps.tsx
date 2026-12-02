@@ -24,7 +24,7 @@ const DonationSteps = ({ current }: { current: DonationStep }) => {
             <span
               className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
                 isCurrent || isPast
-                  ? "border-blueText bg-blueText text-donation-onAccent"
+                  ? "border-surface-accent bg-surface-accent text-white"
                   : "border-donation-outline bg-transparent text-donation-muted"
               }`}
             >
@@ -41,7 +41,7 @@ const DonationSteps = ({ current }: { current: DonationStep }) => {
               <span
                 aria-hidden="true"
                 className={`mx-2.5 h-px min-w-3 flex-1 ${
-                  isPast ? "bg-blueText" : "bg-donation-fieldBorder"
+                  isPast ? "bg-surface-accent" : "bg-donation-fieldBorder"
                 }`}
               />
             )}
