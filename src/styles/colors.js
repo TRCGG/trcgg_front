@@ -5,6 +5,20 @@
 const colors = {
   black: "#000000",
   darkBg1: "#191B20",
+  // 사이트 전체 배경과 페이지 맨 위에서 퍼지는 빛(global.css의 --bg, --bg-glow)
+  page: {
+    bg: "#0F1114",
+    glow: "#17202D",
+  },
+  // 상단 내비게이션(메인 바·서브탭 바)
+  nav: {
+    field: "#0B0D10", // 검색창 배경, 서브탭 바 반투명 배경의 바탕색
+    fieldBorder: "#2A2E36", // 검색창 테두리, 오른쪽 구분선
+    buttonBorder: "#2E3440", // 리플레이 업로드·계정 버튼 테두리
+    barLine: "#1C1F25", // 서브탭 바 위아래 선
+    tabHover: "#151A22",
+    tabActive: "#1C2433",
+  },
   darkBg2: "#0C0D0F",
   footerBg: "#08090B",
   rankBg1: "#2C2F38",
@@ -111,12 +125,12 @@ const colors = {
   },
   // 후원(/donation). 강조는 blueText·blue를 그대로 쓴다.
   donation: {
-    card: "#111317",
-    cardBorder: "#23262D",
-    rowLine: "#1E2127",
-    field: "#0C0E12",
-    fieldBorder: "#2A2E35",
-    chip: "#15171C",
+    card: "#171A20",
+    cardBorder: "#262A32",
+    rowLine: "#23272E",
+    field: "#121519",
+    fieldBorder: "#2E333C",
+    chip: "#1C2027",
     outline: "#3A3F49",
     checkboxBorder: "#4A505A",
     heading: "#F5F8FC",
@@ -124,7 +138,6 @@ const colors = {
     muted: "#AEB5BE",
     time: "#8F96A0",
     placeholder: "#6E757E",
-    onAccent: "#08111F",
     accentSoft: "#9FD0FF",
     accentBorder: "#2B5A8F",
     error: "#FF9A90",
@@ -135,45 +148,43 @@ const colors = {
   },
   // 계정 영역(마이페이지·클랜 관리) 카드 화면. 링크·강조 글자는 blueText를 그대로 쓴다.
   surface: {
-    // 앱 배경(darkBg1)보다 한 단계 밝게 띄운다. 배경보다 어두우면 카드가 바닥에 파인 것처럼 보인다.
-    card: "#202329",
-    cardBorder: "#2E323A",
-    rowLine: "#2C3038",
-    tableHead: "#272A31",
-    rowHover: "#25282F",
-    chip: "#272A31",
-    chipBorder: "#3A3F49",
-    // 카드보다 한 단계만 어둡게 둔다. 더 진하면 입력창만 구멍처럼 튀어 보인다.
-    field: "#1A1D22",
-    hoverBorder: "#4A5567",
-    hoverBg: "#292D35",
-    riotHoverBg: "#2A3244",
-    copyHoverBg: "#30343C",
+    // 앱 배경(page.bg)보다 반 단계만 밝게 띄우고, 배경 빛과 같은 푸른 기를 살짝 섞는다.
+    // 차이가 크면 회색 판처럼 떠 보이고, 배경보다 어두우면 바닥에 파인 것처럼 보인다.
+    card: "#171A20",
+    cardBorder: "#262A32",
+    rowLine: "#23272E",
+    tableHead: "#1D2128",
+    rowHover: "#1C1F26",
+    chip: "#1F232A",
+    chipBorder: "#323741",
+    // 카드와 배경 사이 밝기. 더 진하면 입력창만 구멍처럼 튀어 보인다.
+    field: "#121519",
+    hoverBorder: "#444D5D",
+    hoverBg: "#22262E",
+    riotHoverBg: "#222B3A",
+    copyHoverBg: "#272B33",
     heading: "#F5F8FC",
     muted: "#8F96A0",
     subtle: "#AEB5BE",
     accent: "#2F6FEB",
     accentHover: "#3B7BF5",
-    accentBg: "#1B2C4D",
+    accentBg: "#172741",
     accentBorder: "#2D4672",
     // CTA 그라데이션 끝색. 카드와 같으면 패널이 비쳐 보여 한 단계 밝게 둔다.
-    ctaEnd: "#262A33",
+    ctaEnd: "#1E222A",
     accentText: "#9FCBFF",
     riotRed: "#D32936",
     // 라이엇 공식 로고 컨테이너의 오프화이트 바탕(빨간 주먹 + 밝은 사각형)
     riotOffWhite: "#F2F0EB",
     success: "#4ADE9A",
     // 카드보다 한 단계 더 띄워, 어느 화면 위에서도 눈에 들어오게 한다.
-    toast: "#2E323B",
-    toastBorder: "#454B57",
+    toast: "#262A32",
+    toastBorder: "#3B414C",
   },
   // 클랜 리더보드 카드
   leaderboard: {
-    cardBg: "#202329",
-    cardBorder: "#2E323A",
-    sub: "#7D838C",
     champName: "#B4BBC4",
-    iconBg: "#2A2D34",
+    iconBg: "#1F232A",
     medalSilver: "#C9D1DC",
     medalBronze: "#C98A5A",
     // 막대에 마우스를 올렸을 때 나머지 막대를 가라앉히는 톤
