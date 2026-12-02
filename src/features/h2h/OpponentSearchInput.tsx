@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FrequentOpponent } from "@/data/types/h2h";
 import { getFrequentOpponents } from "@/services/h2h";
+import { STALE_TIME } from "@/constants/staleTime";
 import LaneIcon from "./LaneIcon";
 
 interface Selected {
@@ -60,7 +61,7 @@ const OpponentSearchInput = ({
     queryFn: () =>
       getFrequentOpponents(guildId!, meName, { riotNameTag: meTag, q: debounced, limit: 8 }),
     enabled: open && !!guildId && !!meName && debounced.length >= 1,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   const results: FrequentOpponent[] = data ?? [];

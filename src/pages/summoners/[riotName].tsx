@@ -10,6 +10,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
 import TextCard from "@/components/ui/TextCard";
 import NoIndex from "@/components/layout/NoIndex";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const RiotProfilePage = () => {
   const router = useRouter();
@@ -23,7 +24,7 @@ const RiotProfilePage = () => {
   >({
     queryKey: ["userRecords", riotNameString, null, guildId],
     queryFn: () => getAllRecords(riotNameString, null, guildId),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled: !!riotName && !!guildId,
   });
 

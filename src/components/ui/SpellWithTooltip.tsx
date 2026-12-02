@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAllSpells, getSpellDataFromCache } from "@/utils/lolData";
 import { getSummonerSpellSprite } from "@/utils/spriteLoader";
+import { STALE_TIME } from "@/constants/staleTime";
 import Tooltip from "./Tooltip";
 import SpriteImage from "./SpriteImage";
 
@@ -25,7 +26,7 @@ const SpellWithTooltip = ({
   const { data: allSpells } = useQuery({
     queryKey: ["lol-spells"],
     queryFn: fetchAllSpells,
-    staleTime: 1000 * 60 * 60,
+    staleTime: STALE_TIME.HOUR_1,
     gcTime: 1000 * 60 * 60,
     enabled: !!spellKey,
   });

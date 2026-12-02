@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getUserStatistics, Position, DatePreset } from "@/services/statistics";
 import { UserStatistics } from "@/data/types/statistics";
 import TextCard from "@/components/ui/TextCard";
+import { STALE_TIME } from "@/constants/staleTime";
 
 type DateMode = "recent" | "season" | "range";
 type SortBy = "totalGames" | "winRate" | "kda";
@@ -94,7 +95,7 @@ const User: NextPage = () => {
         queryToMonth
       ),
     enabled: !!guildId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_5,
     structuralSharing: false,
     placeholderData: undefined,
   });

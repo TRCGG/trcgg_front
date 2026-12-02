@@ -27,6 +27,7 @@ import {
   failReasonLabel,
   uploadErrorMessage,
 } from "@/utils/replayUpload";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const UploadNotice = ({ text }: { text: string }) => (
   <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
@@ -86,7 +87,7 @@ const Replay: NextPage = () => {
     queryKey: ["replayList", guildId],
     queryFn: () => getReplayList(guildId),
     enabled: !!guildId && isLoggedIn && isMember,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   const replayList = replayListData?.slice(0, 10) ?? [];

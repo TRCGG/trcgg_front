@@ -7,6 +7,7 @@ import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { withHash } from "@/features/clanManage/riot";
 import { NextPageWithLayout } from "@/data/types/next";
 import { formatTimeAgo } from "@/utils/parseTime";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const PAGE_SIZE = 10;
 // 헤더와 행이 같은 열 폭을 써야 해서 한곳에 둔다
@@ -65,7 +66,7 @@ const MemberStatusContent = () => {
     queryKey: ["clanMembers", guildId, "all"],
     queryFn: () => getGuildMembers(guildId, { status: "all", limit: 1000 }),
     enabled: !!guildId,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
 
   const all = useMemo(() => membersQuery.data ?? [], [membersQuery.data]);

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CompetitionSummary, CompetitionStatus } from "@/data/types/competition";
 import { getCompetitions } from "@/services/competition";
+import { STALE_TIME } from "@/constants/staleTime";
 
 /**
  * 길드의 대회 목록을 조회한다.
@@ -12,7 +13,7 @@ const useCompetitions = (guildId: string, status?: CompetitionStatus) => {
     queryKey: ["competitions", guildId, status ?? "ALL"],
     queryFn: () => getCompetitions(guildId, { status }),
     enabled: !!guildId,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   return {

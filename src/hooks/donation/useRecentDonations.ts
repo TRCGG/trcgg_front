@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { DonationRecentItem } from "@/data/types/donation";
 import { getRecentDonations } from "@/services/donation";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const RECENT_LIMIT = 20;
 
@@ -9,7 +10,7 @@ const useRecentDonations = () => {
   const { data, isLoading, isError } = useQuery<DonationRecentItem[]>({
     queryKey: ["donation", "recent", "recent30", RECENT_LIMIT],
     queryFn: () => getRecentDonations(RECENT_LIMIT, "recent30"),
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   return { donations: data ?? [], isLoading, isError };
