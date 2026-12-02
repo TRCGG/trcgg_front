@@ -67,6 +67,27 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
           onMouseEnter={() => setIsDropdownOpen(true)}
           onMouseLeave={() => setIsDropdownOpen(false)}
         >
+          {!isDemo && (
+            <button
+              type="button"
+              onClick={() => router.push("/me")}
+              className="flex items-center gap-2 w-full text-left px-4 py-2 text-white hover:bg-grayHover transition-colors bg-darkBg2 text-sm whitespace-nowrap cursor-pointer"
+            >
+              <svg
+                className="w-4 h-4 shrink-0 text-blueText"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0116 0" />
+              </svg>
+              마이페이지
+            </button>
+          )}
           {canManage && (
             <button
               type="button"

@@ -133,6 +133,26 @@ const colors = {
     pending: "#F2C27B",
     pendingText: "#F2D7A8",
   },
+  // 마이페이지(/me). 링크·강조 글자는 blueText를 그대로 쓴다.
+  mypage: {
+    card: "#13161B",
+    cardBorder: "#23262D",
+    rowLine: "#1C1F25",
+    chip: "#15181D",
+    chipBorder: "#2E3440",
+    hoverBorder: "#3A4A63",
+    hoverBg: "#151A22",
+    riotHoverBg: "#1C2330",
+    copyHoverBg: "#1C2028",
+    heading: "#F5F8FC",
+    muted: "#8F96A0",
+    subtle: "#AEB5BE",
+    accent: "#2F6FEB",
+    accentHover: "#3B7BF5",
+    accentBg: "#13213A",
+    accentText: "#9FCBFF",
+    riotRed: "#D32936",
+  },
   // 클랜 리더보드 카드
   leaderboard: {
     cardBg: "#202329",
