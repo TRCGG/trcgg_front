@@ -47,7 +47,7 @@ const RiotAccountPicker = ({
   if (selected) {
     return (
       <div className="flex flex-col gap-1.5">
-        <div className="flex h-[38px] items-center gap-2 rounded border border-border2 bg-darkBg1 px-3">
+        <div className="flex h-[38px] items-center gap-2 rounded-lg border border-surface-chipBorder bg-surface-chip px-3">
           <span className="truncate text-sm text-primary1">
             {selected.riotName}
             <span className="text-primary3">#{selected.riotNameTag}</span>
@@ -81,7 +81,7 @@ const RiotAccountPicker = ({
 
   return (
     <div ref={containerRef} className="relative">
-      <div className="flex h-[38px] items-center gap-2 rounded border border-border2 bg-darkBg1 px-3">
+      <div className="flex h-[38px] items-center gap-2 rounded-lg border border-surface-chipBorder bg-surface-chip px-3">
         <svg
           className="h-4 w-4 shrink-0 text-primary3"
           viewBox="0 0 24 24"
@@ -108,7 +108,7 @@ const RiotAccountPicker = ({
       </div>
 
       {focused && draft.trim().length >= 2 && results.length > 0 && (
-        <div className="absolute z-20 mt-1 max-h-[240px] w-full overflow-y-auto rounded border border-border2 bg-darkBg2 shadow-xl">
+        <div className="absolute z-20 mt-1 max-h-[240px] w-full overflow-y-auto rounded-xl border border-surface-cardBorder bg-surface-card shadow-xl">
           {results.map((player) => (
             <button
               type="button"
@@ -117,7 +117,7 @@ const RiotAccountPicker = ({
                 onSelect(player);
                 setFocused(false);
               }}
-              className="flex w-full items-center gap-2 border-b border-cardBorder px-3 py-2 text-left last:border-0 hover:bg-grayHover"
+              className="flex w-full items-center gap-2 border-b border-surface-cardBorder px-3 py-2 text-left last:border-0 hover:bg-surface-hoverBg"
             >
               <span className="truncate text-sm text-primary1">{player.riotName}</span>
               <span className="text-xs text-primary3">#{player.riotNameTag}</span>

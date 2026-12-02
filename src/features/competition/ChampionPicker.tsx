@@ -82,14 +82,14 @@ const ChampionPicker = ({ champions, value, onChange, disabled = false }: Props)
                   setOpenSlot(isOpen ? null : slot);
                   setQuery("");
                 }}
-                className={`flex h-10 min-w-0 flex-1 items-center gap-2 rounded border bg-darkBg1 px-2.5 text-left ${
-                  isOpen ? "border-blueText" : "border-border2"
+                className={`flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border bg-surface-chip px-2.5 text-left ${
+                  isOpen ? "border-blueText" : "border-surface-cardBorder"
                 }`}
               >
                 {champion ? (
                   <ChampionIcon champion={champion} size={24} />
                 ) : (
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-dashed border-border2 bg-darkBg2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-xl border border-dashed border-surface-cardBorder bg-surface-card">
                     <svg
                       className="h-3 w-3"
                       viewBox="0 0 24 24"
@@ -125,12 +125,12 @@ const ChampionPicker = ({ champions, value, onChange, disabled = false }: Props)
       </div>
 
       {openSlot !== null && (
-        <div className="absolute z-20 mt-1 w-full rounded border border-border2 bg-darkBg2 shadow-xl">
+        <div className="absolute z-20 mt-1 w-full rounded-xl border border-surface-cardBorder bg-surface-card shadow-xl">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="챔피언 이름 검색"
-            className="w-full border-b border-border2 bg-transparent px-3 py-2 text-sm text-primary1 outline-none"
+            className="w-full border-b border-surface-cardBorder bg-transparent px-3 py-2 text-sm text-primary1 outline-none"
           />
           <div className="max-h-[240px] overflow-y-auto">
             {candidates.length === 0 ? (
@@ -143,7 +143,7 @@ const ChampionPicker = ({ champions, value, onChange, disabled = false }: Props)
                   type="button"
                   key={champion.id}
                   onClick={() => setSlot(openSlot, champion.champNameEng)}
-                  className="flex w-full items-center gap-2 border-b border-cardBorder px-3 py-2 text-left last:border-0 hover:bg-grayHover"
+                  className="flex w-full items-center gap-2 border-b border-surface-cardBorder px-3 py-2 text-left last:border-0 hover:bg-surface-hoverBg"
                 >
                   <ChampionIcon champion={champion} size={22} />
                   <span className="truncate text-[13px] text-primary1">{champion.champName}</span>

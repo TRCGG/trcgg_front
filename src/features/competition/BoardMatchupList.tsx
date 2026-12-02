@@ -109,7 +109,7 @@ const Score = ({
   right: number;
   large?: boolean;
 }) => (
-  <span className={`font-bold tabular-nums ${large ? "text-[28px]" : "text-xl"}`}>
+  <span className={`font-semibold tabular-nums ${large ? "text-[28px]" : "text-xl"}`}>
     <span className={scoreClass(left, right)}>{left}</span>
     <span className="mx-2 text-primary3">:</span>
     <span className={scoreClass(right, left)}>{right}</span>
@@ -133,7 +133,7 @@ const GameList = ({ games, guildId }: { games: CompetitionMatchTeamItem[]; guild
 );
 
 const SELECT_CLASS =
-  "h-9 min-w-0 flex-1 rounded border border-border2 bg-darkBg1 px-3 text-[13px] text-primary1 outline-none focus:border-blueText2 sm:w-44 sm:flex-none";
+  "h-9 min-w-0 flex-1 rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-[13px] text-primary1 outline-none focus:border-blueText2 sm:w-44 sm:flex-none";
 
 const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
   const [teamA, setTeamA] = useState<number | null>(null);
@@ -171,7 +171,7 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
     if (isHeadToHead) {
       if (!headToHead) {
         return (
-          <div className="rounded border border-border2 bg-darkBg2 py-11 text-center text-[13px] text-primary3">
+          <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-primary3">
             {nameOf(teamA)} vs {nameOf(teamB)} 맞대결 기록이 없습니다
           </div>
         );
@@ -179,13 +179,13 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
       const splits = splitByType(headToHead);
       return (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col items-center gap-4 rounded-lg border border-blueText2 bg-darkBg2 px-4 py-6">
+          <div className="flex flex-col items-center gap-4 rounded-lg border border-blueText2 bg-surface-card px-4 py-6">
             <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-4">
-              <span className="truncate text-right text-lg font-bold text-primary1">
+              <span className="truncate text-right text-lg font-semibold text-primary1">
                 {headToHead.left.name}
               </span>
               <Score left={headToHead.left.wins} right={headToHead.right.wins} large />
-              <span className="truncate text-lg font-bold text-primary1">
+              <span className="truncate text-lg font-semibold text-primary1">
                 {headToHead.right.name}
               </span>
             </div>
@@ -195,7 +195,7 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
                 return (
                   <span
                     key={split.type}
-                    className="inline-flex items-center gap-2 rounded-full border border-border2 bg-darkBg1 px-3 py-1 text-xs text-primary2"
+                    className="inline-flex items-center gap-2 rounded-full border border-surface-chipBorder bg-surface-chip px-3 py-1 text-xs text-primary2"
                   >
                     <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} aria-hidden="true" />
                     {meta.label}
@@ -206,7 +206,7 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
                 );
               })}
               {headToHead.unknown > 0 && (
-                <span className="rounded-full border border-border2 bg-darkBg1 px-3 py-1 text-xs text-primary3">
+                <span className="rounded-full border border-surface-chipBorder bg-surface-chip px-3 py-1 text-xs text-primary3">
                   승패 미상 {headToHead.unknown}
                 </span>
               )}
@@ -219,7 +219,7 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
 
     if (visible.length === 0) {
       return (
-        <div className="rounded border border-border2 bg-darkBg2 py-11 text-center text-[13px] text-primary3">
+        <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-primary3">
           {teamA !== null || teamB !== null
             ? `${nameOf(teamA ?? teamB)}의 대진 기록이 없습니다`
             : "양 팀이 모두 배정된 경기가 없습니다"}
@@ -238,11 +238,11 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
                 type="button"
                 onClick={() => setOpenKey(isOpen ? null : matchup.key)}
                 aria-expanded={isOpen}
-                className={`grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg border bg-darkBg2 px-4 py-3.5 text-left transition-opacity hover:opacity-90 ${
-                  isOpen ? "border-blueText2" : "border-border2"
+                className={`grid w-full grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-lg border bg-surface-card px-4 py-3.5 text-left transition-opacity hover:opacity-90 ${
+                  isOpen ? "border-blueText2" : "border-surface-cardBorder"
                 }`}
               >
-                <span className="truncate text-right text-[15px] font-bold text-primary1">
+                <span className="truncate text-right text-[15px] font-semibold text-primary1">
                   {left.name}
                 </span>
                 <span className="flex flex-col items-center gap-0.5">
@@ -252,10 +252,12 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
                     {matchup.unknown > 0 && ` · 승패 미상 ${matchup.unknown}`}
                   </span>
                 </span>
-                <span className="truncate text-[15px] font-bold text-primary1">{right.name}</span>
+                <span className="truncate text-[15px] font-semibold text-primary1">
+                  {right.name}
+                </span>
               </button>
               {isOpen && (
-                <div className="border-l-2 border-border2 pl-3">
+                <div className="border-l-2 border-surface-cardBorder pl-3">
                   <GameList games={matchup.games} guildId={guildId} />
                 </div>
               )}
@@ -268,7 +270,7 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border2 bg-darkBg2 px-3 py-2.5 sm:px-4">
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-surface-cardBorder bg-surface-card px-3 py-2.5 sm:px-4">
         <span className="mr-1 text-xs text-primary2">팀 선택</span>
         <select
           aria-label="팀 A"
@@ -291,7 +293,7 @@ const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
           }}
           disabled={teamA === null && teamB === null}
           aria-label="두 팀 순서 바꾸기"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-border2 bg-darkBg1 text-primary2 hover:text-primary1 disabled:opacity-40"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-surface-chipBorder bg-surface-chip text-primary2 hover:text-primary1 disabled:opacity-40"
         >
           <svg
             className="h-4 w-4"

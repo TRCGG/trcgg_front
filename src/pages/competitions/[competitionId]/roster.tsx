@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
 import TextCard from "@/components/ui/TextCard";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -45,7 +44,6 @@ const RosterPage: NextPage = () => {
 
   const invalidateCompetitions = useInvalidateCompetitions();
   const {
-    headerProps,
     memberGuildId: guildId,
     isMember,
     hasOwnGuild,
@@ -102,9 +100,9 @@ const RosterPage: NextPage = () => {
   };
 
   const renderEditor = () => (
-    <div className="flex flex-col gap-3.5 rounded border border-border2 bg-darkBg2 p-5">
+    <div className="flex flex-col gap-3.5 rounded-xl border border-surface-cardBorder bg-surface-card p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[15px] font-bold text-primary1">팀 편성</span>
+        <span className="text-[15px] font-semibold text-primary1">팀 편성</span>
         <span className="text-xs text-primary2">
           배치 {draft.placedCount} / {applicants.length}
         </span>
@@ -169,7 +167,7 @@ const RosterPage: NextPage = () => {
             onClick={draft.addTeam}
             disabled={!draft.canAddTeam}
             title={draft.canAddTeam ? undefined : "한 대회에 팀은 20개까지입니다"}
-            className="flex min-h-[112px] items-center justify-center gap-2 rounded border border-dashed border-border2 bg-rankBg3 text-[13px] text-primary3 hover:text-primary1 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[112px] items-center justify-center gap-2 rounded-lg border border-dashed border-surface-cardBorder bg-surface-rowHover text-[13px] text-primary3 hover:text-primary1 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <svg
               className="h-[15px] w-[15px]"
@@ -188,12 +186,12 @@ const RosterPage: NextPage = () => {
       </div>
 
       {errorMsg && (
-        <div className="rounded border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
+        <div className="rounded-lg border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
           {errorMsg}
         </div>
       )}
       {savedAt && !errorMsg && (
-        <div className="rounded border border-border2 bg-darkBg1 px-3.5 py-3 text-sm text-neonGreen">
+        <div className="rounded-lg border border-surface-chipBorder bg-surface-chip px-3.5 py-3 text-sm text-neonGreen">
           {savedAt}에 저장했습니다.
         </div>
       )}
@@ -202,7 +200,7 @@ const RosterPage: NextPage = () => {
         <button
           type="button"
           onClick={() => router.push(`/competitions/${validId}`)}
-          className="h-[38px] rounded border border-border2 bg-darkBg1 px-4 text-sm text-primary2"
+          className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary2"
         >
           취소
         </button>
@@ -210,7 +208,7 @@ const RosterPage: NextPage = () => {
           type="button"
           onClick={draft.clearAll}
           disabled={locked}
-          className="h-[38px] rounded border border-border2 bg-darkBg1 px-4 text-sm text-primary1 disabled:opacity-40"
+          className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary1 disabled:opacity-40"
         >
           전체 비우기
         </button>
@@ -218,7 +216,7 @@ const RosterPage: NextPage = () => {
           type="button"
           onClick={handleSave}
           disabled={locked || saveMutation.isPending}
-          className="ml-auto h-[38px] rounded bg-bluePrimary px-5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto h-[38px] rounded-lg bg-surface-accent hover:bg-surface-accentHover px-5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saveMutation.isPending ? "저장 중..." : "로스터 확정"}
         </button>
@@ -238,7 +236,7 @@ const RosterPage: NextPage = () => {
     return (
       <>
         {locked && (
-          <div className="flex items-center gap-2.5 rounded border border-border2 bg-darkBg2 px-4 py-3">
+          <div className="flex items-center gap-2.5 rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-3">
             <svg
               className="h-4 w-4 shrink-0 text-primary2"
               viewBox="0 0 24 24"
@@ -268,8 +266,6 @@ const RosterPage: NextPage = () => {
         <title>로스터 편성 - GMOK</title>
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
-        <SummonerPageHeader {...headerProps} />
-
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <Link href={validId === null ? "/competitions" : `/competitions/${validId}`}>
             <a className="self-start text-[13px] text-primary2 hover:text-primary1">
@@ -277,10 +273,10 @@ const RosterPage: NextPage = () => {
             </a>
           </Link>
           <div>
-            <h1 className="text-[22px] font-light text-primary1">
+            <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
               {competition ? `${competition.name} · ` : ""}로스터 편성
             </h1>
-            <p className="mt-1 text-xs text-primary2">
+            <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
               승인된 참가자 명단으로 팀을 편성합니다. 저장하면 화면의 구성이 그대로 반영되고, 빠진
               팀은 삭제됩니다.
             </p>

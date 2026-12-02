@@ -44,11 +44,11 @@ const CompetitionCard = ({ competition, isManager }: Props) => {
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") openBoard();
       }}
-      className="flex cursor-pointer items-center gap-4 rounded border border-border2 bg-darkBg2 px-4 py-4 hover:border-blueText2 sm:gap-5 sm:px-5"
+      className="flex cursor-pointer items-center gap-4 rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-4 hover:border-surface-hoverBorder sm:gap-5 sm:px-5"
     >
       <div
-        className={`hidden h-14 w-14 shrink-0 items-center justify-center rounded text-xl font-bold sm:flex ${
-          isClosed ? "bg-rankBg2 text-primary3" : "bg-blueText/10 text-blueText"
+        className={`hidden h-14 w-14 shrink-0 items-center justify-center rounded text-xl font-semibold sm:flex ${
+          isClosed ? "bg-surface-tableHead text-primary3" : "bg-blueText/10 text-blueText"
         }`}
       >
         {competitionInitial(competition.name)}
@@ -56,9 +56,9 @@ const CompetitionCard = ({ competition, isManager }: Props) => {
 
       <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[17px] font-bold text-primary1">{competition.name}</span>
+          <span className="text-[17px] font-semibold text-primary1">{competition.name}</span>
           <span
-            className={`rounded px-2 py-0.5 text-[11px] font-bold ${status.textClass} ${status.bgClass}`}
+            className={`rounded px-2 py-0.5 text-[11px] font-semibold ${status.textClass} ${status.bgClass}`}
           >
             {status.label}
           </span>
@@ -67,7 +67,7 @@ const CompetitionCard = ({ competition, isManager }: Props) => {
           <span>
             참가 <span className="text-primary1">{formatParticipants(competition)}</span>
           </span>
-          <span className="text-border2">|</span>
+          <span className="text-surface-chipBorder">|</span>
           <span>{formatGameSummary(competition)}</span>
         </div>
       </div>
@@ -77,7 +77,7 @@ const CompetitionCard = ({ competition, isManager }: Props) => {
           <button
             type="button"
             onClick={go("/apply")}
-            className="h-9 rounded bg-bluePrimary px-3.5 text-[13px] text-white"
+            className="h-9 rounded-lg bg-surface-accent hover:bg-surface-accentHover px-3.5 text-[13px] text-white"
           >
             참가 신청
           </button>
@@ -86,10 +86,10 @@ const CompetitionCard = ({ competition, isManager }: Props) => {
           <button
             type="button"
             onClick={go("/applications")}
-            className={`h-9 whitespace-nowrap rounded border bg-darkBg1 px-3.5 text-[13px] ${
+            className={`h-9 whitespace-nowrap rounded-lg border bg-surface-chip px-3.5 text-[13px] ${
               competition.pendingCount > 0
                 ? "border-blueText text-blueText"
-                : "border-border2 text-primary1"
+                : "border-surface-cardBorder text-primary1"
             }`}
           >
             {approvalLabel}

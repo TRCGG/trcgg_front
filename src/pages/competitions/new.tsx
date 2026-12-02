@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
 import TextCard from "@/components/ui/TextCard";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
@@ -32,7 +31,7 @@ const STATUS_OPTIONS: { value: CompetitionInitialStatus; label: string; desc: st
 ];
 
 const Notice = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex items-start gap-2.5 rounded border border-border2 bg-darkBg1 px-3.5 py-3">
+  <div className="flex items-start gap-2.5 rounded-lg border border-surface-chipBorder bg-surface-chip px-3.5 py-3">
     <svg
       className="mt-0.5 h-[15px] w-[15px] shrink-0 text-blueText"
       viewBox="0 0 24 24"
@@ -58,7 +57,6 @@ const CompetitionCreatePage: NextPage = () => {
 
   const invalidateCompetitions = useInvalidateCompetitions();
   const {
-    headerProps,
     memberGuildId: guildId,
     isMember,
     hasOwnGuild,
@@ -88,8 +86,8 @@ const CompetitionCreatePage: NextPage = () => {
   };
 
   const renderForm = () => (
-    <div className="flex flex-col gap-4 rounded border border-border2 bg-darkBg2 p-5">
-      <h2 className="text-[15px] font-bold text-primary1">기본 정보</h2>
+    <div className="flex flex-col gap-4 rounded-xl border border-surface-cardBorder bg-surface-card p-5">
+      <h2 className="text-[15px] font-semibold text-primary1">기본 정보</h2>
 
       <label className="flex flex-col gap-1.5" htmlFor="competition-name">
         <span className="text-xs text-primary2">대회 제목</span>
@@ -99,7 +97,7 @@ const CompetitionCreatePage: NextPage = () => {
           onChange={(e) => setName(e.target.value.slice(0, NAME_MAX))}
           onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           placeholder="예) GMOK 윈터 오픈"
-          className="h-10 rounded border border-border2 bg-darkBg1 px-3 text-[15px] text-primary1 outline-none focus:border-blueText2"
+          className="h-10 rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-[15px] text-primary1 outline-none focus:border-blueText2"
         />
         <span className="text-[11px] text-primary3">
           {trimmedName.length}/{NAME_MAX}자
@@ -115,14 +113,16 @@ const CompetitionCreatePage: NextPage = () => {
           />
           <span className="text-sm text-primary1">참가 신청 승인 필요</span>
           <span
-            className={`whitespace-nowrap rounded px-[7px] py-0.5 text-[11px] font-bold ${
-              approvalRequired ? "bg-blueText/10 text-blueText" : "bg-rankBg2 text-primary2"
+            className={`whitespace-nowrap rounded px-[7px] py-0.5 text-[11px] font-semibold ${
+              approvalRequired
+                ? "bg-blueText/10 text-blueText"
+                : "bg-surface-tableHead text-primary2"
             }`}
           >
             {approvalRequired ? "켬 · 운영진 검토" : "끔 · 전원 자동 승인"}
           </span>
         </div>
-        <p className="ml-[54px] border-l-2 border-rankBg2 pl-[11px] text-xs leading-relaxed text-primary2">
+        <p className="ml-[54px] border-l-2 border-surface-rowLine pl-[11px] text-xs leading-relaxed text-primary2">
           {approvalRequired
             ? "신청은 대기 상태로 접수되고, 운영진이 승인한 신청자만 로스터에 편성됩니다."
             : "신청이 즉시 확정됩니다. 정원 제한이 없어 신청자 전원이 참가자 명단에 들어갑니다."}
@@ -144,8 +144,8 @@ const CompetitionCreatePage: NextPage = () => {
                 key={option.value}
                 type="button"
                 onClick={() => setStatus(option.value)}
-                className={`flex flex-1 flex-col gap-1 rounded border px-3 py-2.5 text-left ${
-                  active ? "border-blueText bg-blue" : "border-border2 bg-darkBg1"
+                className={`flex flex-1 flex-col gap-1 rounded-lg border px-3 py-2.5 text-left ${
+                  active ? "border-blueText bg-blue" : "border-surface-chipBorder bg-surface-chip"
                 }`}
               >
                 <span className="flex items-center gap-[7px]">
@@ -155,7 +155,7 @@ const CompetitionCreatePage: NextPage = () => {
                     }`}
                   />
                   <span
-                    className={`text-[13px] font-bold ${active ? "text-primary1" : "text-primary2"}`}
+                    className={`text-[13px] font-semibold ${active ? "text-primary1" : "text-primary2"}`}
                   >
                     {option.label}
                   </span>
@@ -166,7 +166,7 @@ const CompetitionCreatePage: NextPage = () => {
           })}
         </div>
         {status === "IN_PROGRESS" && (
-          <div className="rounded border border-yellow/30 bg-yellow/[0.08] px-3 py-2.5">
+          <div className="rounded-lg border border-yellow/30 bg-yellow/[0.08] px-3 py-2.5">
             <span className="text-xs leading-relaxed text-yellow">
               진행중으로 만들면 참가 신청을 받지 않습니다. 이미 진행중인 대회가 있으면 생성에
               실패합니다.
@@ -188,7 +188,7 @@ const CompetitionCreatePage: NextPage = () => {
       </div>
 
       {errorMsg && (
-        <div className="rounded border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
+        <div className="rounded-lg border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
           {errorMsg}
         </div>
       )}
@@ -197,7 +197,7 @@ const CompetitionCreatePage: NextPage = () => {
         <button
           type="button"
           onClick={() => router.push("/competitions")}
-          className="h-[38px] rounded border border-border2 bg-darkBg1 px-4 text-sm text-primary2"
+          className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary2"
         >
           취소
         </button>
@@ -205,7 +205,7 @@ const CompetitionCreatePage: NextPage = () => {
           type="button"
           onClick={handleSubmit}
           disabled={!canSubmit}
-          className="ml-auto h-[38px] rounded bg-bluePrimary px-5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto h-[38px] rounded-lg bg-surface-accent hover:bg-surface-accentHover px-5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {createMutation.isPending ? "생성 중..." : "대회 생성"}
         </button>
@@ -229,15 +229,15 @@ const CompetitionCreatePage: NextPage = () => {
         <title>대회 생성 - GMOK</title>
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
-        <SummonerPageHeader {...headerProps} />
-
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <Link href="/competitions">
             <a className="self-start text-[13px] text-primary2 hover:text-primary1">← 대회 목록</a>
           </Link>
           <div>
-            <h1 className="text-[22px] font-light text-primary1">대회 생성</h1>
-            <p className="mt-1 text-xs text-primary2">
+            <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+              대회 생성
+            </h1>
+            <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
               기본 정보만 입력해 대회를 만듭니다. 팀 편성은 참가 신청이 마감된 뒤{" "}
               <span className="text-primary1">로스터 편성</span> 화면에서 진행합니다.
             </p>

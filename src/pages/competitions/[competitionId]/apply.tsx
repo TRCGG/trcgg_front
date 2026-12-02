@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
 import TextCard from "@/components/ui/TextCard";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -60,10 +59,10 @@ const Pill = ({
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className={`rounded border text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+    className={`rounded-lg border text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
       active
         ? "border-blueText bg-blueText/10 text-primary1"
-        : "border-border2 bg-darkBg1 text-primary2 hover:text-primary1"
+        : "border-surface-chipBorder bg-surface-chip text-primary2 hover:text-primary1"
     } ${className}`}
   >
     {children}
@@ -109,7 +108,6 @@ const CompetitionApplyPage: NextPage = () => {
 
   const invalidateCompetitions = useInvalidateCompetitions();
   const {
-    headerProps,
     memberGuildId: guildId,
     isMember,
     hasOwnGuild,
@@ -228,7 +226,7 @@ const CompetitionApplyPage: NextPage = () => {
 
   const renderForm = () => (
     <div className="flex flex-col items-start gap-3.5 lg:flex-row">
-      <div className="flex w-full min-w-0 flex-col gap-[18px] rounded border border-border2 bg-darkBg2 p-5">
+      <div className="flex w-full min-w-0 flex-col gap-[18px] rounded-xl border border-surface-cardBorder bg-surface-card p-5">
         <Field label="신청자 롤 아이디" required>
           <RiotAccountPicker
             guildId={guildId}
@@ -294,7 +292,7 @@ const CompetitionApplyPage: NextPage = () => {
             onChange={(e) => setAvailableTime(e.target.value.slice(0, TIME_MAX))}
             placeholder="예: 평일 8~12시, 주말 프리 / 화요일만 불가"
             disabled={inputsLocked}
-            className="h-[38px] rounded border border-border2 bg-darkBg1 px-3 text-[13px] text-primary1 outline-none focus:border-blueText2"
+            className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-[13px] text-primary1 outline-none focus:border-blueText2"
           />
         </Field>
 
@@ -350,18 +348,18 @@ const CompetitionApplyPage: NextPage = () => {
             onChange={(e) => setComment(e.target.value.slice(0, COMMENT_MAX))}
             placeholder="현황판과 팀 편성 화면에 함께 표시됩니다 (최대 100자)"
             disabled={inputsLocked}
-            className="resize-none rounded border border-border2 bg-darkBg1 px-3 py-2.5 text-[13px] text-primary1 outline-none focus:border-blueText2"
+            className="resize-none rounded-lg border border-surface-chipBorder bg-surface-field px-3 py-2.5 text-[13px] text-primary1 outline-none focus:border-blueText2"
           />
         </div>
 
         {errorMsg && (
-          <div className="rounded border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
+          <div className="rounded-lg border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
             {errorMsg}
           </div>
         )}
 
         {readOnly && (
-          <div className="rounded border border-border2 bg-darkBg1 px-3.5 py-3 text-xs leading-relaxed text-primary2">
+          <div className="rounded-lg border border-surface-chipBorder bg-surface-chip px-3.5 py-3 text-xs leading-relaxed text-primary2">
             참가 신청이 마감되어 신청서를 수정하거나 취소할 수 없습니다. 내용 변경이 필요하면
             운영진에게 문의해주세요.
           </div>
@@ -371,7 +369,7 @@ const CompetitionApplyPage: NextPage = () => {
           <button
             type="button"
             onClick={() => router.push("/competitions")}
-            className="h-10 rounded border border-border2 bg-darkBg1 px-4 text-sm text-primary2"
+            className="h-10 rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary2"
           >
             돌아가기
           </button>
@@ -380,7 +378,7 @@ const CompetitionApplyPage: NextPage = () => {
               type="button"
               onClick={() => cancelMutation.mutate()}
               disabled={inputsLocked}
-              className="ml-auto h-10 rounded border border-redLighten bg-darkBg1 px-4 text-sm text-redText disabled:opacity-40"
+              className="ml-auto h-10 rounded-lg border border-redLighten bg-surface-chip px-4 text-sm text-redText disabled:opacity-40"
             >
               {cancelMutation.isPending ? "취소 중..." : "신청 취소"}
             </button>
@@ -390,7 +388,7 @@ const CompetitionApplyPage: NextPage = () => {
               type="button"
               onClick={() => submitMutation.mutate()}
               disabled={!canSubmit || inputsLocked}
-              className={`h-10 rounded bg-bluePrimary px-5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50 ${
+              className={`h-10 rounded-lg bg-surface-accent hover:bg-surface-accentHover px-5 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50 ${
                 isEditing ? "" : "ml-auto"
               }`}
             >
@@ -401,28 +399,28 @@ const CompetitionApplyPage: NextPage = () => {
       </div>
 
       <div className="flex w-full shrink-0 flex-col gap-3 lg:w-[300px]">
-        <div className="flex flex-col gap-3 rounded border border-border2 bg-darkBg2 p-4">
-          <h2 className="text-[13px] font-bold text-primary1">신청 현황</h2>
+        <div className="flex flex-col gap-3 rounded-xl border border-surface-cardBorder bg-surface-card p-4">
+          <h2 className="text-[13px] font-semibold text-primary1">신청 현황</h2>
           <div className="flex items-end gap-1.5">
-            <span className="text-[28px] font-bold leading-none text-blueText">
+            <span className="text-[28px] font-semibold leading-none text-blueText">
               {competition?.applicationCount ?? 0}
             </span>
             <span className="text-[13px] text-primary2">명 신청</span>
           </div>
         </div>
-        <div className="flex flex-col gap-2 rounded border border-border2 bg-darkBg2 p-4">
+        <div className="flex flex-col gap-2 rounded-xl border border-surface-cardBorder bg-surface-card p-4">
           <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-bold text-primary1">내 신청서</h2>
+            <h2 className="text-[13px] font-semibold text-primary1">내 신청서</h2>
             {mine ? (
               <span
-                className={`rounded px-2 py-0.5 text-[11px] font-bold ${
+                className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
                   getApplicationStatusMeta(mine.status).textClass
                 } ${getApplicationStatusMeta(mine.status).bgClass}`}
               >
                 {getApplicationStatusMeta(mine.status).label}
               </span>
             ) : (
-              <span className="rounded bg-rankBg2 px-2 py-0.5 text-[11px] font-bold text-primary2">
+              <span className="rounded-lg bg-surface-tableHead px-2 py-0.5 text-[11px] font-semibold text-primary2">
                 미신청
               </span>
             )}
@@ -458,17 +456,15 @@ const CompetitionApplyPage: NextPage = () => {
         <title>참가 신청 - GMOK</title>
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
-        <SummonerPageHeader {...headerProps} />
-
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <Link href="/competitions">
             <a className="self-start text-[13px] text-primary2 hover:text-primary1">← 대회 목록</a>
           </Link>
           <div>
-            <h1 className="text-[22px] font-light text-primary1">
+            <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
               {competition ? `${competition.name} · ` : ""}참가 신청
             </h1>
-            <p className="mt-1 text-xs text-primary2">
+            <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
               {competition?.approvalRequired === false
                 ? "승인 없이 즉시 확정되는 대회입니다."
                 : "운영진 승인 후 로스터에 편성됩니다."}

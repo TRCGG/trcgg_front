@@ -40,13 +40,13 @@ const Chip = ({
     onClick={onPick}
     disabled={disabled}
     title={`${applicant.riotName}#${applicant.riotNameTag}`}
-    className={`flex h-7 items-center gap-1.5 rounded border px-1.5 text-left ${
-      active ? "border-blueText bg-blueText/10" : "border-border2 bg-darkBg2"
+    className={`flex h-7 items-center gap-1.5 rounded-md border px-1.5 text-left ${
+      active ? "border-blueText bg-blueText/10" : "border-surface-cardBorder bg-surface-card"
     } ${dimmed ? "opacity-70" : ""} ${disabled ? "cursor-not-allowed" : "cursor-grab"}`}
   >
     <span className="min-w-0 flex-1 truncate text-xs text-primary1">{applicant.riotName}</span>
     <span
-      className={`shrink-0 text-[10px] font-bold ${dimmed ? "text-primary2" : "text-primary1"}`}
+      className={`shrink-0 text-[10px] font-semibold ${dimmed ? "text-primary2" : "text-primary1"}`}
     >
       {positionLabel(applicant.mainPosition)}
     </span>
@@ -119,10 +119,10 @@ const RosterPool = ({
     <div
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDropToPool}
-      className="flex flex-col gap-2.5 rounded border border-border2 bg-darkBg1 p-3"
+      className="flex flex-col gap-2.5 rounded-lg border border-surface-chipBorder bg-surface-chip p-3"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] font-bold text-primary1">신청자 풀</span>
+        <span className="text-[13px] font-semibold text-primary1">신청자 풀</span>
         <span className="rounded bg-blueText/10 px-1.5 py-px text-[11px] text-blueText">
           {unplaced.length}
         </span>
@@ -130,7 +130,7 @@ const RosterPool = ({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="소환사명 검색"
-          className="h-[30px] w-[190px] rounded border border-border2 bg-darkBg2 px-2.5 text-xs text-primary1 outline-none"
+          className="h-[30px] w-[190px] rounded-xl border border-surface-cardBorder bg-surface-card px-2.5 text-xs text-primary1 outline-none"
         />
         <div className="flex flex-wrap gap-1">
           {(["ALL", ...COMPETITION_POSITIONS] as PosFilter[]).map((item) => (
@@ -138,10 +138,10 @@ const RosterPool = ({
               key={item}
               type="button"
               onClick={() => setPosFilter(item)}
-              className={`rounded border px-2 py-1 text-[11px] ${
+              className={`rounded-lg border px-2 py-1 text-[11px] ${
                 posFilter === item
                   ? "border-blueText bg-blueText/10 text-primary1"
-                  : "border-border2 bg-darkBg2 text-primary2"
+                  : "border-surface-cardBorder bg-surface-card text-primary2"
               }`}
             >
               {item === "ALL" ? "전체" : positionLabel(item)}
@@ -160,13 +160,13 @@ const RosterPool = ({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="h-[26px] shrink-0 whitespace-nowrap rounded border border-border2 bg-darkBg2 px-2 text-[11px] text-primary1"
+          className="h-[26px] shrink-0 whitespace-nowrap rounded-xl border border-surface-cardBorder bg-surface-card px-2 text-[11px] text-primary1"
         >
           {expanded ? "접기" : "확장"}
         </button>
       </div>
 
-      <div className="flex items-baseline gap-2.5 rounded border border-border2 bg-darkBg2 px-2.5 py-2">
+      <div className="flex items-baseline gap-2.5 rounded-xl border border-surface-cardBorder bg-surface-card px-2.5 py-2">
         <span className="truncate text-xs text-primary1">{pickedTitle}</span>
         <span className="truncate text-[11px] text-primary3">{pickedDetail}</span>
       </div>
@@ -204,7 +204,7 @@ const RosterPool = ({
             <span className="whitespace-nowrap text-[11px] text-primary3">
               {positionLabel(posFilter as CompetitionPosition)} 부 포지션 가능 {subPool.length}명
             </span>
-            <span className="h-px flex-1 bg-rankBg2" />
+            <span className="h-px flex-1 bg-surface-tableHead" />
           </div>
           <div
             className="grid max-h-[196px] content-start gap-1 overflow-y-auto pr-0.5"

@@ -40,8 +40,8 @@ const BoardStandingsTab = ({ standings, winnerTeamId }: Props) => {
               aria-pressed={active}
               className={`inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors ${
                 active
-                  ? `${meta.borderClass} ${meta.bgClass} font-bold text-primary1`
-                  : "border-border2 bg-darkBg1 text-primary2 hover:border-border1 hover:text-primary1"
+                  ? `${meta.borderClass} ${meta.bgClass} font-semibold text-primary1`
+                  : "border-surface-chipBorder bg-surface-chip text-primary2 hover:border-surface-hoverBorder hover:text-primary1"
               }`}
             >
               <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} aria-hidden="true" />
@@ -51,10 +51,10 @@ const BoardStandingsTab = ({ standings, winnerTeamId }: Props) => {
         })}
       </div>
 
-      <div className="overflow-x-auto rounded border border-border2 bg-darkBg2">
+      <div className="overflow-x-auto rounded-xl border border-surface-cardBorder bg-surface-card">
         <div className="min-w-[620px]">
           <div
-            className={`grid ${GRID} gap-2.5 border-b border-border2 px-4 py-2.5 text-xs text-primary2`}
+            className={`grid ${GRID} gap-2.5 border-b border-surface-cardBorder px-4 py-2.5 text-xs text-primary2`}
           >
             <span className="text-center">순위</span>
             <span>팀</span>
@@ -74,12 +74,12 @@ const BoardStandingsTab = ({ standings, winnerTeamId }: Props) => {
               return (
                 <div
                   key={row.teamId}
-                  className={`grid ${GRID} items-center gap-2.5 border-b border-cardBorder px-4 py-3 last:border-0 ${
+                  className={`grid ${GRID} items-center gap-2.5 border-b border-surface-cardBorder px-4 py-3 last:border-0 ${
                     isFirst ? "bg-yellow/[0.04]" : ""
                   } ${ranked ? "" : "opacity-50"}`}
                 >
                   <span
-                    className={`text-center text-[15px] font-bold ${
+                    className={`text-center text-[15px] font-semibold ${
                       isFirst ? "text-yellow" : "text-primary2"
                     }`}
                   >

@@ -2,7 +2,6 @@ import type { NextPage } from "next";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState } from "react";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
 import TextCard from "@/components/ui/TextCard";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -18,7 +17,6 @@ const CompetitionListPage: NextPage = () => {
   const [statusFilter, setStatusFilter] = useState<CompetitionStatus | undefined>(undefined);
 
   const {
-    headerProps,
     memberGuildId: guildId,
     guilds,
     isMember,
@@ -51,7 +49,7 @@ const CompetitionListPage: NextPage = () => {
           totalCount={competitions.length}
         />
         {competitions.length === 0 ? (
-          <div className="rounded border border-border2 bg-darkBg2 py-10 text-center text-sm text-primary2">
+          <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-10 text-center text-sm text-primary2">
             표시할 대회가 없습니다
           </div>
         ) : (
@@ -78,13 +76,13 @@ const CompetitionListPage: NextPage = () => {
         <title>대회 - GMOK</title>
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
-        <SummonerPageHeader {...headerProps} />
-
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <h1 className="text-[22px] font-light text-primary1">대회</h1>
-              <p className="mt-1 text-xs text-primary2">
+              <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+                대회
+              </h1>
+              <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
                 {clanName} 클랜에서 열린 대회를 관리하고 참가 신청합니다. 스크림·예선·본선은 대회
                 안에서 함께 집계됩니다.
               </p>
@@ -93,7 +91,7 @@ const CompetitionListPage: NextPage = () => {
               <button
                 type="button"
                 onClick={() => router.push("/competitions/new")}
-                className="flex h-[38px] shrink-0 items-center gap-1.5 rounded bg-bluePrimary px-4 text-sm text-white"
+                className="flex h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-surface-accent hover:bg-surface-accentHover px-4 text-sm text-white"
               >
                 <svg
                   className="h-4 w-4"
