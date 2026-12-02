@@ -12,7 +12,7 @@ interface Props {
 }
 
 const GHOST_BUTTON =
-  "h-9 rounded-lg border border-mypage-chipBorder bg-transparent px-3 text-[13px] font-bold text-primary1 transition-colors hover:border-mypage-hoverBorder hover:bg-mypage-hoverBg";
+  "h-9 rounded-lg border border-surface-chipBorder bg-transparent px-3 text-[13px] font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg";
 
 const PencilIcon = () => (
   <svg
@@ -32,14 +32,14 @@ const PencilIcon = () => (
 );
 
 const Pill = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex h-[30px] items-center rounded-full border border-mypage-cardBorder bg-mypage-chip px-3 text-[13px] font-bold text-mypage-heading">
+  <span className="inline-flex h-[30px] items-center rounded-full border border-surface-cardBorder bg-surface-chip px-3 text-[13px] font-medium text-surface-heading">
     {children}
   </span>
 );
 
 const KvRow = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="flex min-h-[52px] items-center gap-3 border-t border-mypage-rowLine">
-    <dt className="shrink-0 text-mypage-muted">{label}</dt>
+  <div className="flex min-h-[52px] items-center gap-3 border-t border-surface-rowLine">
+    <dt className="shrink-0 text-surface-muted">{label}</dt>
     <dd className="ml-auto flex flex-wrap justify-end gap-1.5">{children}</dd>
   </div>
 );
@@ -62,8 +62,8 @@ const OptionButton = ({ on, disabled = false, onClick, children, role }: OptionP
     onClick={onClick}
     className={`h-8 rounded-full border px-3.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
       on
-        ? "border-mypage-accent bg-mypage-accentBg font-bold text-mypage-heading"
-        : "border-mypage-chipBorder bg-transparent text-mypage-subtle hover:border-mypage-hoverBorder"
+        ? "border-surface-accent bg-surface-accentBg font-semibold text-surface-heading"
+        : "border-surface-chipBorder bg-transparent text-surface-subtle hover:border-surface-hoverBorder"
     }`}
   >
     {children}
@@ -81,15 +81,15 @@ const PositionView = ({ saved }: { saved: RiotLinkPositions }) => (
           <Pill key={position}>{subPositionText(position)}</Pill>
         ))
       ) : (
-        <span className="text-mypage-muted">없음</span>
+        <span className="text-surface-muted">없음</span>
       )}
     </KvRow>
   </dl>
 );
 
 const PositionForm = ({ draft, editor }: { draft: RiotLinkPositions; editor: PositionEditor }) => (
-  <div className="border-t border-mypage-rowLine">
-    <div id="mypage-main-pos" className="mb-2 mt-3.5 text-xs text-mypage-muted">
+  <div className="border-t border-surface-rowLine">
+    <div id="mypage-main-pos" className="mb-2 mt-3.5 text-xs text-surface-muted">
       주 포지션 · 1개
     </div>
     <div role="radiogroup" aria-labelledby="mypage-main-pos" className="flex flex-wrap gap-1.5">
@@ -104,7 +104,7 @@ const PositionForm = ({ draft, editor }: { draft: RiotLinkPositions; editor: Pos
         </OptionButton>
       ))}
     </div>
-    <div id="mypage-sub-pos" className="mb-2 mt-3.5 text-xs text-mypage-muted">
+    <div id="mypage-sub-pos" className="mb-2 mt-3.5 text-xs text-surface-muted">
       부 포지션 · 여러 개
     </div>
     <div role="group" aria-labelledby="mypage-sub-pos" className="flex flex-wrap gap-1.5">
@@ -119,7 +119,7 @@ const PositionForm = ({ draft, editor }: { draft: RiotLinkPositions; editor: Pos
         </OptionButton>
       ))}
     </div>
-    <p className="mb-4 mt-3.5 text-xs leading-[1.6] text-mypage-muted">
+    <p className="mb-4 mt-3.5 text-xs leading-[1.6] text-surface-muted">
       대회 신청서와 같은 규칙이에요. 바꿔도 다시 인증할 필요는 없어요.
     </p>
   </div>
@@ -151,7 +151,7 @@ const PositionCard = ({ saved, editor }: Props) => {
           type="button"
           onClick={editor.save}
           disabled={!editor.canSave}
-          className="h-9 flex-1 rounded-lg border border-mypage-accent bg-mypage-accent px-3 text-[13px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-9 flex-1 rounded-lg border border-surface-accent bg-surface-accent px-3 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
           {editor.isSaving ? "저장 중…" : "저장"}
         </button>
@@ -162,7 +162,7 @@ const PositionCard = ({ saved, editor }: Props) => {
   const body = (() => {
     if (!saved) {
       return (
-        <p className="border-t border-mypage-rowLine py-7 text-center text-sm text-mypage-muted">
+        <p className="border-t border-surface-rowLine py-7 text-center text-sm text-surface-muted">
           롤 계정을 연동하면 포지션을 정할 수 있어요.
         </p>
       );

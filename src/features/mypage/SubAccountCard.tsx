@@ -15,11 +15,11 @@ const SubAccountCard = ({ subAccounts, isLinked }: Props) => (
     title={
       <>
         부계정
-        <span className="ml-1 font-normal text-mypage-muted">{subAccounts.length}</span>
+        <span className="ml-1 font-normal text-surface-muted">{subAccounts.length}</span>
       </>
     }
     footer={
-      <p className="text-[13px] text-mypage-muted">
+      <p className="text-[13px] text-surface-muted">
         부계정 등록·삭제는 클랜 관리자에게 요청해 주세요.
       </p>
     }
@@ -29,20 +29,20 @@ const SubAccountCard = ({ subAccounts, isLinked }: Props) => (
         {subAccounts.map((account, index) => (
           <li
             key={`${account.riotName}#${account.riotTag}`}
-            className="flex h-[52px] items-center gap-3 border-t border-mypage-rowLine"
+            className="flex h-[52px] items-center gap-3 border-t border-surface-rowLine"
           >
-            <span aria-hidden="true" className="w-[22px] text-[13px] text-mypage-muted">
+            <span aria-hidden="true" className="w-[22px] text-[13px] text-surface-muted">
               {index + 1}
             </span>
             <span className="min-w-0 truncate">
-              <b className="text-mypage-heading">{account.riotName}</b>
-              <span className="ml-1 text-mypage-muted">#{account.riotTag}</span>
+              <span className="font-medium text-surface-heading">{account.riotName}</span>
+              <span className="ml-1 text-surface-muted">#{account.riotTag}</span>
             </span>
           </li>
         ))}
       </ul>
     ) : (
-      <p className="border-t border-mypage-rowLine py-7 text-center text-sm text-mypage-muted">
+      <p className="border-t border-surface-rowLine py-7 text-center text-sm text-surface-muted">
         {emptyText(isLinked)}
       </p>
     )}

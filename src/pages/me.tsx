@@ -1,6 +1,7 @@
 import Head from "next/head";
 import { useMemo } from "react";
 import NoIndex from "@/components/layout/NoIndex";
+import Toast from "@/components/ui/Toast";
 import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useToastMessage from "@/hooks/common/useToastMessage";
@@ -30,7 +31,7 @@ const MyPage = () => {
     if (!isLoggedIn) return <MyPageLoginPrompt />;
     if (isError) {
       return (
-        <p role="alert" className="py-16 text-center text-sm text-mypage-muted">
+        <p role="alert" className="py-16 text-center text-sm text-surface-muted">
           내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
         </p>
       );
@@ -63,19 +64,12 @@ const MyPage = () => {
       <NoIndex />
       <SummonerPageHeader {...headerProps} />
       <main className="w-full px-0.5">
-        <h1 className="mt-10 pb-[22px] text-[26px] font-bold tracking-[-0.4px] text-mypage-heading">
+        <h1 className="mt-10 pb-[22px] text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
           마이페이지
         </h1>
         {content}
       </main>
-      {toast.message && (
-        <div
-          role="status"
-          className="fixed bottom-7 left-1/2 z-[110] max-w-[calc(100%-32px)] -translate-x-1/2 rounded-full border border-mypage-chipBorder bg-mypage-chip px-[18px] py-2.5 text-[13.5px] text-mypage-heading shadow-[0_16px_32px_theme(colors.black/0.4)]"
-        >
-          {toast.message}
-        </div>
-      )}
+      <Toast toast={toast} />
     </div>
   );
 };

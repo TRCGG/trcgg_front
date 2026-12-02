@@ -11,16 +11,16 @@ interface Props {
 const MyPageCard = ({ titleId, title, children, footer }: Props) => (
   <section
     aria-labelledby={titleId}
-    className="flex flex-col rounded-[14px] border border-mypage-cardBorder bg-mypage-card px-6 py-[22px]"
+    className="flex flex-col rounded-[14px] border border-surface-cardBorder bg-surface-card px-6 py-[22px]"
   >
     <h2
       id={titleId}
-      className="mb-3.5 flex h-[30px] items-center text-[15px] font-bold text-mypage-heading"
+      className="mb-3.5 flex h-[30px] items-center text-[15px] font-semibold text-surface-heading"
     >
       {title}
     </h2>
     {children}
-    <div className="mt-auto flex h-[51px] items-center gap-2 border-t border-mypage-rowLine pt-3.5">
+    <div className="mt-auto flex h-[51px] items-center gap-2 border-t border-surface-rowLine pt-3.5">
       {footer}
     </div>
   </section>

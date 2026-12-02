@@ -30,7 +30,7 @@ const ClanMobileMenu = ({ activePath }: Props) => {
   }, []);
 
   return (
-    <nav className="md:hidden border-b border-border2 pb-3">
+    <nav aria-label="클랜 관리 메뉴" className="md:hidden">
       <div className="relative">
         <div ref={scrollRef} className="overflow-x-auto">
           <div className="flex gap-2 w-max">
@@ -38,24 +38,19 @@ const ClanMobileMenu = ({ activePath }: Props) => {
               const active = activePath === menu.href;
               return (
                 <Link key={menu.href} href={menu.href}>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded border px-3 py-2 text-sm whitespace-nowrap cursor-pointer ${
+                  <a
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex h-9 items-center whitespace-nowrap rounded-full border px-4 text-[13px] transition-colors ${
                       active
-                        ? "bg-blue border-blueText text-primary1"
-                        : "border-border2 text-primary3"
+                        ? "border-surface-accent bg-surface-accentBg font-semibold text-surface-heading"
+                        : "border-surface-chipBorder text-surface-subtle"
                     }`}
                   >
                     {menu.label}
-                  </span>
+                  </a>
                 </Link>
               );
             })}
-            <span className="inline-flex items-center gap-1.5 rounded border border-border2 px-3 py-2 text-sm whitespace-nowrap text-primary3">
-              클랜 설정
-              <span className="text-[10px] text-primary2 bg-rankBg2 border border-border2 rounded px-1.5 py-px">
-                준비중
-              </span>
-            </span>
           </div>
         </div>
 
@@ -65,7 +60,7 @@ const ClanMobileMenu = ({ activePath }: Props) => {
         {canScrollRight && (
           <div className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-darkBg1 to-transparent">
             <svg
-              className="w-4 h-4 text-primary2"
+              className="h-4 w-4 text-surface-muted"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"

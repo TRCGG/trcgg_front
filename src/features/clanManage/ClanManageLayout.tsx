@@ -2,11 +2,13 @@ import { ReactNode } from "react";
 import { useRouter } from "next/router";
 import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
-import TextCard from "@/components/ui/TextCard";
+import SkeletonBar from "@/components/ui/SkeletonBar";
 import usePageHeader from "@/hooks/common/usePageHeader";
-import { canManageGuild } from "@/data/types/guildMember";
+import { canManageGuild, getRoleMeta } from "@/data/types/guildMember";
+import startDiscordLogin from "@/utils/discordLogin";
 import ClanSidebar from "./ClanSidebar";
 import ClanMobileMenu from "./ClanMobileMenu";
+import { CARD_CLASS, ClanListSkeleton } from "./ClanUi";
 
 interface Props {
   title: string;
@@ -14,25 +16,72 @@ interface Props {
   children: ReactNode;
 }
 
+const GateCard = ({ message, action }: { message: string; action?: ReactNode }) => (
+  <div className={`${CARD_CLASS} px-6 py-14 text-center`}>
+    <p className="text-[15px] text-surface-subtle">{message}</p>
+    {action}
+  </div>
+);
+
+const LayoutSkeleton = () => (
+  <div aria-busy="true" aria-label="클랜 관리 불러오는 중" className="flex items-start gap-6">
+    <div className={`${CARD_CLASS} hidden w-[232px] shrink-0 space-y-4 p-5 md:block`}>
+      <SkeletonBar className="h-5 w-24" />
+      <SkeletonBar className="h-4 w-full" />
+      <SkeletonBar className="h-4 w-full" />
+      <SkeletonBar className="h-4 w-3/4" />
+    </div>
+    <div className="min-w-0 flex-1">
+      <SkeletonBar className="h-8 w-44" />
+      <SkeletonBar className="mt-3 h-4 w-full max-w-[520px]" />
+      <div className={`${CARD_CLASS} mt-6`}>
+        <ClanListSkeleton label="목록 불러오는 중" />
+      </div>
+    </div>
+  </div>
+);
+
 const ClanManageLayout = ({ title, description, children }: Props) => {
   const router = useRouter();
-  const { headerProps, isLoggedIn, hasOwnGuild, currentRole, isLoadingGuilds } = usePageHeader();
+  const { headerProps, isLoggedIn, isAuthPending, hasOwnGuild, currentRole, isLoadingGuilds } =
+    usePageHeader();
   const canManage = canManageGuild(currentRole);
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
-    if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
-    if (!canManage) return <TextCard text="매니저 전용 화면입니다. 접근 권한이 없습니다." />;
+    if (isAuthPending) return <LayoutSkeleton />;
+    if (!isLoggedIn) {
+      return (
+        <GateCard
+          message="로그인 후 이용해 주세요."
+          action={
+            <button
+              type="button"
+              onClick={startDiscordLogin}
+              className="mt-5 h-10 rounded-lg bg-landing-discord px-5 text-sm font-semibold text-white transition-colors hover:bg-landing-discordHover"
+            >
+              디스코드로 로그인
+            </button>
+          }
+        />
+      );
+    }
+    if (isLoadingGuilds) return <LayoutSkeleton />;
+    if (!hasOwnGuild) return <GateCard message="소속된 클랜이 없습니다." />;
+    if (!canManage) return <GateCard message="클랜 매니저 이상만 이용할 수 있습니다." />;
 
     return (
-      <div className="flex gap-4 items-start">
-        <ClanSidebar activePath={router.pathname} />
-        <div className="flex-1 min-w-0 flex flex-col gap-3">
+      <div className="flex items-start gap-6">
+        <ClanSidebar
+          activePath={router.pathname}
+          roleLabel={getRoleMeta(currentRole ?? "").label}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           <ClanMobileMenu activePath={router.pathname} />
-          <div>
-            <h1 className="text-[22px] font-light text-primary1 mt-1">{title}</h1>
-            <p className="text-xs text-primary2 mt-1">{description}</p>
+          <div className="pb-2">
+            <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+              {title}
+            </h1>
+            <p className="mt-2 text-sm leading-[1.6] text-surface-muted">{description}</p>
           </div>
           {children}
         </div>
@@ -41,10 +90,10 @@ const ClanManageLayout = ({ title, description, children }: Props) => {
   };
 
   return (
-    <div className="w-full md:max-w-[1080px] mx-auto">
+    <div className="mx-auto w-full pb-16 md:max-w-[1080px]">
       <NoIndex />
       <SummonerPageHeader {...headerProps} />
-      <div className="mt-5 mb-10 px-4 md:px-0">{renderBody()}</div>
+      <div className="mt-10 px-4 md:px-0.5">{renderBody()}</div>
     </div>
   );
 };

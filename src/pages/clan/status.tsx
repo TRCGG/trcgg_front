@@ -8,22 +8,58 @@ import { withHash } from "@/features/clanManage/riot";
 import { NextPageWithLayout } from "@/data/types/next";
 import { formatTimeAgo } from "@/utils/parseTime";
 import { STALE_TIME } from "@/constants/staleTime";
+import Toast from "@/components/ui/Toast";
+import useToastMessage from "@/hooks/common/useToastMessage";
+import {
+  ButtonSpinner,
+  ClanCard,
+  ClanEmpty,
+  ClanErrorBanner,
+  ClanListSkeleton,
+  ClanPagination,
+  ClanSearchField,
+} from "@/features/clanManage/ClanUi";
 
 const PAGE_SIZE = 10;
 // 헤더와 행이 같은 열 폭을 써야 해서 한곳에 둔다
 const ROW_GRID =
-  "grid grid-cols-[20px_1fr_64px_76px] sm:grid-cols-[44px_1fr_140px_120px] gap-2 items-center px-3 sm:px-4";
+  "grid grid-cols-[20px_1fr_64px_76px] sm:grid-cols-[32px_1fr_140px_120px] gap-2 items-center px-4 sm:px-6";
 
 const keyOf = (m: GuildMemberRow) => `${m.riotName}#${m.riotNameTag}`;
 
 type SortDir = "none" | "desc" | "asc";
 
-const SORT_ARROW: Record<SortDir, string> = { none: "↕", desc: "▼", asc: "▲" };
+const SORT_ICON_PATH: Record<SortDir, string> = {
+  none: "M8 9l4-4 4 4M8 15l4 4 4-4",
+  desc: "M12 5v14M6 13l6 6 6-6",
+  asc: "M12 19V5M6 11l6-6 6 6",
+};
+
+const SortIcon = ({ dir }: { dir: SortDir }) => (
+  <svg
+    aria-hidden="true"
+    className="h-3 w-3"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.4}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d={SORT_ICON_PATH[dir]} />
+  </svg>
+);
+
+const SORT_LABEL: Record<SortDir, string> = {
+  none: "정렬 안 함",
+  desc: "최신순",
+  asc: "오래된순",
+};
 
 const CheckBox = ({ checked }: { checked: boolean }) => (
   <span
     className={`w-[18px] h-[18px] rounded grid place-items-center border cursor-pointer shrink-0 ${
-      checked ? "bg-bluePrimary border-bluePrimary" : "border-border1"
+      checked ? "bg-surface-accent border-surface-accent" : "border-surface-chipBorder"
     }`}
   >
     {checked && (
@@ -52,7 +88,8 @@ const MemberStatusContent = () => {
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [page, setPage] = useState(1);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pendingKeys, setPendingKeys] = useState<Set<string>>(() => new Set());
+  const toast = useToastMessage();
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -128,13 +165,26 @@ const MemberStatusContent = () => {
       return "none";
     });
 
-  const applyStatus = async (targets: GuildMemberRow[], nextStatus: MemberStatus) => {
-    if (busy || targets.length === 0) return;
-    setBusy(true);
+  const markPending = (keys: string[], on: boolean) =>
+    setPendingKeys((prev) => {
+      const next = new Set(prev);
+      keys.forEach((k) => (on ? next.add(k) : next.delete(k)));
+      return next;
+    });
+
+  const applyStatus = async (
+    targets: GuildMemberRow[],
+    nextStatus: MemberStatus,
+    { isUndo = false } = {}
+  ) => {
+    const runnable = targets.filter((t) => !pendingKeys.has(keyOf(t)));
+    if (runnable.length === 0) return;
+    const keys = runnable.map(keyOf);
+    markPending(keys, true);
     setErrorMsg(null);
     // allSettled로 받아야 일부만 실패했을 때도 나머지 결과를 잃지 않는다.
     const results = await Promise.allSettled(
-      targets.map((t) =>
+      runnable.map((t) =>
         updateMemberStatus(guildId, {
           riotName: t.riotName,
           riotNameTag: t.riotNameTag,
@@ -142,213 +192,204 @@ const MemberStatusContent = () => {
         })
       )
     );
-    if (results.some((r) => r.status === "rejected")) {
+    const succeeded = runnable.filter((_, i) => results[i].status === "fulfilled");
+    if (succeeded.length < runnable.length) {
       setErrorMsg("상태 변경 중 일부가 실패했습니다. 잠시 후 다시 시도해주세요.");
     }
     setSelected({});
     await queryClient.invalidateQueries({ queryKey: ["clanMembers", guildId] });
-    setBusy(false);
-  };
-
-  const sortArrow = SORT_ARROW[sort];
-
-  const renderRows = () => {
-    if (membersQuery.isLoading) {
-      return <div className="py-10 text-center text-sm text-primary2">불러오는 중...</div>;
+    markPending(keys, false);
+    if (succeeded.length === 0) return;
+    if (isUndo) {
+      toast.show("되돌렸습니다.");
+      return;
     }
-    if (visible.length === 0) {
-      return (
-        <div className="py-10 text-center text-sm text-primary2">표시할 클랜원이 없습니다</div>
-      );
-    }
-    return paged.map((m) => {
-      const checked = !!selected[keyOf(m)];
-      const left = m.status === "2";
-      return (
-        <div
-          key={keyOf(m)}
-          className={`${ROW_GRID} py-2.5 border-b border-cardBorder last:border-0 ${
-            checked ? "bg-blueText/[0.06]" : ""
-          } ${left ? "opacity-60" : ""}`}
-        >
-          <button type="button" aria-label="선택" onClick={() => toggleSelect(m)}>
-            <CheckBox checked={checked} />
-          </button>
-          <div className="flex items-center gap-2 min-w-0">
-            <span className={`text-sm truncate ${left ? "text-primary2" : "text-primary1"}`}>
-              {m.riotName}
-            </span>
-            <span className="text-xs text-primary3 shrink-0">{withHash(m.riotNameTag)}</span>
-            {left && (
-              <span className="hidden sm:inline text-[11px] font-bold px-2 py-0.5 rounded text-redText bg-redText/10 shrink-0">
-                비활성
-              </span>
-            )}
-          </div>
-          <div className="text-center text-xs sm:text-[13px] text-primary2 whitespace-nowrap">
-            {formatTimeAgo(m.updateDate)}
-          </div>
-          <div className="flex justify-center">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => applyStatus([m], left ? "1" : "2")}
-              className={`text-xs whitespace-nowrap rounded px-2 sm:px-3.5 py-1.5 border transition-colors disabled:opacity-50 ${
-                left
-                  ? "text-blueText bg-darkBg1 border-border2 hover:border-blueText2"
-                  : "text-redText bg-redText/[0.08] border-redLighten hover:bg-redText/[0.15]"
-              }`}
-            >
-              {left ? "활성화" : "비활성화"}
-            </button>
-          </div>
-        </div>
-      );
+    const verb = nextStatus === "2" ? "비활성화" : "활성화";
+    toast.show(`${succeeded.length}명을 ${verb}했습니다.`, {
+      action: {
+        label: "되돌리기",
+        onClick: () => applyStatus(succeeded, nextStatus === "2" ? "1" : "2", { isUndo: true }),
+      },
     });
   };
 
+  const isBulkPending = selectedMembers.some((m) => pendingKeys.has(keyOf(m)));
+
+  const renderRows = () => {
+    if (membersQuery.isLoading) {
+      return <ClanListSkeleton rows={PAGE_SIZE} label="클랜원 불러오는 중" />;
+    }
+    if (visible.length === 0) {
+      return (
+        <ClanEmpty>
+          {search ? `'${search}'에 해당하는 클랜원이 없습니다.` : "표시할 클랜원이 없습니다."}
+        </ClanEmpty>
+      );
+    }
+    return (
+      <ul>
+        {paged.map((m) => {
+          const checked = !!selected[keyOf(m)];
+          const left = m.status === "2";
+          const isPending = pendingKeys.has(keyOf(m));
+          return (
+            <li
+              key={keyOf(m)}
+              className={`${ROW_GRID} h-[56px] border-t border-surface-rowLine first:border-t-0 hover:bg-surface-rowHover transition-colors ${
+                checked ? "bg-surface-accentBg/60" : ""
+              }`}
+            >
+              <button
+                type="button"
+                aria-label={`${m.riotName} 선택`}
+                onClick={() => toggleSelect(m)}
+              >
+                <CheckBox checked={checked} />
+              </button>
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  className={`truncate text-sm font-medium ${
+                    left ? "text-surface-muted" : "text-surface-heading"
+                  }`}
+                >
+                  {m.riotName}
+                </span>
+                <span className="shrink-0 text-[13px] text-surface-muted">
+                  {withHash(m.riotNameTag)}
+                </span>
+                {left && (
+                  <span className="hidden shrink-0 rounded-full bg-redText/10 px-2 py-0.5 text-[11px] font-semibold text-redText sm:inline">
+                    비활성
+                  </span>
+                )}
+              </div>
+              <div className="whitespace-nowrap text-center text-xs tabular-nums text-surface-subtle sm:text-[13px]">
+                {formatTimeAgo(m.updateDate)}
+              </div>
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  disabled={isPending}
+                  aria-busy={isPending}
+                  onClick={() => applyStatus([m], left ? "1" : "2")}
+                  className={`inline-flex h-8 min-w-[64px] items-center justify-center whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-colors disabled:opacity-50 sm:px-3.5 ${
+                    left
+                      ? "border-surface-chipBorder text-blueText hover:border-surface-hoverBorder hover:bg-surface-hoverBg"
+                      : "border-redLighten text-redText hover:bg-redText/10"
+                  }`}
+                >
+                  {isPending && <ButtonSpinner />}
+                  {!isPending && (left ? "활성화" : "비활성화")}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
+
   const tabClass = (activeTab: boolean) =>
-    `flex items-center text-sm whitespace-nowrap cursor-pointer border-b-2 pb-2 ${
+    `inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-[13px] transition-colors ${
       activeTab
-        ? "font-bold text-blueText border-blueText"
-        : "font-normal text-primary3 border-transparent"
+        ? "border-surface-accent bg-surface-accentBg font-semibold text-surface-heading"
+        : "border-surface-chipBorder text-surface-subtle hover:border-surface-hoverBorder"
     }`;
+
+  const countClass = (activeTab: boolean) =>
+    `tabular-nums ${activeTab ? "text-surface-accentText" : "text-surface-muted"}`;
 
   return (
     <>
-      {errorMsg && (
-        <div className="rounded bg-redDarken border border-redLighten px-4 py-3 text-sm text-redText">
-          {errorMsg}
-        </div>
-      )}
+      <ClanErrorBanner message={errorMsg} />
 
-      <div className="bg-darkBg2 border border-border2 rounded p-5">
-        {/* 탭 + 검색 */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center mb-3">
-          <div className="flex gap-6 h-9 shrink-0">
+      <ClanCard className="overflow-hidden">
+        <div className="flex flex-col gap-3 px-6 pb-4 pt-5 sm:flex-row sm:items-center">
+          <div role="tablist" aria-label="클랜원 구분" className="flex shrink-0 gap-1.5">
             <button
               type="button"
+              role="tab"
+              aria-selected={!isLeftTab}
               className={tabClass(!isLeftTab)}
               onClick={() => changeTab("active")}
             >
-              활성 클랜원 <span className="text-xs text-primary3 ml-1.5">{activeCount}</span>
+              활성 클랜원 <span className={countClass(!isLeftTab)}>{activeCount}</span>
             </button>
-            <button type="button" className={tabClass(isLeftTab)} onClick={() => changeTab("left")}>
-              비활성 클랜원 <span className="text-xs text-primary3 ml-1.5">{leftCount}</span>
-            </button>
-          </div>
-          <div className="sm:ml-auto flex items-center bg-darkBg1 px-3 h-9 rounded border border-border2 w-full sm:w-[240px]">
-            <svg
-              className="w-4 h-4 text-primary3 mr-2 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isLeftTab}
+              className={tabClass(isLeftTab)}
+              onClick={() => changeTab("left")}
             >
-              <circle cx="11" cy="11" r="7" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="닉네임 검색"
-              className="bg-transparent border-none outline-none text-[13px] text-primary1 flex-1"
-            />
+              비활성 클랜원 <span className={countClass(isLeftTab)}>{leftCount}</span>
+            </button>
           </div>
+          <ClanSearchField
+            value={searchInput}
+            onChange={setSearchInput}
+            placeholder="닉네임 검색"
+            className="w-full sm:ml-auto sm:w-[240px]"
+          />
         </div>
 
-        {/* 일괄 작업 바 */}
         {selectedMembers.length > 0 && (
-          <div className="flex items-center gap-3 bg-blue border border-blueText/40 rounded px-3.5 py-2.5 mb-2.5">
-            <span className="text-[13px] text-primary1">
-              <span className="text-blueText font-bold">{selectedMembers.length}</span>명 선택됨
+          <div className="mx-6 mb-4 flex items-center gap-3 rounded-xl border border-surface-accent/50 bg-surface-accentBg px-4 py-2.5">
+            <span className="text-[13px] text-surface-heading">
+              <b className="font-semibold text-surface-accentText">{selectedMembers.length}</b>명
+              선택됨
             </span>
             <button
               type="button"
               onClick={() => setSelected({})}
-              className="text-xs text-primary3 hover:text-primary1"
+              className="text-xs text-surface-muted hover:text-surface-heading"
             >
               선택 해제
             </button>
             <button
               type="button"
-              disabled={busy}
+              disabled={isBulkPending}
+              aria-busy={isBulkPending}
               onClick={() => applyStatus(selectedMembers, isLeftTab ? "1" : "2")}
-              className={`ml-auto text-[13px] font-bold rounded px-4 py-2 border transition-colors disabled:opacity-50 ${
+              className={`ml-auto inline-flex h-8 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold transition-colors disabled:opacity-50 ${
                 isLeftTab
-                  ? "text-blueText bg-blueText/[0.08] border-blueText/40 hover:bg-blueText/[0.15]"
-                  : "text-redText bg-redText/10 border-redLighten hover:bg-redText/[0.18]"
+                  ? "bg-surface-accent text-white hover:bg-surface-accentHover"
+                  : "border border-redLighten bg-redText/10 text-redText hover:bg-redText/[0.18]"
               }`}
             >
+              {isBulkPending && <ButtonSpinner />}
               {isLeftTab ? "선택 활성화" : "선택 비활성화"}
             </button>
           </div>
         )}
 
-        {/* 테이블 */}
-        <div className="bg-darkBg1 border border-border2 rounded overflow-hidden">
-          <div className={`${ROW_GRID} py-2.5 text-xs text-primary2 border-b border-border2`}>
-            <button type="button" aria-label="전체 선택" onClick={toggleAll}>
-              <CheckBox checked={allChecked} />
-            </button>
-            <span className="whitespace-nowrap">클랜원</span>
-            <button
-              type="button"
-              onClick={toggleSort}
-              className={`flex items-center justify-center gap-1 whitespace-nowrap select-none ${
-                sort === "none" ? "text-primary2" : "text-blueText"
-              }`}
-            >
-              <span className="hidden sm:inline">상태</span> 변경일{" "}
-              <span className="text-[10px]">{sortArrow}</span>
-            </button>
-            <span className="text-center">관리</span>
-          </div>
-
-          {renderRows()}
-
-          <div className="flex items-center justify-end gap-1.5 px-4 py-2.5">
-            <button
-              type="button"
-              aria-label="이전 페이지"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="w-7 h-7 rounded bg-darkBg1 border border-border2 text-primary2 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:enabled:text-primary1"
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <span className="text-[13px] text-primary1 tabular-nums">
-              {page} / {totalPages}
-            </span>
-            <button
-              type="button"
-              aria-label="다음 페이지"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="w-7 h-7 rounded bg-darkBg1 border border-border2 text-primary1 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          </div>
+        <div
+          className={`${ROW_GRID} h-10 border-y border-surface-rowLine bg-surface-tableHead text-xs text-surface-muted`}
+        >
+          <button type="button" aria-label="전체 선택" onClick={toggleAll}>
+            <CheckBox checked={allChecked} />
+          </button>
+          <span className="whitespace-nowrap">클랜원</span>
+          <button
+            type="button"
+            onClick={toggleSort}
+            aria-label={`상태 변경일 정렬: ${SORT_LABEL[sort]}`}
+            className={`flex select-none items-center justify-center gap-1 whitespace-nowrap ${
+              sort === "none" ? "text-surface-muted" : "text-blueText"
+            }`}
+          >
+            <span className="hidden sm:inline">상태</span> 변경일 <SortIcon dir={sort} />
+          </button>
+          <span className="text-center">관리</span>
         </div>
-      </div>
+
+        {renderRows()}
+
+        <div className="flex justify-end border-t border-surface-rowLine px-6 py-3.5">
+          <ClanPagination page={page} totalPages={totalPages} onChange={setPage} />
+        </div>
+      </ClanCard>
+      <Toast toast={toast} />
     </>
   );
 };
