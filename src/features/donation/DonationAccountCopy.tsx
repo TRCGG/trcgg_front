@@ -24,6 +24,31 @@ const copyText = async (text: string) => {
   if (!ok) throw new Error("copy failed");
 };
 
+const ICON_PROPS = {
+  "aria-hidden": true,
+  width: 16,
+  height: 16,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+const CopyIcon = () => (
+  <svg {...ICON_PROPS}>
+    <rect x="9" y="9" width="12" height="12" rx="2" />
+    <path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg {...ICON_PROPS}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+
 /** 토스 앱이 없는 사람이 다른 은행 앱으로 보낼 수 있게 계좌를 보여 주고 복사하게 한다. */
 const DonationAccountCopy = () => {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
@@ -57,13 +82,15 @@ const DonationAccountCopy = () => {
         <button
           type="button"
           onClick={handleCopy}
-          className={`h-9 shrink-0 rounded-lg border px-3 text-[13px] font-bold transition-colors ${
+          aria-label="계좌번호 복사"
+          title={status === "copied" ? "복사됨" : "계좌번호 복사"}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
             status === "copied"
               ? "border-blueText bg-blue text-blueText"
-              : "border-donation-outline bg-donation-chip text-donation-label hover:border-donation-muted"
+              : "border-donation-outline bg-donation-chip text-donation-label hover:border-donation-muted hover:text-donation-heading"
           }`}
         >
-          {status === "copied" ? "복사됨" : "계좌 복사"}
+          {status === "copied" ? <CheckIcon /> : <CopyIcon />}
         </button>
       </div>
       <span role="status" className="sr-only">
