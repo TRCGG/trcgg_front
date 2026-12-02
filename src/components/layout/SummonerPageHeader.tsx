@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useRef, useState } from "react";
-import TextLogo from "@/assets/images/textLogo.png";
+import TextLogo from "@/assets/images/text-logo.png";
 import NavBar from "@/components/layout/NavBar";
 import SearchBarSmall from "@/components/form/SearchBarSmall";
 import SearchBarResultList from "@/features/search/SearchBarResultList";
@@ -57,11 +57,11 @@ const SummonerPageHeader = ({
       <div className="flex flex-col md:flex-row items-center gap-4 md:min-w-[450px]">
         {/* 모바일: 로고와 클랜/디스코드 버튼을 한 행에 배치 (PC에서는 contents로 그룹 해제) */}
         <div className="flex w-full items-center justify-between md:contents">
-          <div className="w-[115px] h-[64px] justify-start">
+          <div className="w-[125px] h-[64px] justify-start">
             <Image
               src={TextLogo}
               alt="logo"
-              width={115}
+              width={125}
               height={64}
               priority
               className="cursor-pointer"

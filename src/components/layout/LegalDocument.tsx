@@ -2,7 +2,7 @@ import Head from "next/head";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import TextLogo from "@/assets/images/textLogo.png";
+import TextLogo from "@/assets/images/text-logo.png";
 import { legalUrlTransform, remarkHeadingIds } from "@/utils/markdown";
 
 const REMARK_PLUGINS = [remarkGfm, remarkHeadingIds];

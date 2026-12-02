@@ -5,11 +5,12 @@ import Footer from "@/components/layout/Footer";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import NoGuildModal from "@/features/discordLogin/NoGuildModal";
 import GuildDropdown from "@/features/discordLogin/GuildDropdown";
+import DonateLinkButton from "@/features/donation/DonateLinkButton";
 import SummonerSearchBox from "@/features/search/SummonerSearchBox";
 import SiteLiveTag from "@/features/statistics/SiteLiveTag";
 import useModal from "@/hooks/common/useModal";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
-import MainLogo from "@/assets/images/mainLogo.png";
+import MainLogo from "@/assets/images/main-logo.png";
 import startDiscordLogin from "@/utils/discordLogin";
 
 /** 로그인한 사용자의 `/`: 소환사 검색 화면. */
@@ -57,6 +58,9 @@ const SearchHome = () => {
             <NavBar />
           </div>
           <SummonerSearchBox guildId={guildId} />
+          <div className="mt-8 flex justify-center">
+            <DonateLinkButton />
+          </div>
         </main>
 
         <NoGuildModal isOpen={isNoGuildModalOpen} onClose={closeNoGuildModal} />
