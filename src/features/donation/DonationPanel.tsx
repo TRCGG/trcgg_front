@@ -17,7 +17,11 @@ const DonationPanel = () => {
       {flow.step === "form" && <DonationInfoStep flow={flow} />}
       {flow.step === "pay" && <DonationPayStep flow={flow} />}
       {flow.step === "done" && <DonationDoneStep flow={flow} />}
-      {flow.isLoginOpen && <DonationLoginDialog onClose={flow.closeLogin} onLogin={flow.login} />}
+      <DonationLoginDialog
+        isOpen={flow.isLoginOpen}
+        onClose={flow.closeLogin}
+        onLogin={flow.login}
+      />
     </section>
   );
 };
