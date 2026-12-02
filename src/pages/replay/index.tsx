@@ -1,11 +1,10 @@
 import type { NextPage } from "next";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
-import TitleBox from "@/components/ui/TitleBox";
-import Modal from "@/components/modal/Modal";
+import Toast from "@/components/ui/Toast";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import useToastMessage from "@/hooks/common/useToastMessage";
 import { uploadReplays, getReplayList, deleteReplay } from "@/services/replay";
 import { hasMinRole } from "@/data/types/guildMember";
 import {
@@ -14,43 +13,36 @@ import {
   ReplayUploadFailed,
   ReplayUploadSuccess,
 } from "@/data/types/replay";
-import { formatTimeAgo } from "@/utils/parseTime";
 import { sliceRoflForUpload } from "@/utils/rofl";
 import { track } from "@/utils/analytics";
+import copyText from "@/utils/clipboard";
+import startDiscordLogin from "@/utils/discordLogin";
 import {
-  EXCLUDE_LABEL,
   ExcludedFile,
-  MAX_FILE_SIZE_MB,
   UploadUnit,
   buildUploadBatches,
   classifyIncoming,
-  failReasonLabel,
   uploadErrorMessage,
 } from "@/utils/replayUpload";
 import { STALE_TIME } from "@/constants/staleTime";
+import { ButtonSpinner, ClanErrorBanner } from "@/features/clanManage/ClanUi";
+import { REPLAY_CARD } from "@/features/replay/replayStyles";
+import ReplayDropzone from "@/features/replay/ReplayDropzone";
+import SelectedFileList from "@/features/replay/SelectedFileList";
+import UploadResultList from "@/features/replay/UploadResultList";
+import RecentReplayCard from "@/features/replay/RecentReplayCard";
+import DeleteReplayModal from "@/features/replay/DeleteReplayModal";
+import ReplayIcon from "@/features/replay/ReplayIcon";
 
-const UploadNotice = ({ text }: { text: string }) => (
-  <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#4A4F57"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-10 h-10"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8h.01M11 12h1v4h1" />
-    </svg>
-    <p className="text-sm text-primary2">{text}</p>
+const GateCard = ({ message, children }: { message: string; children?: React.ReactNode }) => (
+  <div className={`${REPLAY_CARD} px-6 py-14 text-center`}>
+    <p className="text-[15px] text-surface-subtle">{message}</p>
+    {children}
   </div>
 );
 
 const Replay: NextPage = () => {
   const [files, setFiles] = useState<File[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadResult, setUploadResult] = useState<ReplayUploadData | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -58,26 +50,13 @@ const Replay: NextPage = () => {
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(
     null
   );
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const toast = useToastMessage();
 
-  const {
-    headerProps,
-    guildId,
-    guilds,
-    isLoggedIn,
-    isMember,
-    hasOwnGuild,
-    uploadNick,
-    currentRole,
-  } = usePageHeader();
+  const { guildId, isLoggedIn, isMember, hasOwnGuild, uploadNick, currentRole } = usePageHeader();
   const canDeleteReplay = hasMinRole(currentRole, "userUploader");
   const [confirmingCode, setConfirmingCode] = useState<string | null>(null);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const selectedGuild = guilds.find((guild) => guild.id === guildId);
-  const clanName = selectedGuild?.name || "클랜";
 
   const {
     data: replayListData,
@@ -110,6 +89,11 @@ const Replay: NextPage = () => {
     [files, excluded]
   );
 
+  const clearFiles = () => {
+    setFiles([]);
+    setExcluded([]);
+  };
+
   const removeFile = (index: number) => {
     setFiles((prev) => prev.filter((_, i) => i !== index));
   };
@@ -118,29 +102,12 @@ const Replay: NextPage = () => {
     setExcluded((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    addFiles(e.dataTransfer.files);
-  };
-
   const handleCopy = async (code: string) => {
     try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 1500);
+      await copyText(code);
+      toast.show("리플레이 코드를 복사했습니다.");
     } catch {
-      setCopiedCode(null);
+      toast.show("복사하지 못했습니다.", { tone: "error" });
     }
   };
 
@@ -158,6 +125,7 @@ const Replay: NextPage = () => {
     await refetchList();
     setDeletingCode(null);
     setConfirmingCode(null);
+    toast.show("리플레이를 삭제했습니다.");
   };
 
   const handleUpload = async () => {
@@ -216,566 +184,136 @@ const Replay: NextPage = () => {
     setIsUploading(false);
   };
 
-  return (
-    <div className="w-full md:max-w-[1080px] mx-auto">
-      <NoIndex />
-      <SummonerPageHeader {...headerProps} />
+  const uploadPercent = uploadProgress
+    ? Math.round((uploadProgress.done / Math.max(uploadProgress.total, 1)) * 100)
+    : 0;
 
-      <TitleBox
-        className="mt-10"
-        clanName={clanName}
-        title="리플레이 업로드"
-        description="내전 리플레이 파일(.rofl)을 업로드하면 자동으로 전적에 반영됩니다."
-      />
+  const uploadPanel = (() => {
+    if (!isLoggedIn) {
+      return (
+        <GateCard message="로그인 후 이용해 주세요.">
+          <button
+            type="button"
+            onClick={startDiscordLogin}
+            className="mt-5 h-10 rounded-lg bg-landing-discord px-5 text-sm font-semibold text-white transition-colors hover:bg-landing-discordHover"
+          >
+            디스코드로 로그인
+          </button>
+        </GateCard>
+      );
+    }
+    if (!hasOwnGuild) return <GateCard message="소속된 클랜이 없습니다." />;
+    if (!isMember) return <GateCard message="소속된 클랜에서만 이용할 수 있습니다." />;
 
-      {/* 콘솔: 업로드(좌) + 최근 업로드(우) */}
-      <div className="mt-4 mb-10 grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-4 items-start">
-        {/* 파일 업로드 패널 */}
-        <section className="bg-darkBg2 border border-border2 rounded-lg overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-border2">
-            <span className="w-[22px] h-[22px] rounded-md grid place-items-center bg-blueText/10 text-blueText">
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
+    return (
+      <div className={`${REPLAY_CARD} flex flex-col gap-5 p-5`}>
+        <ReplayDropzone onFiles={addFiles} disabled={isUploading} />
+
+        {(files.length > 0 || excluded.length > 0) && (
+          <SelectedFileList
+            files={files}
+            excluded={excluded}
+            disabled={isUploading}
+            onRemove={removeFile}
+            onRemoveExcluded={removeExcluded}
+            onClear={clearFiles}
+          />
+        )}
+
+        {files.length > 0 && (
+          <div className="flex flex-col gap-3">
+            {isUploading && uploadProgress && (
+              <div
+                role="progressbar"
+                aria-label="업로드 진행률"
+                aria-valuenow={uploadPercent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-1.5 overflow-hidden rounded-full bg-surface-chip"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+                <div
+                  className="h-full rounded-full bg-surface-accent transition-[width] duration-300"
+                  style={{ width: `${uploadPercent}%` }}
                 />
-              </svg>
-            </span>
-            <h2 className="text-sm font-bold text-primary1">파일 업로드</h2>
-          </div>
-
-          <div className="p-4 flex flex-col gap-3.5">
-            {(() => {
-              if (!isLoggedIn) return <UploadNotice text="로그인 후 이용해주세요" />;
-              if (!hasOwnGuild) return <UploadNotice text="소속된 클랜이 없습니다" />;
-              if (!isMember) {
-                return <UploadNotice text="소속된 클랜에서만 이용할 수 있습니다" />;
-              }
-              return (
-                <>
-                  {/* 드래그 앤 드롭 존 */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onDragOver={handleDragOver}
-                    onDragLeave={handleDragLeave}
-                    onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
-                    onKeyDown={(e) => e.key === "Enter" && fileInputRef.current?.click()}
-                    className={`flex flex-col items-center justify-center gap-2.5 rounded-xl border-2 border-dashed py-9 px-5 cursor-pointer transition-colors duration-150 select-none text-center ${
-                      isDragging
-                        ? "border-blueText bg-blueHover"
-                        : "border-border1 hover:border-blueText2 hover:bg-rankBg3"
-                    }`}
-                  >
-                    <span
-                      className={`w-[52px] h-[52px] rounded-2xl grid place-items-center transition-colors ${
-                        isDragging ? "bg-blueText/20 text-blueText" : "bg-blueText/10 text-primary2"
-                      }`}
-                    >
-                      <svg
-                        className="w-[26px] h-[26px]"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={1.5}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                        />
-                      </svg>
-                    </span>
-                    <p className={`text-sm ${isDragging ? "text-blueText" : "text-primary1"}`}>
-                      파일을 끌어다 놓거나{" "}
-                      <span className="text-blueText underline underline-offset-2">
-                        클릭하여 선택
-                      </span>
-                      하세요
-                    </p>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-primary3 border border-border1 rounded-full px-2.5 py-[3px]">
-                      <b className="text-blueText2 font-bold">.rofl</b> · 파일당 {MAX_FILE_SIZE_MB}
-                      MB
-                    </span>
-                  </div>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".rofl"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => addFiles(e.target.files)}
-                  />
-
-                  {/* 선택된 파일 목록 */}
-                  {(files.length > 0 || excluded.length > 0) && (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-primary2">선택된 파일</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFiles([]);
-                            setExcluded([]);
-                          }}
-                          className="text-xs text-primary3 hover:text-redText transition-colors"
-                        >
-                          모두 지우기
-                        </button>
-                      </div>
-
-                      <ul className="flex flex-col gap-2">
-                        {files.map((file, index) => (
-                          <li
-                            key={file.name}
-                            className="flex items-center gap-2.5 bg-rankBg2 border border-cardBorder rounded-lg px-3 py-2.5"
-                          >
-                            <span className="shrink-0 text-[9px] font-bold tracking-wide leading-none text-yellow bg-yellow/10 border border-yellow/25 rounded-[5px] px-1.5 py-1">
-                              ROFL
-                            </span>
-                            <span className="flex-1 min-w-0 truncate text-[13px] text-primary1">
-                              {file.name}
-                            </span>
-                            <span className="shrink-0 text-[11px] text-primary2 tabular-nums">
-                              {(file.size / 1024 / 1024).toFixed(1)} MB
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`${file.name} 제거`}
-                              onClick={() => removeFile(index)}
-                              className="shrink-0 w-6 h-6 rounded-md grid place-items-center text-primary3 hover:text-redText hover:bg-redText/10 transition-colors"
-                            >
-                              <svg
-                                className="w-[15px] h-[15px]"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M6 18L18 6M6 6l12 12"
-                                />
-                              </svg>
-                            </button>
-                          </li>
-                        ))}
-                        {excluded.map((item, index) => (
-                          <li
-                            key={`excluded-${item.name}`}
-                            className="flex items-center gap-2.5 bg-rankBg2/50 border border-cardBorder rounded-lg px-3 py-2.5"
-                          >
-                            <span className="shrink-0 text-[9px] font-bold tracking-wide leading-none text-redText bg-redText/10 border border-redText/25 rounded-[5px] px-1.5 py-1">
-                              제외됨
-                            </span>
-                            <span className="flex-1 min-w-0 truncate text-[13px] text-primary3 line-through">
-                              {item.name}
-                            </span>
-                            <span className="shrink-0 text-[11px] text-redText">
-                              {EXCLUDE_LABEL[item.reason]}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`${item.name} 제거`}
-                              onClick={() => removeExcluded(index)}
-                              className="shrink-0 w-6 h-6 rounded-md grid place-items-center text-primary3 hover:text-redText hover:bg-redText/10 transition-colors"
-                            >
-                              <svg
-                                className="w-[15px] h-[15px]"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2}
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M6 18L18 6M6 6l12 12"
-                                />
-                              </svg>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* 요약 + 업로드 버튼 */}
-                      {files.length > 0 && (
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs text-primary3 tabular-nums">
-                            총 <b className="text-primary2 font-bold">{files.length}개</b> ·{" "}
-                            {totalSizeMB} MB
-                          </span>
-                          <button
-                            type="button"
-                            onClick={handleUpload}
-                            disabled={files.length === 0 || isUploading}
-                            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all duration-150 ${
-                              files.length === 0 || isUploading
-                                ? "bg-rankBg1 text-primary2 cursor-not-allowed opacity-50"
-                                : "bg-bluePrimary hover:opacity-90 text-white"
-                            }`}
-                          >
-                            {isUploading ? (
-                              <>
-                                <svg
-                                  className="w-4 h-4 animate-spin"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <circle
-                                    className="opacity-25"
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    strokeWidth="4"
-                                  />
-                                  <path
-                                    className="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8v8H4z"
-                                  />
-                                </svg>
-                                업로드 중
-                                {uploadProgress
-                                  ? ` (${uploadProgress.done}/${uploadProgress.total})`
-                                  : "..."}
-                              </>
-                            ) : (
-                              <>
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                  strokeWidth={2}
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-                                  />
-                                </svg>
-                                업로드 ({files.length})
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {/* 업로드 오류 */}
-                  {uploadError && (
-                    <div className="flex items-center gap-2 bg-redDarken border border-redLighten rounded-md px-4 py-3 text-sm text-redText">
-                      <svg
-                        className="w-4 h-4 flex-shrink-0"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-                        />
-                      </svg>
-                      {uploadError}
-                    </div>
-                  )}
-
-                  {/* 업로드 결과 */}
-                  {uploadResult && (
-                    <div className="flex flex-col gap-3">
-                      {uploadResult.succeeded.length > 0 && (
-                        <div className="flex flex-col gap-1.5">
-                          <p className="text-xs font-bold text-neonGreen">
-                            성공 ({uploadResult.succeeded.length}건)
-                          </p>
-                          {uploadResult.succeeded.map((item: ReplayUploadSuccess) => (
-                            <div
-                              key={item.replayCode}
-                              className="flex items-center justify-between gap-2.5 bg-rankBg2 border border-border1 rounded-md px-3 py-2 text-sm"
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <svg
-                                  className="w-4 h-4 text-neonGreen flex-shrink-0"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                  strokeWidth={2.5}
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M4.5 12.75l6 6 9-13.5"
-                                  />
-                                </svg>
-                                <span className="text-primary1 truncate">{item.fileName}</span>
-                              </div>
-                              <span className="text-xs text-blueText2 font-mono flex-shrink-0">
-                                {item.replayCode}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {uploadResult.failed.length > 0 && (
-                        <div className="flex flex-col gap-1.5">
-                          <p className="text-xs font-bold text-redText">
-                            실패 ({uploadResult.failed.length}건)
-                          </p>
-                          {uploadResult.failed.map((item: ReplayUploadFailed) => (
-                            <div
-                              key={item.fileName}
-                              className="flex items-center justify-between gap-2.5 bg-redDarken border border-redLighten rounded-md px-3 py-2 text-sm"
-                            >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <svg
-                                  className="w-4 h-4 text-redText flex-shrink-0"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                  strokeWidth={2.5}
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M6 18L18 6M6 6l12 12"
-                                  />
-                                </svg>
-                                <span className="text-primary1 truncate">{item.fileName}</span>
-                              </div>
-                              <span className="text-xs text-redText flex-shrink-0">
-                                {failReasonLabel(item.reason)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </>
-              );
-            })()}
-          </div>
-        </section>
-
-        {/* 최근 업로드 패널 */}
-        <section className="bg-darkBg2 border border-border2 rounded-lg overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-border2">
-            <span className="w-[22px] h-[22px] rounded-md grid place-items-center bg-blueText/10 text-blueText">
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"
-                />
-              </svg>
-            </span>
-            <h2 className="text-sm font-bold text-primary1">최근 업로드</h2>
-            <span className="ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-rankBg1 border border-border1 text-[11px] text-primary2 tabular-nums">
-              {replayList.length}
-            </span>
-          </div>
-
-          <div className="px-3 py-1.5">
-            {deleteError && (
-              <div className="mx-1.5 my-2 rounded-md bg-redDarken border border-redLighten px-3 py-2 text-xs text-redText">
-                {deleteError}
               </div>
             )}
-            {isLoadingList && (
-              <div className="text-center py-10 text-sm text-primary2">데이터를 불러오는 중...</div>
-            )}
-
-            {!isLoadingList && replayList.length === 0 && (
-              <div className="text-center py-10 text-sm text-primary2">
-                업로드된 리플레이가 없습니다
-              </div>
-            )}
-
-            {!isLoadingList && replayList.length > 0 && (
-              <ul className="flex flex-col">
-                {replayList.map((log) => (
-                  <li
-                    key={log.replayCode}
-                    className="flex items-center gap-3 px-1.5 py-2.5 border-b border-rankBg3 last:border-0"
-                  >
-                    <div className="min-w-0 flex-1 flex flex-col gap-0.5">
-                      <span className="text-[13px] text-primary1 truncate">{log.createUser}</span>
-                      <span className="text-[11px] text-blueText2 font-mono truncate">
-                        {log.replayCode}
-                      </span>
-                    </div>
-                    <div className="shrink-0 flex items-center gap-2">
-                      <span className="text-[11px] text-primary3 tabular-nums">
-                        {formatTimeAgo(log.createDate)}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="리플레이 코드 복사"
-                        onClick={() => handleCopy(log.replayCode)}
-                        className="w-[26px] h-[26px] rounded-md grid place-items-center border border-border1 text-primary3 hover:text-blueText hover:border-blueText2 transition-colors"
-                      >
-                        {copiedCode === log.replayCode ? (
-                          <svg
-                            className="w-3.5 h-3.5 text-neonGreen"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2.5}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M4.5 12.75l6 6 9-13.5"
-                            />
-                          </svg>
-                        ) : (
-                          <svg
-                            className="w-[13px] h-[13px]"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <rect x="9" y="9" width="11" height="11" rx="2" />
-                            <path d="M5 15V5a2 2 0 012-2h10" />
-                          </svg>
-                        )}
-                      </button>
-
-                      {canDeleteReplay && (
-                        <button
-                          type="button"
-                          aria-label="리플레이 삭제"
-                          onClick={() => setConfirmingCode(log.replayCode)}
-                          className="w-[26px] h-[26px] rounded-md grid place-items-center border border-border1 text-primary3 hover:text-redText hover:border-redLighten transition-colors"
-                        >
-                          <svg
-                            className="w-[14px] h-[14px]"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                            <line x1="10" y1="11" x2="10" y2="17" />
-                            <line x1="14" y1="11" x2="14" y2="17" />
-                          </svg>
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] tabular-nums text-surface-muted">
+                {isUploading && uploadProgress ? (
+                  <>
+                    <b className="font-semibold text-surface-heading">
+                      {uploadProgress.done}/{uploadProgress.total}
+                    </b>{" "}
+                    처리됨
+                  </>
+                ) : (
+                  <>
+                    <b className="font-semibold text-surface-heading">{files.length}개</b> ·{" "}
+                    {totalSizeMB} MB
+                  </>
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={handleUpload}
+                disabled={isUploading}
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:enabled:bg-surface-accentHover disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {isUploading ? (
+                  <ButtonSpinner />
+                ) : (
+                  <ReplayIcon name="upload" className="h-4 w-4" strokeWidth={2.2} />
+                )}
+                {isUploading ? "업로드 중" : `${files.length}개 업로드`}
+              </button>
+            </div>
           </div>
-        </section>
+        )}
+
+        <ClanErrorBanner message={uploadError} />
+
+        {uploadResult && <UploadResultList result={uploadResult} />}
       </div>
+    );
+  })();
 
-      <Modal
-        isOpen={confirmingCode !== null}
-        onClose={() => {
-          if (!deletingCode) setConfirmingCode(null);
-        }}
-      >
-        <div className="flex flex-col gap-4 max-w-[360px]">
-          <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-full grid place-items-center bg-redText/10 text-redText shrink-0">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-                />
-              </svg>
-            </span>
-            <h3 className="text-base font-bold text-primary1">리플레이 삭제</h3>
-          </div>
+  return (
+    <div className="mx-auto w-full pb-16 md:max-w-[1080px]">
+      <NoIndex />
 
-          <p className="text-sm text-primary2 leading-relaxed">
-            이 리플레이를 삭제하면 해당 리플레이로 등록된{" "}
-            <span className="text-redText font-bold">전적 데이터도 함께 삭제</span>됩니다. 삭제된
-            데이터는 복구할 수 없습니다.
+      <main className="mt-10 px-4 md:px-0.5">
+        <div className="pb-6">
+          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+            리플레이 업로드
+          </h1>
+          <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
+            내전 리플레이 파일(.rofl)을 올리면 전적에 자동으로 반영됩니다.
           </p>
-
-          {confirmingCode && (
-            <div className="rounded-md bg-rankBg2 border border-border1 px-3 py-2 text-xs text-blueText2 font-mono break-all">
-              {confirmingCode}
-            </div>
-          )}
-
-          {deleteError && (
-            <div className="rounded-md bg-redDarken border border-redLighten px-3 py-2 text-xs text-redText">
-              {deleteError}
-            </div>
-          )}
-
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              disabled={!!deletingCode}
-              onClick={() => setConfirmingCode(null)}
-              className="px-4 py-2 rounded-lg text-sm text-primary2 border border-border1 hover:text-primary1 transition-colors disabled:opacity-50"
-            >
-              취소
-            </button>
-            <button
-              type="button"
-              disabled={!!deletingCode}
-              onClick={() => confirmingCode && handleDeleteReplay(confirmingCode)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-redText text-white hover:opacity-90 transition-opacity disabled:opacity-50"
-            >
-              {deletingCode ? (
-                <>
-                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                  </svg>
-                  삭제 중...
-                </>
-              ) : (
-                "삭제"
-              )}
-            </button>
-          </div>
         </div>
-      </Modal>
+
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
+          {uploadPanel}
+          <RecentReplayCard
+            replays={replayList}
+            isLoading={isLoggedIn && isMember && isLoadingList}
+            canDelete={canDeleteReplay}
+            onCopy={handleCopy}
+            onDelete={(code) => {
+              setDeleteError(null);
+              setConfirmingCode(code);
+            }}
+          />
+        </div>
+      </main>
+
+      <DeleteReplayModal
+        replayCode={confirmingCode}
+        isDeleting={!!deletingCode}
+        error={deleteError}
+        onCancel={() => setConfirmingCode(null)}
+        onConfirm={handleDeleteReplay}
+      />
+      <Toast toast={toast} />
     </div>
   );
 };
