@@ -1,7 +1,6 @@
 import type { NextPage } from "next";
 import Head from "next/head";
 import { ReactNode, useState } from "react";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
 import TitleBox from "@/components/ui/TitleBox";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -29,7 +28,7 @@ const Panel = ({ title, aside, children }: PanelProps) => (
 );
 
 const TournamentCodesPage: NextPage = () => {
-  const { headerProps, guildId, guilds, isLoggedIn, isMember, currentRole } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isMember, currentRole } = usePageHeader();
   const canIssue = isLoggedIn && isMember && canManageGuild(currentRole);
   // 운영진이 아니면 임시 길드 ID로 발급하고, 목록 API는 세션이 필요해 이번에 발급한 코드만 보여 준다.
   const [publicCodes, setPublicCodes] = useState<TournamentCode[]>([]);
@@ -49,7 +48,6 @@ const TournamentCodesPage: NextPage = () => {
         <title>토너먼트 코드 - GMOK</title>
       </Head>
       <NoIndex />
-      <SummonerPageHeader {...headerProps} />
 
       <TitleBox
         className="mt-10"

@@ -3,7 +3,6 @@ import React, { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MultiplePlayerInfo, MatchDashboardData } from "@/data/types/record";
 import { getAllRecords } from "@/services/record";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -17,7 +16,7 @@ const RiotProfilePage = () => {
   const { riotName } = router.query;
   const riotNameString = Array.isArray(riotName) ? riotName[0] : riotName || "";
 
-  const { headerProps, guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
 
   const { data: userRecordData, isLoading: isLoadingUserRecord } = useQuery<
     MatchDashboardData | MultiplePlayerInfo[]
@@ -77,7 +76,6 @@ const RiotProfilePage = () => {
   return (
     <div className="w-full md:max-w-[1080px] mx-auto">
       <NoIndex />
-      <SummonerPageHeader {...headerProps} />
 
       {/* 메인 콘텐츠 */}
       {(() => {

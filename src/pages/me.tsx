@@ -2,7 +2,6 @@ import Head from "next/head";
 import { useMemo } from "react";
 import NoIndex from "@/components/layout/NoIndex";
 import Toast from "@/components/ui/Toast";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useToastMessage from "@/hooks/common/useToastMessage";
 import useMyProfile from "@/hooks/me/useMyProfile";
@@ -14,7 +13,7 @@ import MyPageSkeleton from "@/features/mypage/MyPageSkeleton";
 import MyPageLoginPrompt from "@/features/mypage/MyPageLoginPrompt";
 
 const MyPage = () => {
-  const { headerProps, isLoggedIn, isAuthPending, username, avatar, guildId } = usePageHeader();
+  const { isLoggedIn, isAuthPending, username, avatar, guildId } = usePageHeader();
   const { data: profile, isPending, isError } = useMyProfile(isLoggedIn);
   const toast = useToastMessage();
   const riotLink = profile?.riotLink ?? null;
@@ -62,7 +61,6 @@ const MyPage = () => {
         <title>마이페이지 - GMOK</title>
       </Head>
       <NoIndex />
-      <SummonerPageHeader {...headerProps} />
       <main className="w-full px-0.5">
         <h1 className="mt-10 pb-[22px] text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
           마이페이지

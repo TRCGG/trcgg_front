@@ -47,8 +47,11 @@ const OverflowMenu = ({ items, label = "더보기" }: Props) => {
         setOpen(false);
         item.onSelect();
       }}
-      className={`block w-full whitespace-nowrap px-3.5 py-2 text-left text-[13px] hover:bg-grayHover disabled:cursor-not-allowed disabled:opacity-40 ${
-        item.danger ? "text-redText" : "text-primary1"
+      role="menuitem"
+      className={`flex h-9 w-full items-center whitespace-nowrap rounded-lg px-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+        item.danger
+          ? "text-redText hover:enabled:bg-redText/10"
+          : "text-primary1 hover:enabled:bg-surface-hoverBg hover:enabled:text-surface-heading"
       }`}
     >
       {item.label}
@@ -63,9 +66,11 @@ const OverflowMenu = ({ items, label = "더보기" }: Props) => {
         aria-expanded={open}
         aria-label={label}
         onClick={() => setOpen((prev) => !prev)}
-        className={`flex h-[38px] w-[38px] items-center justify-center rounded border bg-darkBg1 ${
-          open ? "border-blueText2 text-primary1" : "border-border2 text-primary2"
-        } hover:text-primary1`}
+        className={`flex h-[38px] w-[38px] items-center justify-center rounded-lg border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText ${
+          open
+            ? "border-surface-hoverBorder bg-surface-hoverBg text-surface-heading"
+            : "border-surface-chipBorder bg-surface-chip text-surface-subtle hover:border-surface-hoverBorder hover:text-surface-heading"
+        }`}
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="1.8" />
@@ -77,11 +82,11 @@ const OverflowMenu = ({ items, label = "더보기" }: Props) => {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-30 mt-1 min-w-[156px] rounded border border-border2 bg-darkBg2 py-1 shadow-xl"
+          className="absolute right-0 top-full z-30 mt-2 min-w-[180px] animate-fadeIn rounded-xl border border-surface-cardBorder bg-surface-card p-1.5 shadow-[0_16px_32px_theme(colors.black/0.45)] motion-reduce:animate-none"
         >
           {normal.map(renderItem)}
           {normal.length > 0 && danger.length > 0 && (
-            <div className="my-1 h-px bg-border2" aria-hidden="true" />
+            <div className="mx-1 my-1 h-px bg-surface-rowLine" aria-hidden="true" />
           )}
           {danger.map(renderItem)}
         </div>

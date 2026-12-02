@@ -16,6 +16,21 @@ export const ACCOUNT_MENU_ICONS = {
       <path d="M9 12l2 2 4-4" />
     </>
   ),
+  switchClan: (
+    <>
+      <path d="M8 3L4 7l4 4" />
+      <path d="M4 7h16" />
+      <path d="M16 21l4-4-4-4" />
+      <path d="M20 17H4" />
+    </>
+  ),
+  replay: (
+    <>
+      <path d="M12 15V4" />
+      <path d="M7.5 8.5L12 4l4.5 4.5" />
+      <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" />
+    </>
+  ),
   logout: (
     <>
       <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
