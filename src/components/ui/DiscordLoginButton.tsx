@@ -92,24 +92,6 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
           )}
           <button
             type="button"
-            onClick={() => router.push("/donation")}
-            className="flex items-center gap-2 w-full text-left px-4 py-2 text-white hover:bg-grayHover transition-colors bg-darkBg2 text-sm whitespace-nowrap cursor-pointer"
-          >
-            <svg
-              className="w-4 h-4 shrink-0 text-redPopular"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 000-7.8z" />
-            </svg>
-            후원하기
-          </button>
-          <button
-            type="button"
             onClick={handleLogout}
             className="flex items-center gap-2 w-full text-left px-4 py-2 text-white hover:bg-grayHover transition-colors bg-darkBg2 rounded-b text-sm whitespace-nowrap cursor-pointer"
           >

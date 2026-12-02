@@ -20,7 +20,7 @@ const RecentDonations = () => {
     if (isLoading) return <SectionMessage>불러오는 중…</SectionMessage>;
     if (isError) return <SectionMessage>최근 후원을 불러오지 못했습니다.</SectionMessage>;
     if (donations.length === 0)
-      return <SectionMessage>아직 승인된 후원이 없습니다.</SectionMessage>;
+      return <SectionMessage>최근 한 달간 승인된 후원이 없습니다.</SectionMessage>;
     return (
       <>
         <ul className="mt-2 flex flex-col">
@@ -92,9 +92,12 @@ const RecentDonations = () => {
       aria-labelledby="donation-recent-title"
       className="rounded-[14px] border border-donation-cardBorder bg-donation-card px-6 pb-3.5 pt-[22px]"
     >
-      <h2 id="donation-recent-title" className="text-[17px] font-bold text-donation-heading">
-        최근 후원
-      </h2>
+      <div className="flex items-baseline gap-2">
+        <h2 id="donation-recent-title" className="text-[17px] font-bold text-donation-heading">
+          최근 후원
+        </h2>
+        <span className="text-[12.5px] text-donation-muted">최근 한 달</span>
+      </div>
       {renderBody()}
     </section>
   );
