@@ -1,4 +1,3 @@
-import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 import ChampIcon from "@/features/h2h/ChampIcon";
@@ -15,19 +14,10 @@ export interface LeaderboardRow {
 
 interface Props {
   title: string;
-  /** 포지션 필터가 걸리는 카드에, 라인을 골랐을 때만 넘긴다 */
-  positionIcon?: StaticImageData;
   rows: LeaderboardRow[];
   isLoading: boolean;
   isError: boolean;
 }
-
-const RANK_CLASSES = [
-  "bg-yellow text-darkBg2",
-  "bg-leaderboard-medalSilver text-darkBg2",
-  "bg-leaderboard-medalBronze text-darkBg2",
-];
-const DEFAULT_RANK_CLASS = "bg-surface-chip text-surface-muted";
 
 const summonerHref = (riotName: string, riotNameTag: string) =>
   `/summoners/${encodeURIComponent(riotName)}/${encodeURIComponent(riotNameTag)}`;
@@ -42,7 +32,7 @@ const RowTitle = ({ row, highlighted }: { row: LeaderboardRow; highlighted: bool
             <Link href={summonerHref(player.riotName, player.riotNameTag)} passHref>
               <a
                 title={`${player.riotName}#${player.riotNameTag} 전적 보기`}
-                className={`min-w-0 truncate text-sm transition-colors hover:text-blueText ${
+                className={`relative min-w-0 truncate text-sm transition-colors hover:text-blueText ${
                   highlighted ? "font-medium text-surface-heading" : "text-primary1"
                 }`}
               >
@@ -61,7 +51,7 @@ const RowTitle = ({ row, highlighted }: { row: LeaderboardRow; highlighted: bool
   );
 };
 
-const LeaderboardCard = ({ title, positionIcon, rows, isLoading, isError }: Props) => {
+const LeaderboardCard = ({ title, rows, isLoading, isError }: Props) => {
   const body = (() => {
     if (isLoading) {
       return Array.from({ length: 5 }, (_, i) => (
@@ -72,19 +62,31 @@ const LeaderboardCard = ({ title, positionIcon, rows, isLoading, isError }: Prop
       ));
     }
     if (isError) {
-      return <p className="py-8 text-center text-sm text-redText">불러오지 못했습니다</p>;
+      return <p className="py-8 text-center text-sm text-redText">불러오지 못했어요</p>;
     }
     if (rows.length === 0) {
-      return <p className="py-8 text-center text-sm text-surface-muted">기록이 없습니다</p>;
+      return (
+        <div className="flex flex-1 items-center justify-center py-8">
+          <p className="text-xs text-surface-muted">기록이 없어요</p>
+        </div>
+      );
     }
-    return rows.map((row, i) => (
+    const rowList = rows.map((row, i) => (
       <div
         key={row.key}
-        className="flex min-h-[46px] items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-rowHover"
+        className="relative flex min-h-[46px] items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-rowHover"
       >
+        {row.players?.length === 1 && (
+          // 행 전체를 누를 수 있게 덮는다. 같은 곳으로 가는 이름 링크가 있어 탭 순서·스크린리더에서는 뺀다.
+          <Link href={summonerHref(row.players[0].riotName, row.players[0].riotNameTag)}>
+            <a aria-hidden="true" tabIndex={-1} className="absolute inset-0 rounded-lg">
+              <span className="sr-only">{row.players[0].riotName} 전적 보기</span>
+            </a>
+          </Link>
+        )}
         <span
-          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums ${
-            RANK_CLASSES[i] ?? DEFAULT_RANK_CLASS
+          className={`w-5 shrink-0 text-center text-[13px] font-semibold tabular-nums ${
+            i < 3 ? "text-surface-heading" : "text-surface-muted"
           }`}
         >
           {i + 1}
@@ -104,7 +106,7 @@ const LeaderboardCard = ({ title, positionIcon, rows, isLoading, isError }: Prop
         )}
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
           <RowTitle row={row} highlighted={i < 3} />
-          {row.sub && <span className="truncate text-[11px] text-surface-muted">{row.sub}</span>}
+          {row.sub && <span className="truncate text-xs text-surface-muted">{row.sub}</span>}
         </div>
         <span
           className={`shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums ${row.valueClass}`}
@@ -113,6 +115,16 @@ const LeaderboardCard = ({ title, positionIcon, rows, isLoading, isError }: Prop
         </span>
       </div>
     ));
+    return (
+      <>
+        {rowList}
+        {rows.length < 3 && (
+          <div className="flex flex-1 items-center justify-center py-4">
+            <p className="text-xs text-surface-muted">기록이 아직 적어요</p>
+          </div>
+        )}
+      </>
+    );
   })();
 
   return (
@@ -121,13 +133,8 @@ const LeaderboardCard = ({ title, positionIcon, rows, isLoading, isError }: Prop
         <h3 className="whitespace-nowrap text-[15px] font-semibold text-surface-heading">
           {title}
         </h3>
-        {positionIcon && (
-          <span title="포지션 필터 적용" className="flex shrink-0">
-            <Image src={positionIcon} alt="" width={13} height={13} />
-          </span>
-        )}
       </div>
-      <div className="flex flex-col px-2 pt-1.5 pb-2">{body}</div>
+      <div className="flex flex-1 flex-col px-2 pt-1.5 pb-2">{body}</div>
     </div>
   );
 };

@@ -185,8 +185,6 @@ const colors = {
   leaderboard: {
     champName: "#B4BBC4",
     iconBg: "#1F232A",
-    medalSilver: "#C9D1DC",
-    medalBronze: "#C98A5A",
     // 막대에 마우스를 올렸을 때 나머지 막대를 가라앉히는 톤
     barDim: "#2A4468",
     barPeakDim: "#4C7FB8",
