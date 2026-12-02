@@ -141,5 +141,5 @@ export const getChampions = async (): Promise<ChampionItem[]> => {
 | `/clan/*` | 클랜 관리 (업로드 권한·클랜원·부계정) |
 | `/about`, `/guide`, `/faq` | 서비스 소개, 이용 가이드, FAQ |
 | `/board` | 게시판 (개발 일지·FAQ·사용방법·기타). `/board/admin`은 adminNormal 이상의 글 관리 |
-| `/donation` | 후원 접수(정보 입력 → 송금 → 승인 대기)와 월별 랭킹·최근 후원. 진입점은 길드 드롭다운 옆 버튼 |
+| `/donation` | 후원 접수(정보 입력 → 송금 → 승인 대기)와 월별 랭킹·최근 후원. 진입점은 푸터와 디스코드 버튼 메뉴 |
 

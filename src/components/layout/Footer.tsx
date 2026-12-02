@@ -51,6 +51,9 @@ const Footer = () => (
             <a href={DISCORD_SUPPORT_URL} target="_blank" rel="noreferrer" className={linkClass}>
               Discord
             </a>
+            <Link href="/donation">
+              <a className={linkClass}>후원하기</a>
+            </Link>
             <Link href="/privacy">
               <a className={linkClass}>개인정보처리방침</a>
             </Link>

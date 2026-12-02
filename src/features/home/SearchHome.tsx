@@ -5,7 +5,6 @@ import Footer from "@/components/layout/Footer";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import NoGuildModal from "@/features/discordLogin/NoGuildModal";
 import GuildDropdown from "@/features/discordLogin/GuildDropdown";
-import DonateLinkButton from "@/features/donation/DonateLinkButton";
 import SummonerSearchBox from "@/features/search/SummonerSearchBox";
 import SiteLiveTag from "@/features/statistics/SiteLiveTag";
 import useModal from "@/hooks/common/useModal";
@@ -39,14 +38,11 @@ const SearchHome = () => {
           <div className="self-end m-3 flex gap-3 items-center">
             <SiteLiveTag className="hidden sm:inline-flex" />
             {isLoggedIn && (
-              <>
-                <DonateLinkButton />
-                <GuildDropdown
-                  guilds={guilds}
-                  selectedGuildId={guildId}
-                  onGuildChange={handleGuildChange}
-                />
-              </>
+              <GuildDropdown
+                guilds={guilds}
+                selectedGuildId={guildId}
+                onGuildChange={handleGuildChange}
+              />
             )}
             <DiscordLoginButton onClick={startDiscordLogin} username={username} />
           </div>

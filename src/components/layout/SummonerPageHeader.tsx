@@ -9,7 +9,6 @@ import SearchBarResultList from "@/features/search/SearchBarResultList";
 import RecentSearchList from "@/features/search/RecentSearchList";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import GuildDropdown from "@/features/discordLogin/GuildDropdown";
-import DonateLinkButton from "@/features/donation/DonateLinkButton";
 import useClickOutside from "@/hooks/common/useClickOutside";
 import { PlayerInfo } from "@/data/types/user";
 import { GuildInfo } from "@/data/types/auth";
@@ -71,14 +70,11 @@ const SummonerPageHeader = ({
           </div>
           <div className="md:hidden flex gap-3 items-center relative z-20">
             {isLoggedIn && (
-              <>
-                <DonateLinkButton />
-                <GuildDropdown
-                  guilds={guilds}
-                  selectedGuildId={selectedGuildId}
-                  onGuildChange={onGuildChange}
-                />
-              </>
+              <GuildDropdown
+                guilds={guilds}
+                selectedGuildId={selectedGuildId}
+                onGuildChange={onGuildChange}
+              />
             )}
             <DiscordLoginButton onClick={startDiscordLogin} username={username} />
           </div>
@@ -108,8 +104,7 @@ const SummonerPageHeader = ({
       <div className="flex items-center justify-start md:justify-end mt-3 md:mt-0 gap-3">
         <NavBar />
         {isLoggedIn && (
-          <div className="hidden md:flex md:items-center md:gap-3">
-            <DonateLinkButton />
+          <div className="hidden md:block">
             <GuildDropdown
               guilds={guilds}
               selectedGuildId={selectedGuildId}
