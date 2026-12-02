@@ -1,6 +1,7 @@
 import Image from "next/image";
 import TossDonateQr from "@/assets/images/toss-donate-qr.png";
 import { DonationFlow } from "@/hooks/donation/useDonationFlow";
+import DonationAccountCopy from "@/features/donation/DonationAccountCopy";
 import { formatWon, tossSendUrl } from "@/features/donation/donationFormat";
 
 const ROW = "flex py-[9px]";
@@ -48,6 +49,8 @@ const DonationPayStep = ({ flow }: { flow: DonationFlow }) => {
       >
         토스로 송금하기 ›
       </a>
+
+      <DonationAccountCopy />
 
       <div className="mt-3 rounded-lg border border-donation-pending/30 bg-donation-pending/[0.08] px-3.5 py-3 text-[13.5px] leading-[1.6] text-donation-pendingText">
         송금할 때 입금자명을 <b>{values.depositorName}</b>(으)로 맞춰 주세요. 이름이 다르면 확인이
