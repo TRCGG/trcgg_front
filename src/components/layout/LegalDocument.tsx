@@ -1,4 +1,5 @@
 import Head from "next/head";
+import Image from "next/image";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -19,12 +20,9 @@ const LegalDocument = ({ title, markdown }: LegalDocumentProps) => (
     </Head>
     <div className="mx-auto w-full max-w-[820px] px-5 py-10 md:py-14">
       <Link href="/">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={TextLogo.src}
-          alt="GMOK"
-          className="mb-8 h-[26px] w-auto cursor-pointer opacity-90 hover:opacity-100"
-        />
+        <a className="mb-8 inline-flex opacity-90 hover:opacity-100">
+          <Image src={TextLogo} alt="GMOK" width={51} height={26} />
+        </a>
       </Link>
       <article className="legal-doc">
         <ReactMarkdown remarkPlugins={REMARK_PLUGINS} urlTransform={legalUrlTransform}>
