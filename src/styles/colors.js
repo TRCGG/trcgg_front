@@ -15,7 +15,7 @@ const colors = {
     field: "#0B0D10", // 검색창 배경, 서브탭 바 반투명 배경의 바탕색
     fieldBorder: "#2A2E36", // 검색창 테두리, 오른쪽 구분선
     buttonBorder: "#2E3440", // 리플레이 업로드·계정 버튼 테두리
-    barLine: "#1C1F25", // 서브탭 바 위아래 선
+    barLine: "#1C1F25", // 헤더·서브탭 바 아래 선
     tabHover: "#151A22",
     tabActive: "#1C2433",
   },
