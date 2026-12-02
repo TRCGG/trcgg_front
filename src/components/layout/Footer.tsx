@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Wordmark from "@/assets/images/wordmark-light.png";
 import { DISCORD_SUPPORT_URL } from "@/constants/links";
@@ -45,9 +46,8 @@ const Footer = () => (
       <div className="flex flex-col gap-10 md:flex-row md:justify-between">
         <div className="md:max-w-[680px]">
           <Link href="/">
-            <a className="inline-block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={Wordmark.src} alt="GMOK 홈" className="h-5 w-auto" />
+            <a className="inline-flex">
+              <Image src={Wordmark} alt="GMOK 홈" width={96} height={20} />
             </a>
           </Link>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-board-meta">
