@@ -4,8 +4,9 @@ export const DONATION_MESSAGE_MAX = 100;
 export const DONATION_NAME_MAX = 20;
 /** 승인 대기가 이만큼 쌓이면 백엔드가 새 후원을 429로 막는다. */
 export const DONATION_PENDING_LIMIT = 3;
-/** 랭킹·최근 리스트 limit의 백엔드 상한 */
-export const DONATION_LIST_LIMIT_MAX = 50;
+
+/** 최근 후원 조회 기간. recent30=최근 30일 */
+export type DonationRecentPreset = "recent30";
 
 export type DonationStatus = "pending" | "confirmed" | "rejected";
 

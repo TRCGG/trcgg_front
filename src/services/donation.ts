@@ -5,6 +5,7 @@ import {
   DonationCreateResult,
   DonationRankingItem,
   DonationRecentItem,
+  DonationRecentPreset,
   DonationResponse,
 } from "@/data/types/donation";
 
@@ -20,10 +21,14 @@ export const getDonationRanking = async (
     })
   );
 
-export const getRecentDonations = async (limit: number): Promise<DonationRecentItem[]> =>
+export const getRecentDonations = async (
+  limit: number,
+  datePreset: DonationRecentPreset
+): Promise<DonationRecentItem[]> =>
   unwrap(
     api.get<DonationResponse<DonationRecentItem[]>>("/api/donations/recent", {
       limit: String(limit),
+      datePreset,
     })
   );
 
