@@ -14,6 +14,7 @@ import SpellWithTooltip from "@/components/ui/SpellWithTooltip";
 import RuneWithTooltip from "@/components/ui/RuneWithTooltip";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { getGameTypeMeta, isCompetitionGameType } from "@/features/competition/competitionMeta";
+import { STALE_TIME } from "@/constants/staleTime";
 
 interface Props {
   matchData: RecentGameRecord;
@@ -30,7 +31,7 @@ const MatchItem = ({ matchData }: Props) => {
   const { data: gameData, isLoading: isLoadingGameData } = useQuery<GameParticipant[]>({
     queryKey: ["gameData", matchData.gameId, guildId],
     queryFn: () => getGameRecords(matchData.gameId, guildId),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled: isOpen && !!guildId,
   });
 

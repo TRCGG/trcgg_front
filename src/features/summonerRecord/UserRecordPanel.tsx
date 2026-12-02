@@ -24,6 +24,7 @@ import { Position } from "@/services/statistics";
 import H2HPanel from "@/features/h2h/H2HPanel";
 import CompetitionRecordTab from "@/features/competition/CompetitionRecordTab";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
+import { STALE_TIME } from "@/constants/staleTime";
 
 interface Props {
   riotName: string;
@@ -58,7 +59,7 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   const { data: recentRecordsData, refetch: refetchRecentRecords } = useQuery<RecentGameRecord[]>({
     queryKey: ["userRecentRecords", riotName, riotTag, guildId],
     queryFn: () => getRecentRecords(riotName, riotTag, guildId),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled: !!guildId && !!riotName && !!riotTag,
   });
 
@@ -88,7 +89,7 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
         toMonth: championDateRange.toMonth,
         position: championPosition,
       }),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled:
       activeTab === "champion" && !!guildId && !!riotName && hasRecordInPosition(championPosition),
   });

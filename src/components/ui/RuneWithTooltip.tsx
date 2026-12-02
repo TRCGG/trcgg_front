@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAllRunes, getRuneDataFromCache } from "@/utils/lolData";
+import { STALE_TIME } from "@/constants/staleTime";
 import Tooltip from "./Tooltip";
 
 interface Props {
@@ -16,7 +17,7 @@ const RuneWithTooltip = ({ iconPath, runeName, width, height, alt = "룬" }: Pro
   const { data: allRunes } = useQuery({
     queryKey: ["lol-runes"],
     queryFn: fetchAllRunes,
-    staleTime: 1000 * 60 * 60,
+    staleTime: STALE_TIME.HOUR_1,
     gcTime: 1000 * 60 * 60,
     enabled: !!iconPath,
   });

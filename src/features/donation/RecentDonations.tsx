@@ -1,5 +1,6 @@
 import { useState } from "react";
 import useRecentDonations from "@/hooks/donation/useRecentDonations";
+import { RecentSkeleton } from "@/features/donation/DonationSkeleton";
 import {
   formatAbsoluteTime,
   formatRelativeTime,
@@ -17,7 +18,7 @@ const RecentDonations = () => {
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
 
   const renderBody = () => {
-    if (isLoading) return <SectionMessage>불러오는 중…</SectionMessage>;
+    if (isLoading) return <RecentSkeleton />;
     if (isError) return <SectionMessage>최근 후원을 불러오지 못했습니다.</SectionMessage>;
     if (donations.length === 0)
       return <SectionMessage>최근 한 달간 승인된 후원이 없습니다.</SectionMessage>;

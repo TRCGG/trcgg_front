@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getChampionStatistics, Position, DatePreset } from "@/services/statistics";
 import { ChampionStatistics } from "@/data/types/statistics";
 import TextCard from "@/components/ui/TextCard";
+import { STALE_TIME } from "@/constants/staleTime";
 
 type DateMode = "recent" | "season" | "range";
 type SortBy = "totalGames" | "winRate" | "kda";
@@ -93,7 +94,7 @@ const Champion: NextPage = () => {
         queryToMonth
       ),
     enabled: !!guildId,
-    staleTime: 10 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_10,
     structuralSharing: false,
     placeholderData: undefined,
   });

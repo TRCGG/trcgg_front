@@ -20,19 +20,11 @@ export const currentKstMonth = (now = Date.now()): string => {
   return `${kst.getUTCFullYear()}-${pad2(kst.getUTCMonth() + 1)}`;
 };
 
-/** start부터 end까지(양끝 포함) 'YYYY-MM' 목록. end가 start보다 앞이면 start 하나. */
-export const monthsBetween = (start: string, end: string): string[] => {
-  const months = [start];
-  let [year, month] = start.split("-").map(Number);
-  while (months[months.length - 1] < end) {
-    month += 1;
-    if (month > 12) {
-      month = 1;
-      year += 1;
-    }
-    months.push(`${year}-${pad2(month)}`);
-  }
-  return months;
+/** 'YYYY-MM'에서 delta달 옮긴 'YYYY-MM' */
+export const shiftMonth = (month: string, delta: number): string => {
+  const [year, mon] = month.split("-").map(Number);
+  const index = year * 12 + (mon - 1) + delta;
+  return `${Math.floor(index / 12)}-${pad2((index % 12) + 1)}`;
 };
 
 export const formatMonthLabel = (month: string): string => {

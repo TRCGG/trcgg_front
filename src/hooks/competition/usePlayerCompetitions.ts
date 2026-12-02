@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PlayerCompetitionItem } from "@/data/types/competition";
 import { getPlayerCompetitions } from "@/services/competition";
+import { STALE_TIME } from "@/constants/staleTime";
 
 /**
  * 한 선수가 참여한 대회 목록. 전적 페이지의 대회 탭에서 쓴다.
@@ -12,7 +13,7 @@ const usePlayerCompetitions = (guildId: string, playerCode: string | null, enabl
     queryKey: ["playerCompetitions", guildId, playerCode],
     queryFn: () => getPlayerCompetitions(guildId, playerCode as string),
     enabled: enabled && !!guildId && !!playerCode,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   return {

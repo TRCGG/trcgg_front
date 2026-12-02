@@ -47,6 +47,7 @@ import {
   getCompetitionStatusMeta,
   transitionWarning,
 } from "@/features/competition/competitionMeta";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const BOARD_TABS = [
   { key: "roster", label: "팀 로스터" },
@@ -111,25 +112,25 @@ const CompetitionBoardPage: NextPage = () => {
         queryKey: ["competitionTeams", guildId, validId],
         queryFn: () => getTeams(guildId, validId as number),
         enabled,
-        staleTime: 30 * 1000,
+        staleTime: STALE_TIME.SECONDS_30,
       },
       {
         queryKey: ["competitionMatches", guildId, validId],
         queryFn: () => getCompetitionMatches(guildId, validId as number),
         enabled,
-        staleTime: 30 * 1000,
+        staleTime: STALE_TIME.SECONDS_30,
       },
       {
         queryKey: ["competitionStandings", guildId, validId],
         queryFn: () => getStandings(guildId, validId as number),
         enabled,
-        staleTime: 30 * 1000,
+        staleTime: STALE_TIME.SECONDS_30,
       },
       {
         queryKey: ["competitionUserStats", guildId, validId],
         queryFn: () => getCompetitionUserStatistics(guildId, validId as number, { limit: 500 }),
         enabled: enabled && activeTab === "stats",
-        staleTime: 60 * 1000,
+        staleTime: STALE_TIME.MINUTE_1,
       },
     ],
   });

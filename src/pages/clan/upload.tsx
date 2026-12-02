@@ -21,6 +21,7 @@ import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { NextPageWithLayout } from "@/data/types/next";
 import Avatar from "@/components/ui/Avatar";
 import { toApiError } from "@/services/apiError";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const PAGE_SIZE = 10;
 const FETCH_LIMIT = 1000;
@@ -53,14 +54,14 @@ const UploadPermissionContent = () => {
     queryKey: ["guildMembers", guildId],
     queryFn: () => getGuildDiscordMembers(guildId, { limit: FETCH_LIMIT }),
     enabled: !!guildId,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
 
   const guildQuery = useQuery<GuildDetail>({
     queryKey: ["guild", guildId],
     queryFn: () => getGuildById(guildId),
     enabled: !!guildId,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
 
   const allowAll = guildQuery.data?.allowAllUploads ?? null;

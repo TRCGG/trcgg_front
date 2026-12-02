@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { PostDetail } from "@/data/types/post";
 import { getPost } from "@/services/post";
 import { isApiError } from "@/services/apiError";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const usePostDetail = (id: number | null) => {
   const { data, error, isError, isLoading } = useQuery<PostDetail>({
     queryKey: ["post", "detail", id],
     queryFn: () => getPost(id as number),
     enabled: id !== null,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   return {

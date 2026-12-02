@@ -6,6 +6,7 @@ import { CompetitionMatchTeamItem } from "@/data/types/competition";
 import MatchDetail from "@/features/matchHistory/MatchDetail";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { formatTimeAgo } from "@/utils/parseTime";
+import { STALE_TIME } from "@/constants/staleTime";
 import { getGameTypeMeta } from "./competitionMeta";
 
 interface Props {
@@ -51,7 +52,7 @@ const BoardMatchRow = ({
   const { data, isLoading } = useQuery<GameParticipant[]>({
     queryKey: ["gameData", match.customMatchId, guildId],
     queryFn: () => getGameRecords(match.customMatchId, guildId),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled: isOpen && !!guildId,
   });
 

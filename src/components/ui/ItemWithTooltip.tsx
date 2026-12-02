@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAllItems, getItemDataFromCache } from "@/utils/lolData";
 import { getItemSprite } from "@/utils/spriteLoader";
+import { STALE_TIME } from "@/constants/staleTime";
 import Tooltip from "./Tooltip";
 import SpriteImage from "./SpriteImage";
 
@@ -17,7 +18,7 @@ const ItemWithTooltip = ({ itemId, width, height, className = "", alt = "아이�
   const { data: allItems } = useQuery({
     queryKey: ["lol-items"],
     queryFn: fetchAllItems,
-    staleTime: 1000 * 60 * 60,
+    staleTime: STALE_TIME.HOUR_1,
     gcTime: 1000 * 60 * 60,
     enabled: itemId !== 0,
   });

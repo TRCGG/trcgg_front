@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CompetitionDetail } from "@/data/types/competition";
 import { getCompetitionDetail } from "@/services/competition";
+import { STALE_TIME } from "@/constants/staleTime";
 
 /**
  * 대회 상세(경기 목록 포함). 현황판·신청 승인·참가 신청 화면이 제목·상태·규모를 여기서 읽는다.
@@ -11,7 +12,7 @@ const useCompetitionDetail = (guildId: string, competitionId: number | null) => 
     queryKey: ["competitionDetail", guildId, competitionId],
     queryFn: () => getCompetitionDetail(guildId, competitionId as number),
     enabled: !!guildId && competitionId !== null,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
 
   return {

@@ -22,6 +22,7 @@ import RosterPool from "@/features/competition/RosterPool";
 import RosterTeamCard from "@/features/competition/RosterTeamCard";
 import { competitionErrorMessage } from "@/features/competition/competitionErrors";
 import useInvalidateCompetitions from "@/hooks/competition/useInvalidateCompetitions";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const toSlotMember = (applicant: CompetitionApplicationItem): RosterSlotMember => ({
   playerCode: applicant.playerCode,
@@ -65,7 +66,7 @@ const RosterPage: NextPage = () => {
     queryKey: ["competitionTeams", guildId, validId],
     queryFn: () => getTeams(guildId, validId as number),
     enabled,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
   const serverTeams = teamsRes ?? [];
 

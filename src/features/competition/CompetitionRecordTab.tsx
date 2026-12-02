@@ -8,6 +8,7 @@ import { getRecentRecords } from "@/services/record";
 import MatchItem from "@/features/matchHistory/MatchItem";
 import usePlayerCompetitions from "@/hooks/competition/usePlayerCompetitions";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
+import { STALE_TIME } from "@/constants/staleTime";
 import PlayerCompetitionCard from "./PlayerCompetitionCard";
 import { positionLabel } from "./competitionMeta";
 
@@ -43,7 +44,7 @@ const CompetitionGames = ({
     queryFn: () =>
       getRecentRecords(riotName, riotTag, guildId, { competitionId: competition.competitionId }),
     enabled: !!guildId && !!riotName,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
   const games = data ?? [];
 

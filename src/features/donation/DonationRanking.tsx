@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import useDonationRanking from "@/hooks/donation/useDonationRanking";
+import { RankingSkeleton, SkeletonBar } from "@/features/donation/DonationSkeleton";
 import {
   DONATION_START_MONTH,
   currentKstMonth,
   formatMonthLabel,
   formatWon,
-  monthsBetween,
+  shiftMonth,
 } from "@/features/donation/donationFormat";
 
 const MONTH_BUTTON =
@@ -22,13 +23,23 @@ const SectionMessage = ({ children }: { children: string }) => (
 );
 
 const DonationRanking = () => {
-  const months = useMemo(() => monthsBetween(DONATION_START_MONTH, currentKstMonth()), []);
-  const [month, setMonth] = useState(months[months.length - 1]);
+  // 빌드 때 미리 그린 HTML과 첫 렌더가 같아야 해서, 현재 달은 마운트 뒤 브라우저 시각으로 정한다.
+  const [latestMonth, setLatestMonth] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
+
+  useEffect(() => {
+    const current = currentKstMonth();
+    const latest = current < DONATION_START_MONTH ? DONATION_START_MONTH : current;
+    setLatestMonth(latest);
+    setMonth(latest);
+  }, []);
+
   const { ranking, isLoading, isError, isPlaceholderData } = useDonationRanking(month);
-  const index = months.indexOf(month);
+  const canGoPrev = !!month && month > DONATION_START_MONTH;
+  const canGoNext = !!month && !!latestMonth && month < latestMonth;
 
   const renderBody = () => {
-    if (isLoading) return <SectionMessage>불러오는 중…</SectionMessage>;
+    if (!month || isLoading) return <RankingSkeleton />;
     if (isError) return <SectionMessage>랭킹을 불러오지 못했습니다.</SectionMessage>;
     if (ranking.length === 0) {
       return <SectionMessage>이 달에는 아직 승인된 후원이 없습니다.</SectionMessage>;
@@ -76,31 +87,27 @@ const DonationRanking = () => {
           월별 후원 랭킹
         </h2>
         <div className="ml-auto flex items-center gap-1">
-          {months.length > 1 && (
-            <button
-              type="button"
-              aria-label="이전 달"
-              disabled={index <= 0}
-              onClick={() => setMonth(months[index - 1])}
-              className={MONTH_BUTTON}
-            >
-              ‹
-            </button>
-          )}
-          <span className="min-w-[100px] text-right text-sm font-bold text-donation-heading">
-            {formatMonthLabel(month)}
+          <button
+            type="button"
+            aria-label="이전 달"
+            disabled={!canGoPrev}
+            onClick={() => month && setMonth(shiftMonth(month, -1))}
+            className={MONTH_BUTTON}
+          >
+            ‹
+          </button>
+          <span className="min-w-[100px] text-center text-sm tabular-nums font-bold text-donation-heading">
+            {month ? formatMonthLabel(month) : <SkeletonBar className="mx-auto h-4 w-[84px]" />}
           </span>
-          {months.length > 1 && (
-            <button
-              type="button"
-              aria-label="다음 달"
-              disabled={index >= months.length - 1}
-              onClick={() => setMonth(months[index + 1])}
-              className={MONTH_BUTTON}
-            >
-              ›
-            </button>
-          )}
+          <button
+            type="button"
+            aria-label="다음 달"
+            disabled={!canGoNext}
+            onClick={() => month && setMonth(shiftMonth(month, 1))}
+            className={MONTH_BUTTON}
+          >
+            ›
+          </button>
         </div>
       </div>
       {renderBody()}
