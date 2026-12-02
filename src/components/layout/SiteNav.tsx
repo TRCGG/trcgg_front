@@ -28,7 +28,7 @@ const SiteNav = () => {
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-5 px-7 py-3.5">
         <Link href="/">
           <a className="flex shrink-0 items-center">
-            <Image src={TextLogo} alt="gmok" width={61} height={34} />
+            <Image src={TextLogo} alt="gmok" width={66} height={34} />
           </a>
         </Link>
         <div className="flex min-w-0 items-center gap-5 sm:gap-7">
