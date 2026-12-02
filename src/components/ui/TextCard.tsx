@@ -6,7 +6,7 @@ interface Props {
 
 const TextCard = ({ text }: Props) => {
   return (
-    <main className="mt-14 flex flex-col gap-3 md:min-w-[1080px]">
+    <main className="mt-14 flex flex-col gap-3">
       <Card className="w-full">
         <div className="flex flex-col items-center justify-center gap-3 px-4 py-7 text-center">
           <svg

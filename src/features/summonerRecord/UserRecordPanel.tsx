@@ -1,5 +1,11 @@
 import UserStatsOverview from "@/features/matchHistory/UserStatsOverview";
+import SoloRankPanel from "@/features/matchHistory/SoloRankPanel";
+import { toSoloRankState } from "@/features/matchHistory/soloRankState";
+import usePageHeader from "@/hooks/common/usePageHeader";
+import useMyProfile from "@/hooks/me/useMyProfile";
 import CardWithTitle from "@/components/ui/CardWithTitle";
+import SortToggle from "@/features/matchHistory/SortToggle";
+import { MORE_BUTTON_CLASS } from "@/features/matchHistory/recordStyles";
 import MostPickRank from "@/features/matchHistory/MostPickRank";
 import {
   LineStats,
@@ -14,10 +20,16 @@ import { useRouter } from "next/router";
 import { useQuery } from "@tanstack/react-query";
 import { getMostPicks, getRecentRecords } from "@/services/record";
 import PositionStats from "@/features/matchHistory/PositionStats";
-import TeamworkStats from "@/features/matchHistory/TeamworkStats";
+import TeamworkStats, {
+  TeamworkSortToggle,
+  useTeamworkSort,
+} from "@/features/matchHistory/TeamworkStats";
 import SummonerTabBar, { SummonerTab } from "@/features/summonerRecord/SummonerTabBar";
-import UserChampionRow from "@/features/matchHistory/UserChampionRow";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import UserChampionRow, { CHAMPION_ROW_GRID } from "@/features/matchHistory/UserChampionRow";
+import {
+  ChampionRowsSkeleton,
+  MatchListSkeleton,
+} from "@/features/summonerRecord/SummonerSkeletons";
 import PositionFilter from "@/features/statistics/PositionFilter";
 import DateRangeFilter, { DateRangeValue } from "@/features/statistics/DateRangeFilter";
 import { Position } from "@/services/statistics";
@@ -25,6 +37,8 @@ import H2HPanel from "@/features/h2h/H2HPanel";
 import CompetitionRecordTab from "@/features/competition/CompetitionRecordTab";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { STALE_TIME } from "@/constants/staleTime";
+import usePullToRefresh from "@/hooks/common/usePullToRefresh";
+import PullToRefreshIndicator from "@/components/ui/PullToRefreshIndicator";
 
 interface Props {
   riotName: string;
@@ -35,10 +49,24 @@ interface Props {
 
 type ChampionSortType = "gameCount" | "winRate" | "kda";
 
+const CHAMPION_SORT_OPTIONS: { type: ChampionSortType; label: string }[] = [
+  { type: "gameCount", label: "판수순" },
+  { type: "kda", label: "KDA순" },
+  { type: "winRate", label: "승률순" },
+];
+
 const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) => {
   const RECORD_DISPLAY_COUNT = 10;
   const MOST_PICK_DISTPLAY_COUNT = 10;
   const { guildId: selectedGuildId } = useGuildContext();
+  const { isLoggedIn } = usePageHeader();
+  const { data: myProfile } = useMyProfile(isLoggedIn);
+  const soloRankState = toSoloRankState({
+    rank: data.rank ?? null,
+    riotName: data.member.riotName,
+    riotTag: data.member.riotNameTag,
+    viewerLink: myProfile?.riotLink,
+  });
   const guildId = selectedGuildId || undefined;
 
   // 탭 상태를 URL 쿼리(?tab=)로 승격 — 딥링크/새로고침/뒤로가기 대응. 잘못된 값은 overview로 폴백.
@@ -56,7 +84,11 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   });
   const [championPosition, setChampionPosition] = useState<Position>("ALL");
 
-  const { data: recentRecordsData, refetch: refetchRecentRecords } = useQuery<RecentGameRecord[]>({
+  const {
+    data: recentRecordsData,
+    isLoading: isLoadingRecentRecords,
+    refetch: refetchRecentRecords,
+  } = useQuery<RecentGameRecord[]>({
     queryKey: ["userRecentRecords", riotName, riotTag, guildId],
     queryFn: () => getRecentRecords(riotName, riotTag, guildId),
     staleTime: STALE_TIME.MINUTES_3,
@@ -159,11 +191,6 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
     }
   };
 
-  const getSortIndicator = (type: ChampionSortType) => {
-    if (championSortType !== type) return "";
-    return championSortOrder === "desc" ? " ▼" : " ▲";
-  };
-
   const sortedChampions = useMemo((): MostPickStats[] => {
     const source = mostPicksData?.mostPicks ?? [];
     const sorted = [...source];
@@ -185,6 +212,11 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
     await refetchRecentRecords();
   };
 
+  // 새로고침 버튼 대신 맨 위에서 당겨서 새로고침한다(터치 기기). 넓은 화면은 브라우저 새로고침으로 충분하다.
+  const pullToRefresh = usePullToRefresh(handleRefresh, activeTab === "overview");
+
+  const teamworkSort = useTeamworkSort();
+
   const handleTabChange = (tab: SummonerTab) => {
     setDisplayCount(RECORD_DISPLAY_COUNT);
     // URL만 갱신(데이터 refetch·스크롤 리셋 없이). activeTab은 router.query.tab에서 파생됨.
@@ -195,157 +227,190 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   };
 
   return (
-    <main className="mt-6 md:mt-8 px-4 md:px-0 flex flex-col gap-3 md:min-w-[1080px]">
-      {/* Summary */}
-      <UserStatsOverview
-        riotName={data.member.riotName}
-        riotTag={data.member.riotNameTag}
-        totalData={totalStatData}
-        monthData={data.summary}
-        mostLane={mostLane}
-        onRefresh={activeTab === "overview" ? handleRefresh : undefined}
-      />
+    <>
+      <PullToRefreshIndicator {...pullToRefresh} />
+      <main className="mt-6 flex flex-col gap-3 md:mt-9">
+        {/* Summary */}
+        <UserStatsOverview
+          riotName={data.member.riotName}
+          riotTag={data.member.riotNameTag}
+          totalData={totalStatData}
+          monthData={data.summary}
+          mostLane={mostLane}
+          rankSlot={<SoloRankPanel state={soloRankState} />}
+        />
 
-      {/* 탭 바 */}
-      <SummonerTabBar activeTab={activeTab} onTabChange={handleTabChange} />
-
-      {/* ── 종합 탭 ── */}
-      {activeTab === "overview" && (
-        <div className="flex gap-3 flex-col md:flex-row">
-          <div className="flex flex-col gap-3">
-            {data.mostPicks && data.mostPicks.length > 0 && (
-              <CardWithTitle title="모스트 픽" className="md:w-[350px] w-full self-start">
-                <MostPickRank mostPickData={data.mostPicks.slice(0, MOST_PICK_DISTPLAY_COUNT)} />
-              </CardWithTitle>
-            )}
-
-            <CardWithTitle title="포지션 승률">
-              <PositionStats linesData={data.lines} />
-            </CardWithTitle>
-
-            {data.synergy && data.synergy.length > 0 && (
-              <CardWithTitle title="팀워크">
-                <TeamworkStats synergyData={data.synergy} />
-              </CardWithTitle>
-            )}
-          </div>
-
-          {displayedRecords && displayedRecords.length > 0 && (
-            <CardWithTitle title="최근 전적" className="w-full min-w-0">
-              <div className="flex flex-1 flex-col gap-4 min-w-0">
-                {displayedRecords.map((datum: RecentGameRecord) => (
-                  <MatchItem matchData={datum} key={datum.gameId} />
-                ))}
-
-                {hasMoreData && (
-                  <div
-                    ref={loadMoreRef}
-                    className="flex items-center justify-center gap-2 py-4 text-sm text-primary2"
-                  >
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                    </svg>
-                    불러오는 중...
-                  </div>
-                )}
-              </div>
-            </CardWithTitle>
-          )}
+        <div className="mt-3 md:mt-5">
+          <SummonerTabBar activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
-      )}
 
-      {/* ── 챔피언 탭 ── */}
-      {activeTab === "champion" && (
-        <CardWithTitle title="챔피언 전적">
-          <div className="flex flex-col gap-4">
-            {/* 필터 영역: 기간 토글 + 라인 토글 */}
-            <div className="flex flex-wrap items-center gap-3">
-              <DateRangeFilter onChange={setChampionDateRange} />
-              <div className="hidden sm:block h-5 w-px bg-border1" />
-              <PositionFilter
-                selectedPosition={championPosition}
-                onSelectPosition={setChampionPosition}
-                share={laneShareTotal > 0 ? championLaneShare : undefined}
-                isDisabled={(position) => !hasRecordInPosition(position)}
-              />
+        {/* ── 종합 탭 ── */}
+        {activeTab === "overview" && (
+          <div className="flex gap-3 flex-col md:flex-row">
+            {/* 경기가 많아 오른쪽이 길어져도 통계가 화면에 남게 한다. top = 헤더(60px) + 여백. */}
+            <div className="flex flex-col gap-3 md:sticky md:top-[76px] md:w-[350px] md:shrink-0 md:self-start">
+              {data.mostPicks && data.mostPicks.length > 0 && (
+                <CardWithTitle title="모스트 픽" className="w-full">
+                  <MostPickRank mostPickData={data.mostPicks.slice(0, MOST_PICK_DISTPLAY_COUNT)} />
+                </CardWithTitle>
+              )}
+
+              <CardWithTitle title="포지션 승률">
+                <PositionStats linesData={data.lines} />
+              </CardWithTitle>
+
+              {data.synergy && data.synergy.length > 0 && (
+                <CardWithTitle title="팀워크" action={<TeamworkSortToggle {...teamworkSort} />}>
+                  <TeamworkStats
+                    synergyData={data.synergy}
+                    sortType={teamworkSort.sortType}
+                    sortOrder={teamworkSort.sortOrder}
+                  />
+                </CardWithTitle>
+              )}
             </div>
 
-            {(isLoadingMostPicks || isFetchingMostPicks) && <LoadingSpinner />}
-            {!(isLoadingMostPicks || isFetchingMostPicks) && sortedChampions.length === 0 && (
-              <div className="text-center text-primary2 py-8 bg-darkBg2 rounded border border-border2">
-                챔피언 전적 데이터가 없습니다
-              </div>
+            {isLoadingRecentRecords && (
+              <CardWithTitle
+                title="최근 전적"
+                // 모바일은 한 줄로 쌓이므로 가장 먼저 보고 싶은 최근 경기를 맨 위로 올린다.
+                className="order-first w-full min-w-0 md:order-none"
+              >
+                <MatchListSkeleton />
+              </CardWithTitle>
             )}
-            {!(isLoadingMostPicks || isFetchingMostPicks) && sortedChampions.length > 0 && (
-              <div className="flex flex-col gap-1">
-                {/* 열 제목 헤더 */}
-                <div className="flex items-center gap-1 sm:gap-3 px-2 sm:px-3 py-1 text-xs font-bold text-primary2">
-                  <div className="w-5 sm:w-7 shrink-0" />
-                  <div className="w-10 sm:w-12 shrink-0" />
-                  <div className="flex-1 min-w-0 sm:w-28 sm:flex-none" />
-                  <button
-                    type="button"
-                    onClick={() => handleChampionSort("gameCount")}
-                    className={`w-14 sm:w-32 text-center transition-colors shrink-0 ${
-                      championSortType === "gameCount" ? "text-primary1" : "hover:text-primary1"
-                    }`}
-                  >
-                    판수{getSortIndicator("gameCount")}
-                  </button>
-                  <div className="flex-1 min-w-0 hidden sm:block" />
-                  <button
-                    type="button"
-                    onClick={() => handleChampionSort("kda")}
-                    className={`w-14 sm:w-28 text-center transition-colors shrink-0 ${
-                      championSortType === "kda" ? "text-primary1" : "hover:text-primary1"
-                    }`}
-                  >
-                    KDA{getSortIndicator("kda")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleChampionSort("winRate")}
-                    className={`w-12 sm:w-24 text-center transition-colors shrink-0 ${
-                      championSortType === "winRate" ? "text-primary1" : "hover:text-primary1"
-                    }`}
-                  >
-                    승률{getSortIndicator("winRate")}
-                  </button>
-                </div>
-
-                {/* 챔피언 목록 */}
-                <div className="flex flex-col gap-2">
-                  {sortedChampions.map((champ, i) => (
-                    <UserChampionRow key={champ.champNameEng} rank={i + 1} data={champ} />
+            {!isLoadingRecentRecords && allRecords.length === 0 && (
+              <CardWithTitle title="최근 전적" className="order-first w-full min-w-0 md:order-none">
+                <p className="py-12 text-center text-sm text-surface-muted">
+                  이 클랜에서 치른 최근 경기가 없어요.
+                </p>
+              </CardWithTitle>
+            )}
+            {displayedRecords.length > 0 && (
+              <CardWithTitle
+                title="최근 전적"
+                // 모바일은 한 줄로 쌓이므로 가장 먼저 보고 싶은 최근 경기를 맨 위로 올린다.
+                className="order-first w-full min-w-0 md:order-none"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  {displayedRecords.map((datum: RecentGameRecord) => (
+                    <MatchItem matchData={datum} key={datum.gameId} />
                   ))}
+
+                  {hasMoreData && (
+                    <>
+                      {/* 모바일은 무한 스크롤이면 아래 카드에 닿을 수 없어 버튼으로 더 불러온다. */}
+                      <button
+                        type="button"
+                        onClick={() => setDisplayCount((prev) => prev + RECORD_DISPLAY_COUNT)}
+                        className={`${MORE_BUTTON_CLASS} md:hidden`}
+                      >
+                        더보기
+                      </button>
+                      {/* 숨겨진(display:none) 요소는 교차하지 않으므로 데스크톱에서만 자동으로 불러온다. */}
+                      <div
+                        ref={loadMoreRef}
+                        className="hidden items-center justify-center gap-2 py-4 text-sm text-surface-muted md:flex"
+                      >
+                        <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v8H4z"
+                          />
+                        </svg>
+                        불러오는 중...
+                      </div>
+                    </>
+                  )}
                 </div>
-              </div>
+              </CardWithTitle>
             )}
           </div>
-        </CardWithTitle>
-      )}
+        )}
 
-      {/* ── 상대전적 탭 ── */}
-      {activeTab === "h2h" && <H2HPanel riotName={riotName} riotTag={riotTag} guildId={guildId} />}
+        {/* ── 챔피언 탭 ── */}
+        {activeTab === "champion" && (
+          <CardWithTitle
+            title="챔피언 전적"
+            action={
+              <SortToggle
+                label="챔피언 정렬"
+                options={CHAMPION_SORT_OPTIONS}
+                sortType={championSortType}
+                sortOrder={championSortOrder}
+                onSort={handleChampionSort}
+              />
+            }
+          >
+            <div className="flex flex-col gap-4">
+              {/* 필터 영역: 기간 토글 + 라인 토글 */}
+              <div className="flex flex-wrap items-center gap-3">
+                <DateRangeFilter onChange={setChampionDateRange} />
+                <div className="hidden h-5 w-px bg-surface-cardBorder sm:block" />
+                <PositionFilter
+                  selectedPosition={championPosition}
+                  onSelectPosition={setChampionPosition}
+                  share={laneShareTotal > 0 ? championLaneShare : undefined}
+                  isDisabled={(position) => !hasRecordInPosition(position)}
+                  iconOnlyOnMobile
+                />
+              </div>
 
-      {/* ── 대회 탭 ── */}
-      {activeTab === "competition" && (
-        <CompetitionRecordTab
-          guildId={guildId}
-          playerCode={data.member.playerCode}
-          riotName={riotName}
-          riotTag={riotTag}
-        />
-      )}
-    </main>
+              {(isLoadingMostPicks || isFetchingMostPicks) && <ChampionRowsSkeleton />}
+              {!(isLoadingMostPicks || isFetchingMostPicks) && sortedChampions.length === 0 && (
+                <p className="py-12 text-center text-sm text-surface-muted">
+                  챔피언 전적 데이터가 없습니다
+                </p>
+              )}
+              {!(isLoadingMostPicks || isFetchingMostPicks) && sortedChampions.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <div
+                    aria-hidden="true"
+                    className={`${CHAMPION_ROW_GRID} hidden pb-1 text-xs text-surface-muted sm:grid`}
+                  >
+                    <span />
+                    <span>챔피언</span>
+                    <span className="text-center">판수</span>
+                    <span>승패</span>
+                    <span className="text-center">KDA</span>
+                    <span className="text-center">승률</span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    {sortedChampions.map((champ, i) => (
+                      <UserChampionRow key={champ.champNameEng} rank={i + 1} data={champ} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardWithTitle>
+        )}
+
+        {/* ── 상대전적 탭 ── */}
+        {activeTab === "h2h" && (
+          <H2HPanel riotName={riotName} riotTag={riotTag} guildId={guildId} />
+        )}
+
+        {/* ── 대회 탭 ── */}
+        {activeTab === "competition" && (
+          <CompetitionRecordTab
+            guildId={guildId}
+            playerCode={data.member.playerCode}
+            riotName={riotName}
+            riotTag={riotTag}
+          />
+        )}
+      </main>
+    </>
   );
 };
 

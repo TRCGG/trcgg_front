@@ -1,11 +1,15 @@
 import { GameParticipant } from "@/data/types/record";
 import MatchDetailTable from "@/features/matchHistory/MatchDetailTable";
 import MatchDetailTableMobile from "@/features/matchHistory/MatchDetailTableMobile";
+import { kdaRatio } from "@/utils/kda";
 
 interface Props {
   participantData: GameParticipant[];
+  /** 이 전적의 주인. 상세 표에서 이 소환사 이름만 강조한다. */
+  meName?: string;
+  meTag?: string;
 }
-const MatchDetail = ({ participantData }: Props) => {
+const MatchDetail = ({ participantData, meName, meTag }: Props) => {
   const mapParticipantData = (participants: GameParticipant[]) => {
     const totalTeamKills = participants.reduce((sum, p) => sum + p.kill, 0);
     return participants.map((participant) => ({
@@ -15,7 +19,7 @@ const MatchDetail = ({ participantData }: Props) => {
       champNameEng: participant.champNameEng,
       level: participant.level,
       kda: `${participant.kill} / ${participant.death} / ${participant.assist}`,
-      kdaRate: (participant.kill + participant.assist) / participant.death,
+      kdaRate: kdaRatio(participant.kill, participant.death, participant.assist),
       damage: participant.totalDamageChampions,
       damageTaken: participant.totalDamageTaken,
       visionScore: participant.visionScore,
@@ -76,6 +80,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={winLabel}
           teamSummary={winSummary}
+          meName={meName}
+          meTag={meTag}
         />
         <MatchDetailTable
           players={loseParticipants}
@@ -84,6 +90,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={loseLabel}
           teamSummary={loseSummary}
+          meName={meName}
+          meTag={meTag}
         />
       </div>
 
@@ -96,6 +104,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={winLabel}
           teamSummary={winSummary}
+          meName={meName}
+          meTag={meTag}
         />
         <MatchDetailTableMobile
           players={loseParticipants}
@@ -104,6 +114,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={loseLabel}
           teamSummary={loseSummary}
+          meName={meName}
+          meTag={meTag}
         />
       </div>
     </>

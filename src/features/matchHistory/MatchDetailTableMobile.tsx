@@ -10,6 +10,7 @@ import { getKdaColor } from "@/utils/statColors";
 import ItemWithTooltip from "@/components/ui/ItemWithTooltip";
 import SpellWithTooltip from "@/components/ui/SpellWithTooltip";
 import RuneWithTooltip from "@/components/ui/RuneWithTooltip";
+import { formatKda } from "@/utils/kda";
 
 interface Player {
   name: string;
@@ -47,11 +48,13 @@ interface MatchDetailProps {
   maxDamageTaken: number;
   teamLabel: string;
   teamSummary: TeamSummary;
+  meName?: string;
+  meTag?: string;
 }
 
 // 챔피언·빌드 / 소환사·아이템 / KDA / 피해량 / 시야
 // 소환사 열(1fr)이 아이템 6개를 한 줄로 담아야 해서 나머지는 좁게 잡는다.
-const GRID_COLUMNS = "48px minmax(0,1fr) 54px 58px 24px";
+const GRID_COLUMNS = "48px minmax(0,1fr) 62px 62px 26px";
 
 const MatchDetailTableMobile = ({
   players,
@@ -60,7 +63,14 @@ const MatchDetailTableMobile = ({
   maxDamageTaken,
   teamLabel,
   teamSummary,
+  meName,
+  meTag,
 }: MatchDetailProps) => {
+  // 전적 주인이 없는 표(대회 경기 등)는 모두 같은 색으로 둔다.
+  const nameClass = (name: string, tag: string) => {
+    if (!meName) return "text-primary1";
+    return name === meName && tag === meTag ? "font-bold text-surface-heading" : "text-primary2";
+  };
   const accent = isWin ? "#58A6FF" : "#F2789F";
   const accentRgb = isWin ? "88,166,255" : "242,120,159";
   const headerBg = isWin ? "#0E1A2B" : "#241019";
@@ -76,14 +86,14 @@ const MatchDetailTableMobile = ({
       >
         <div className="flex items-center gap-2 pl-2.5 min-w-0">
           <span
-            className="text-[10px] font-bold rounded px-1.5 py-0.5 shrink-0"
+            className="text-[11px] font-bold rounded px-1.5 py-0.5 shrink-0"
             style={{ color: accent, backgroundColor: pillBg }}
           >
             {isWin ? "승리" : "패배"}
           </span>
-          <span className="text-[10px] text-primary2 truncate">{teamLabel}</span>
+          <span className="text-[11px] text-primary2 truncate">{teamLabel}</span>
         </div>
-        <div className="flex items-center gap-2.5 text-[10px] tabular-nums shrink-0">
+        <div className="flex items-center gap-2.5 text-[11px] tabular-nums shrink-0">
           <span className="text-primary2">
             <span className="text-primary1 font-bold">
               {teamSummary.kills} / {teamSummary.deaths} / {teamSummary.assists}
@@ -98,7 +108,7 @@ const MatchDetailTableMobile = ({
 
       {/* 열 제목 */}
       <div
-        className="grid items-center gap-1.5 px-2 py-1 text-[10px] text-primary3 text-center"
+        className="grid items-center gap-1.5 px-2 py-1 text-[11px] text-surface-muted text-center"
         style={{ gridTemplateColumns: GRID_COLUMNS }}
       >
         <div />
@@ -183,7 +193,7 @@ const MatchDetailTableMobile = ({
               name={player.name}
               tag={player.tag}
               isCenter={false}
-              className="text-[11px] text-primary1"
+              className={`text-[11px] ${nameClass(player.name, player.tag)}`}
             />
             <div className="mt-0.5 flex gap-px overflow-hidden">
               {[0, 1, 2, 3, 4, 5].map((slot) =>
@@ -209,16 +219,16 @@ const MatchDetailTableMobile = ({
 
           {/* 3. KDA */}
           <div className="flex flex-col items-center leading-tight">
-            <span className="text-[10px] tabular-nums text-primary1">{player.kda}</span>
-            <span className={`text-[10px] font-bold tabular-nums ${getKdaColor(player.kdaRate)}`}>
-              {player.kdaRate.toFixed(2)}
+            <span className="text-[11px] tabular-nums text-primary1">{player.kda}</span>
+            <span className={`text-[11px] font-bold tabular-nums ${getKdaColor(player.kdaRate)}`}>
+              {formatKda(player.kdaRate)}
             </span>
           </div>
 
           {/* 4. 가한/받은 피해 */}
           <div className="flex flex-col gap-1">
             <div>
-              <span className="text-[9px] tabular-nums text-primary1">
+              <span className="text-[11px] tabular-nums text-primary1">
                 {player.damage.toLocaleString()}
               </span>
               <div
@@ -235,7 +245,7 @@ const MatchDetailTableMobile = ({
               </div>
             </div>
             <div>
-              <span className="text-[9px] tabular-nums text-primary1">
+              <span className="text-[11px] tabular-nums text-primary1">
                 {player.damageTaken.toLocaleString()}
               </span>
               <div
@@ -267,7 +277,7 @@ const MatchDetailTableMobile = ({
                   />
                 </div>
               </Tooltip>
-              <span className="text-[10px] tabular-nums text-primary1">{player.visionScore}</span>
+              <span className="text-[11px] tabular-nums text-primary1">{player.visionScore}</span>
             </div>
             <div className="flex items-center gap-0.5">
               <Tooltip content="제어 와드 개수" compact>
@@ -281,7 +291,7 @@ const MatchDetailTableMobile = ({
                   />
                 </div>
               </Tooltip>
-              <span className="text-[9px] text-primary3 tabular-nums">{player.wards}</span>
+              <span className="text-[11px] text-surface-muted tabular-nums">{player.wards}</span>
             </div>
           </div>
         </div>

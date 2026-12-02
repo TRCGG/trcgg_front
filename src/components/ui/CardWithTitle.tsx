@@ -1,22 +1,21 @@
 import { ReactNode } from "react";
-import Card from "@/components/ui/Card";
 
 interface Props {
   title: string;
+  /** 제목 줄 오른쪽에 두는 보조 요소(정렬 토글 등) */
+  action?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-const CardWithTitle = ({ title, children, className }: Props) => {
-  return (
-    <Card className={className}>
-      <div className="text-primary1 p-2 pl-3 text-lg sm:text-xl md:text-2xl font-bold items-center">
-        {title}
-      </div>
-      <hr className="border-t-2 border-border2" />
-      <div className="flex flex-col space-y-4 p-3 text-white">{children}</div>
-    </Card>
-  );
-};
+const CardWithTitle = ({ title, action, children, className }: Props) => (
+  <div className={`rounded-xl border border-surface-cardBorder bg-surface-card ${className || ""}`}>
+    <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-surface-rowLine px-4 py-3">
+      <h2 className="text-[15px] font-semibold text-surface-heading">{title}</h2>
+      {action}
+    </div>
+    <div className="flex flex-col p-3 text-primary1">{children}</div>
+  </div>
+);
 
 export default CardWithTitle;

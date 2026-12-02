@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MostPickStats } from "@/data/types/record";
 import RankItem from "./RankItem";
+import { MORE_BUTTON_CLASS } from "./recordStyles";
 
 interface Props {
   mostPickData: MostPickStats[];
@@ -40,11 +41,7 @@ const MostPickRank = ({ mostPickData }: Props) => {
       })}
 
       {hasMore && !showAll && (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="mt-2 w-full py-2 rounded bg-darkBg1 border border-border2 text-primary2 hover:bg-grayHover transition-colors text-sm"
-        >
+        <button type="button" onClick={() => setShowAll(true)} className={MORE_BUTTON_CLASS}>
           더보기
         </button>
       )}

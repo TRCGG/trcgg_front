@@ -10,6 +10,7 @@ import { getKdaColor } from "@/utils/statColors";
 import ItemWithTooltip from "@/components/ui/ItemWithTooltip";
 import SpellWithTooltip from "@/components/ui/SpellWithTooltip";
 import RuneWithTooltip from "@/components/ui/RuneWithTooltip";
+import { formatKda } from "@/utils/kda";
 
 interface Player {
   name: string;
@@ -47,12 +48,14 @@ interface MatchDetailProps {
   maxDamageTaken: number;
   teamLabel: string;
   teamSummary: TeamSummary;
+  meName?: string;
+  meTag?: string;
 }
 
 // 챔피언 · 소환사 · 빌드 · KDA · 관여 · 가한피해 · 받은피해 · 시야
 // 소환사 열만 유동(1fr)으로 남는 공간을 흡수하고 나머지는 고정폭으로 좁게 잡아,
 // 최소 레이아웃 폭(min-w-[1080px])에서도 최근 전적 카드 안에 들어가도록 한다.
-const GRID_COLUMNS = "40px minmax(76px,1fr) 112px 78px 54px 88px 88px 50px";
+const GRID_COLUMNS = "40px minmax(72px,1fr) 112px 78px 54px 88px 88px 66px";
 
 const MatchDetailTable = ({
   players,
@@ -61,7 +64,14 @@ const MatchDetailTable = ({
   maxDamageTaken,
   teamLabel,
   teamSummary,
+  meName,
+  meTag,
 }: MatchDetailProps) => {
+  // 전적 주인이 없는 표(대회 경기 등)는 모두 같은 색으로 둔다.
+  const nameClass = (name: string, tag: string) => {
+    if (!meName) return "text-primary1";
+    return name === meName && tag === meTag ? "font-bold text-surface-heading" : "text-primary2";
+  };
   const accent = isWin ? "#58A6FF" : "#F2789F";
   const accentRgb = isWin ? "88,166,255" : "242,120,159";
   const headerBg = isWin ? "#0E1A2B" : "#241019";
@@ -100,7 +110,7 @@ const MatchDetailTable = ({
 
       {/* 열 제목 */}
       <div
-        className="grid items-center gap-1.5 px-3 py-1.5 text-[11px] text-primary3 text-center"
+        className="grid items-center gap-1.5 px-3 py-1.5 text-[11px] text-surface-muted text-center"
         style={{ gridTemplateColumns: GRID_COLUMNS }}
       >
         <div />
@@ -137,7 +147,7 @@ const MatchDetailTable = ({
               />
             </Tooltip>
             <span
-              className="absolute -bottom-1 -right-1 text-[9px] font-bold leading-none text-primary1 rounded px-1 py-px border border-border1"
+              className="absolute -bottom-1 -right-1 text-[11px] font-bold leading-none text-primary1 rounded px-1 py-px border border-border1"
               style={{ backgroundColor: "#0A0B0D" }}
             >
               {player.level}
@@ -150,7 +160,7 @@ const MatchDetailTable = ({
               name={player.name}
               tag={player.tag}
               isCenter={false}
-              className="text-[13px] text-primary1"
+              className={`text-[13px] ${nameClass(player.name, player.tag)}`}
             />
           </div>
 
@@ -218,7 +228,7 @@ const MatchDetailTable = ({
           <div className="flex flex-col items-center">
             <span className="text-xs tabular-nums text-primary1">{player.kda}</span>
             <span className={`text-[11px] font-bold tabular-nums ${getKdaColor(player.kdaRate)}`}>
-              {player.kdaRate.toFixed(2)} KDA
+              {formatKda(player.kdaRate)} KDA
             </span>
           </div>
 
@@ -293,7 +303,9 @@ const MatchDetailTable = ({
                   />
                 </div>
               </Tooltip>
-              <span className="text-[10px] text-primary3 tabular-nums">와드 {player.wards}</span>
+              <span className="whitespace-nowrap text-[11px] tabular-nums text-surface-muted">
+                와드 {player.wards}
+              </span>
             </div>
           </div>
         </div>

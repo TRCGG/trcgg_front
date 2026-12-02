@@ -40,9 +40,9 @@ const SpellWithTooltip = ({
 
   const tooltipContent = spellInfo ? (
     <>
-      <div className="font-bold text-cyan-400 mb-2">{spellInfo.name}</div>
+      <div className="font-semibold text-cyan-400 mb-1.5">{spellInfo.name}</div>
       {spellInfo.description && (
-        <div className="text-gray-300 leading-relaxed">{spellInfo.description}</div>
+        <div className="text-surface-subtle leading-relaxed">{spellInfo.description}</div>
       )}
     </>
   ) : (
