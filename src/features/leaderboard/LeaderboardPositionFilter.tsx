@@ -29,7 +29,11 @@ interface Props {
 }
 
 const LeaderboardPositionFilter = ({ selected, onSelect }: Props) => (
-  <div className="flex gap-1">
+  <div
+    role="group"
+    aria-label="포지션"
+    className="inline-flex gap-0.5 rounded-lg border border-surface-cardBorder bg-surface-card p-1"
+  >
     {POSITIONS.map(({ value, label }) => {
       const isSelected = selected === value;
       return (
@@ -39,16 +43,16 @@ const LeaderboardPositionFilter = ({ selected, onSelect }: Props) => (
           title={label}
           aria-pressed={isSelected}
           onClick={() => onSelect(value)}
-          className={`flex items-center justify-center min-w-[32px] h-[30px] px-[7px] rounded border text-xs transition-colors ${
+          className={`flex h-8 min-w-[36px] items-center justify-center rounded-md px-2.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText ${
             isSelected
-              ? "bg-primaryLaneBg border-blueText2 text-primary1"
-              : "bg-darkBg1 border-border2 text-primary2 hover:text-primary1"
+              ? "bg-surface-accentBg font-medium text-surface-heading"
+              : "text-surface-muted hover:bg-surface-hoverBg hover:text-surface-heading"
           }`}
         >
           {value === "ALL" ? (
             label
           ) : (
-            <span className={`flex ${isSelected ? "" : "opacity-55"}`}>
+            <span className={`flex transition-opacity ${isSelected ? "" : "opacity-60"}`}>
               <Image src={LANE_ICONS[value]} alt={label} width={16} height={16} />
             </span>
           )}

@@ -2,7 +2,6 @@ import type { NextPage } from "next";
 import Head from "next/head";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useClanLeaderboard from "@/hooks/leaderboard/useClanLeaderboard";
@@ -12,10 +11,10 @@ import LeaderboardCard, { LeaderboardRow } from "@/features/leaderboard/Leaderbo
 import LeaderboardPositionFilter, {
   LANE_ICONS,
 } from "@/features/leaderboard/LeaderboardPositionFilter";
-import LaneMidLogo from "@/assets/images/lane-mid.png";
 import { Position } from "@/services/statistics";
 import { ChampionCombination, PentakillEntry } from "@/data/types/leaderboard";
 import { lastLeaderboardRefresh } from "@/utils/leaderboardSchedule";
+import StatPageTitle from "@/features/statistics/StatPageTitle";
 
 const pct = (value: number | string) => `${Number(value).toFixed(2)}%`;
 
@@ -66,16 +65,14 @@ const formatRange = (days: string[]) => {
 
 const Leaderboard: NextPage = () => {
   const [position, setPosition] = useState<Position>("ALL");
-  const { headerProps, guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
   const q = useClanLeaderboard(guildId, position);
   // 정오 전에는 어제 정오 집계를 보고 있으므로 기간 끝도 어제다.
   const days = useMemo(() => buildRecentDays(new Date(lastLeaderboardRefresh(Date.now()))), []);
 
   const clanName = guilds.find((guild) => guild.id === guildId)?.name ?? "클랜";
-  const positionIcon =
-    position === "ALL"
-      ? { src: LaneMidLogo, active: false }
-      : { src: LANE_ICONS[position], active: true };
+  // '전체'는 필터가 걸린 게 아니라 라인 표시를 아예 하지 않는다.
+  const positionIcon = position === "ALL" ? undefined : LANE_ICONS[position];
 
   const groups: {
     label: string;
@@ -210,7 +207,6 @@ const Leaderboard: NextPage = () => {
     return (
       <div className="w-full md:max-w-[1080px] mx-auto">
         {pageHead}
-        <SummonerPageHeader {...headerProps} />
         <TextCard text={isLoggedIn ? "소속된 클랜이 없습니다" : "로그인 후 이용해주세요"} />
       </div>
     );
@@ -219,19 +215,11 @@ const Leaderboard: NextPage = () => {
   return (
     <div className="w-full md:max-w-[1080px] mx-auto pb-16">
       {pageHead}
-      <SummonerPageHeader {...headerProps} />
-      <h1 className="sr-only">{clanName} 리더보드</h1>
-
-      <section className="mt-10">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs text-primary2">
-          <span className="px-2 py-[3px] rounded-sm bg-primaryLaneBg border border-primaryLaneBorder text-blueText font-bold">
-            {clanName}
-          </span>
-          <span className="px-2 py-[3px] rounded-sm border border-border2 text-primary1">
-            최근 30일
-          </span>
-          <span>{formatRange(days)} · 매일 정오 갱신</span>
-        </div>
+      <section className="mt-7">
+        <StatPageTitle
+          title="리더보드"
+          description={`최근 30일 · ${formatRange(days)} · 매일 정오 갱신`}
+        />
         <ActivityHero
           activity={q.activity.data}
           isLoading={q.activity.isPending}
@@ -240,8 +228,8 @@ const Leaderboard: NextPage = () => {
         />
       </section>
 
-      <section className="mt-8">
-        <h2 className="text-lg font-bold text-primary1">명장면</h2>
+      <section className="mt-10">
+        <h2 className="text-[17px] font-semibold text-surface-heading">명장면</h2>
         <HighlightCards
           highlights={q.highlights.data}
           isLoading={q.highlights.isPending}
@@ -251,22 +239,24 @@ const Leaderboard: NextPage = () => {
 
       <section className="mt-10">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3">
-          <h2 className="text-lg font-bold text-primary1">전체 순위</h2>
-          <span className="flex items-center gap-1 text-xs text-primary3">
-            포지션 필터는
-            <span className="flex opacity-70">
-              <Image src={LaneMidLogo} alt="" width={12} height={12} />
+          <h2 className="text-[17px] font-semibold text-surface-heading">전체 순위</h2>
+          {positionIcon && (
+            <span className="flex items-center gap-1 text-xs text-surface-muted">
+              포지션 필터는
+              <span className="flex">
+                <Image src={positionIcon} alt="" width={12} height={12} />
+              </span>
+              표시 항목에만 적용
             </span>
-            표시 항목에만 적용
-          </span>
+          )}
           <div className="w-full sm:w-auto sm:ml-auto">
             <LeaderboardPositionFilter selected={position} onSelect={setPosition} />
           </div>
         </div>
 
         {groups.map((group) => (
-          <div key={group.label} className="mt-7">
-            <h3 className="pb-3 text-[15px] font-bold text-white">{group.label}</h3>
+          <div key={group.label} className="mt-6">
+            <h3 className="pb-2.5 text-[13px] font-medium text-surface-muted">{group.label}</h3>
             <div className={`grid grid-cols-1 md:grid-cols-2 ${group.cols} gap-4`}>
               {group.cards.map((card) => (
                 <LeaderboardCard

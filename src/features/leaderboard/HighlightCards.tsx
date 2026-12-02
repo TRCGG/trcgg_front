@@ -34,7 +34,10 @@ const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
     return (
       <div className={GRID_CLASS}>
         {CATEGORIES.map(({ key }) => (
-          <div key={key} className="h-[250px] rounded-md bg-rankBg2 animate-pulse" />
+          <div
+            key={key}
+            className="h-[250px] animate-pulse rounded-xl border border-surface-cardBorder bg-surface-card motion-reduce:animate-none"
+          />
         ))}
       </div>
     );
@@ -48,18 +51,18 @@ const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
         return (
           <div
             key={key}
-            className="relative h-[250px] rounded-md overflow-hidden bg-darkBg2 border border-border2"
+            className="group relative h-[250px] overflow-hidden rounded-xl border border-surface-cardBorder bg-surface-card"
           >
             {top && (
               <div
-                className="absolute inset-0 bg-cover bg-top"
+                className="absolute inset-0 bg-cover bg-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                 style={{ backgroundImage: `url(${splashUrl(top.champion.champNameEng)})` }}
               />
             )}
-            <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-darkBg2 from-35% to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-surface-card from-35% to-transparent" />
             <div className="absolute inset-x-2.5 bottom-2.5 flex flex-col gap-0.5">
-              <span className="text-[10px] font-bold text-yellow">{label}</span>
-              <span className="text-2xl font-bold leading-tight text-white tabular-nums">
+              <span className="text-[11px] font-medium text-surface-accentText">{label}</span>
+              <span className="text-2xl font-semibold leading-tight text-surface-heading tabular-nums">
                 {value === null ? "-" : value.toLocaleString()}
               </span>
               {top ? (
@@ -73,23 +76,23 @@ const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
                     >
                       <a
                         title={`${top.riotName}#${top.riotNameTag} 전적 보기`}
-                        className="min-w-0 truncate text-xs font-bold text-white hover:text-blueText transition-colors"
+                        className="min-w-0 truncate text-xs font-semibold text-surface-heading transition-colors hover:text-blueText"
                       >
                         {top.riotName}
                       </a>
                     </Link>
                     {entries.length > 1 && (
-                      <span className="shrink-0 text-[10px] text-primary2">
+                      <span className="shrink-0 text-[10px] text-surface-muted">
                         외 {entries.length - 1}명
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-primary2 truncate">
+                  <span className="truncate text-[11px] text-surface-muted">
                     {top.champion.champName} · {shortDate(top.registeredDate)}
                   </span>
                 </>
               ) : (
-                <span className="text-[10px] text-primary2">기록 없음</span>
+                <span className="text-[11px] text-surface-muted">기록 없음</span>
               )}
             </div>
           </div>

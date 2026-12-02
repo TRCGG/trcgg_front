@@ -65,7 +65,7 @@ const ActivityHero = ({ activity, isLoading, isError, days }: Props) => {
 
   if (isError) {
     return (
-      <div className="flex items-center justify-center h-[220px] mt-4 bg-rankBg2 border border-border2 rounded-lg text-sm text-redText">
+      <div className="flex items-center justify-center h-[220px] mt-4 rounded-xl border border-surface-cardBorder bg-surface-card text-sm text-redText">
         내전 기록을 불러오지 못했습니다
       </div>
     );
@@ -75,37 +75,41 @@ const ActivityHero = ({ activity, isLoading, isError, days }: Props) => {
   const red = activity?.sideWinRates.red.winRate ?? 0;
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 md:gap-0 mt-4 p-6 md:py-0 md:pl-7 md:pr-6 md:h-[220px] bg-rankBg2 border border-border2 rounded-lg overflow-hidden">
+    <div className="flex flex-col md:flex-row gap-6 md:gap-0 mt-4 p-6 md:py-0 md:pl-7 md:pr-6 md:h-[220px] rounded-xl border border-surface-cardBorder bg-surface-card overflow-hidden">
       <div className="flex flex-col justify-between md:w-[332px] md:shrink-0 md:py-6">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] text-primary2">최근 30일 총 경기</span>
-          <span className="-ml-1 text-[64px] md:text-[80px] leading-[0.9] font-bold tracking-[-3px] text-white tabular-nums">
+          <span className="text-[13px] text-surface-muted">최근 30일 총 경기</span>
+          <span className="-ml-1 text-[64px] md:text-[80px] leading-[0.9] font-semibold tracking-[-3px] text-surface-heading tabular-nums">
             {isLoading ? "-" : activity?.totalMatches.toLocaleString()}
           </span>
         </div>
-        <div className="flex flex-wrap gap-x-7 gap-y-1 mt-4 md:mt-0 text-[13px] text-primary2">
+        <div className="flex flex-wrap gap-x-7 gap-y-1 mt-4 md:mt-0 text-[13px] text-surface-muted">
           <span>
             참여 멤버{" "}
-            <b className="text-white">{isLoading ? "-" : `${activity?.totalPlayers}명`}</b>
+            <b className="font-semibold text-surface-heading">
+              {isLoading ? "-" : `${activity?.totalPlayers}명`}
+            </b>
           </span>
           <span>
-            진영 승률 <b className="text-teamWin">블루 {blue.toFixed(1)}%</b>
+            진영 승률 <b className="font-semibold text-teamWin">블루 {blue.toFixed(1)}%</b>
             <span className="text-primary3"> · </span>
-            <b className="text-teamLoss">레드 {red.toFixed(1)}%</b>
+            <b className="font-semibold text-teamLoss">레드 {red.toFixed(1)}%</b>
           </span>
         </div>
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col md:pt-[22px] md:pb-5">
-        <div className="flex items-baseline gap-3.5 text-xs text-primary2">
-          <span className="mr-auto text-[13px] font-bold text-primary1">일별 경기 수</span>
+        <div className="flex items-baseline gap-3.5 text-xs text-surface-muted">
+          <span className="mr-auto text-[13px] font-semibold text-surface-heading">
+            일별 경기 수
+          </span>
           <span>
-            평균 <b className="text-primary1">{chart.avg.toFixed(1)}경기</b>
+            평균 <b className="font-semibold text-primary1">{chart.avg.toFixed(1)}경기</b>
           </span>
           {activity && activity.totalMatches > 0 && (
             <span>
               최다{" "}
-              <b className="text-blueText">
+              <b className="font-semibold text-blueText">
                 {chart.counts[chart.peakIndex]}경기 ({shortLabel(days[chart.peakIndex])})
               </b>
             </span>
@@ -137,11 +141,13 @@ const ActivityHero = ({ activity, isLoading, isError, days }: Props) => {
                   />
                   {hovered === i && (
                     <div
-                      className="absolute left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-0.5 px-2.5 py-1.5 bg-darkBg2 border border-blueText2 rounded whitespace-nowrap pointer-events-none"
+                      className="absolute left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-0.5 whitespace-nowrap rounded-lg border border-surface-toastBorder bg-surface-toast px-2.5 py-1.5 shadow-[0_8px_24px_theme(colors.black/0.45)] pointer-events-none"
                       style={{ bottom: `calc(${height} + 8px)` }}
                     >
-                      <span className="text-[10px] text-primary2">{longLabel(date)}</span>
-                      <span className="text-sm font-bold text-white">{count}경기</span>
+                      <span className="text-[10px] text-surface-muted">{longLabel(date)}</span>
+                      <span className="text-sm font-semibold text-surface-heading">
+                        {count}경기
+                      </span>
                     </div>
                   )}
                 </div>
