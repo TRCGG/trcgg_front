@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { H2HResult, H2HSeasonBreak } from "@/data/types/h2h";
 import colors from "@/styles/colors";
+import { withAlpha } from "@/utils/color";
 import { diffColor } from "./h2hHelpers";
 import SectionCard from "./SectionCard";
 
@@ -117,12 +118,12 @@ const H2HRivalryTimeline = ({ streak, seasonBreaks = [] }: Props) => {
         opacity: show ? 1 : 0,
         transition: "opacity 0.2s ease",
         // 가장자리(바깥쪽)가 불투명하고 안쪽으로 갈수록 투명해지도록 중앙 방향으로 페이드.
-        background: `linear-gradient(to ${side === "left" ? "right" : "left"}, ${colors.darkBg2} 30%, ${colors.darkBg2}00 100%)`,
+        background: `linear-gradient(to ${side === "left" ? "right" : "left"}, ${colors.surface.card} 30%, ${withAlpha(colors.surface.card, 0)} 100%)`,
         justifyContent: side === "left" ? "flex-start" : "flex-end",
       }}
     >
       <span
-        className="text-primary2 text-base font-bold"
+        className="text-base font-bold text-surface-muted"
         style={{ padding: side === "left" ? "0 0 0 6px" : "0 6px 0 0" }}
       >
         {side === "left" ? "‹" : "›"}
@@ -136,7 +137,7 @@ const H2HRivalryTimeline = ({ streak, seasonBreaks = [] }: Props) => {
       subtitle={`맞대결 누적 우위 (내 승 − 내 패) · 좌→우 시간순${scrolls ? " · 좌우 스크롤 ↔" : ""}`}
       rightSlot={
         <span
-          className="bg-rankBg2 border border-border2 text-xs font-bold py-0.5 px-2.5 rounded-full tabular-nums whitespace-nowrap"
+          className="whitespace-nowrap rounded-full border border-surface-chipBorder bg-surface-chip px-2.5 py-0.5 text-xs font-bold tabular-nums"
           style={{ color: curColor }}
         >
           현재 {advantageLabel(cur)}
@@ -156,7 +157,7 @@ const H2HRivalryTimeline = ({ streak, seasonBreaks = [] }: Props) => {
           >
             {/* zero baseline */}
             <line
-              className="stroke-border1"
+              className="stroke-surface-chipBorder"
               x1={padL}
               y1={y(0)}
               x2={w - padR}
@@ -174,27 +175,27 @@ const H2HRivalryTimeline = ({ streak, seasonBreaks = [] }: Props) => {
             {seasonBreaks.map((b) => (
               <g key={b.index}>
                 <line
-                  className="stroke-border1"
+                  className="stroke-surface-chipBorder"
                   x1={x(b.index)}
                   y1={padT - 6}
                   x2={x(b.index)}
                   y2={h - padB + 6}
                   strokeDasharray="2 3"
                 />
-                <text className="fill-primary2" x={x(b.index) + 5} y={padT + 2} fontSize={fz}>
+                <text className="fill-surface-muted" x={x(b.index) + 5} y={padT + 2} fontSize={fz}>
                   {b.label}
                 </text>
               </g>
             ))}
             {/* cumulative step line */}
-            <path className="stroke-primary2" d={linePath} fill="none" strokeWidth={1.5} />
+            <path className="stroke-surface-muted" d={linePath} fill="none" strokeWidth={1.5} />
             {/* per-game dots */}
             {pts.map((v, i) =>
               i === 0 ? null : (
                 <circle
                   // eslint-disable-next-line react/no-array-index-key
                   key={i}
-                  className="stroke-darkBg2"
+                  className="stroke-surface-card"
                   cx={x(i)}
                   cy={y(v)}
                   r={dotR}

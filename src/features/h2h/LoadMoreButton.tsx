@@ -1,15 +1,13 @@
+import { MORE_BUTTON_CLASS } from "@/features/matchHistory/recordStyles";
+
 interface Props {
   onClick: () => void;
   remaining: number;
 }
 
 const LoadMoreButton = ({ onClick, remaining }: Props) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="bg-darkBg2 border border-border2 text-primary1 hover:bg-grayHover w-full rounded py-2.5 text-sm transition-colors"
-  >
-    더보기 ({remaining})
+  <button type="button" onClick={onClick} className={MORE_BUTTON_CLASS}>
+    더보기 <span className="tabular-nums text-surface-muted">{remaining}</span>
   </button>
 );
 

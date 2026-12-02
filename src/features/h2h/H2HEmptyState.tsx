@@ -1,4 +1,6 @@
 import { FrequentOpponent } from "@/data/types/h2h";
+import SkeletonBar from "@/components/ui/SkeletonBar";
+import SectionCard from "./SectionCard";
 import OpponentSearchInput from "./OpponentSearchInput";
 import FrequentOpponentCardLarge from "./FrequentOpponentCardLarge";
 
@@ -18,19 +20,38 @@ interface Props {
 
 type FrequentContentProps = Pick<Props, "frequent" | "isLoadingFrequent" | "onSelect">;
 
+const SKELETON_CARDS = [0, 1, 2, 3, 4, 5];
+
 const FrequentContent = ({ frequent, isLoadingFrequent, onSelect }: FrequentContentProps) => {
   if (isLoadingFrequent) {
-    return <div className="text-primary2 p-6 text-center text-[13px]">불러오는 중...</div>;
-  }
-  if (frequent.length === 0) {
     return (
-      <div className="text-primary2 bg-darkBg2 border border-border2 p-6 text-center text-[13px] rounded">
-        아직 맞붙은 길드원이 없어요
+      <div
+        aria-busy="true"
+        aria-label="자주 만난 상대 불러오는 중"
+        className="grid grid-cols-[repeat(auto-fill,_minmax(260px,_1fr))] gap-2"
+      >
+        {SKELETON_CARDS.map((i) => (
+          <div
+            key={i}
+            className="flex items-center gap-3 rounded-lg border border-surface-rowLine bg-surface-rowHover p-3"
+          >
+            <SkeletonBar className="h-11 w-11 shrink-0 rounded-lg" />
+            <div className="flex flex-1 flex-col gap-1.5">
+              <SkeletonBar className="h-3.5 w-28" />
+              <SkeletonBar className="h-3 w-36" />
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
+  if (frequent.length === 0) {
+    return (
+      <p className="py-8 text-center text-[13px] text-surface-muted">아직 맞붙은 길드원이 없어요</p>
+    );
+  }
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,_minmax(280px,_1fr))] gap-3">
+    <div className="grid grid-cols-[repeat(auto-fill,_minmax(260px,_1fr))] gap-2">
       {frequent.map((o) => (
         <FrequentOpponentCardLarge key={o.puuid} opponent={o} onSelect={onSelect} />
       ))}
@@ -46,15 +67,8 @@ const H2HEmptyState = ({
   meTag,
   onSelect,
 }: Props) => (
-  <div className="flex flex-col gap-5">
-    {/* Section title row */}
-    <div className="flex items-baseline justify-between flex-wrap gap-3">
-      <div>
-        <h2 className="text-primary1 m-0 text-[22px] font-normal">상대전적</h2>
-        <div className="text-primary2 text-[13px] mt-1">
-          맞붙은 길드원과 직접 비교 · 같은 팀에서 함께한 기록도 확인할 수 있어요
-        </div>
-      </div>
+  <div className="flex flex-col gap-3">
+    <div className="flex justify-end">
       <div className="min-w-[280px] flex-[0_1_360px]">
         <OpponentSearchInput
           guildId={guildId}
@@ -66,35 +80,53 @@ const H2HEmptyState = ({
       </div>
     </div>
 
-    {/* Invitation hero */}
-    <div className="bg-darkBg2 border border-dashed border-border1 rounded py-8 px-6 flex items-center justify-center gap-6 text-center">
-      <div className="bg-rankBg2 border border-border1 text-blueText2 w-16 h-16 rounded-full flex items-center justify-center text-[28px] font-bold shrink-0">
-        ⚔
-      </div>
-      <div className="text-left max-w-[520px]">
-        <div className="text-primary1 text-lg font-normal">
-          맞상대를 선택해서 상대전적을 분석해 보세요
+    <div className="flex items-center justify-center gap-5 rounded-xl border border-surface-cardBorder bg-surface-card px-6 py-7 text-center">
+      <span
+        aria-hidden="true"
+        className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-surface-accentBorder bg-surface-accentBg text-blueText"
+      >
+        <svg
+          width={24}
+          height={24}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+          <path d="m13 19 6-6M16 16l4 4M19 21l2-2" />
+          <path d="M14.5 6.5 18 3h3v3l-3.5 3.5" />
+          <path d="m5 14 4 4M7 17l-3 3M3 19l2 2" />
+        </svg>
+      </span>
+      <div className="max-w-[520px] text-left">
+        <div className="text-base font-semibold text-surface-heading">
+          누구와의 기록이 궁금한가요?
         </div>
-        <div className="text-primary2 text-[13px] mt-1.5 leading-normal">
-          내전에서 만난 길드원과의 직접 비교 (맞붙은) / 같은 팀 시너지 (함께한)를 한 곳에서 확인할
-          수 있어요. KDA·데미지·CS·시야 등 지표 비교, 5×5 라인 매트릭스, 챔피언 매치업까지 자동으로
-          정리됩니다.
-        </div>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-surface-muted">
+          맞붙은 경기는 지표·라인·챔피언 매치업을 나란히 비교하고, 같은 팀이었던 경기는 함께한
+          성적을 모아 보여 드려요.
+        </p>
+        <p className="mt-1 text-[13px] leading-relaxed text-surface-subtle">
+          검색창에서 길드원을 찾거나, 아래 자주 만난 상대를 눌러 보세요.
+        </p>
       </div>
     </div>
 
-    {/* Frequent opponents */}
-    <div>
-      <div className="flex justify-between items-baseline pt-0 px-1 pb-3">
-        <div className="text-primary1 text-sm font-bold">자주 만난 상대</div>
-        <div className="text-primary2 text-[11px]">맞붙은 횟수 순</div>
+    <SectionCard
+      title="자주 만난 상대"
+      rightSlot={<span className="text-xs text-surface-muted">맞붙은 횟수 순</span>}
+    >
+      <div className="p-3">
+        <FrequentContent
+          frequent={frequent}
+          isLoadingFrequent={isLoadingFrequent}
+          onSelect={onSelect}
+        />
       </div>
-      <FrequentContent
-        frequent={frequent}
-        isLoadingFrequent={isLoadingFrequent}
-        onSelect={onSelect}
-      />
-    </div>
+    </SectionCard>
   </div>
 );
 

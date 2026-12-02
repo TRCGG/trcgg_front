@@ -33,7 +33,7 @@ const BackToSearchButton = ({ onClick }: { onClick: () => void }) => (
   <button
     type="button"
     onClick={onClick}
-    className="cursor-pointer self-start border-none bg-transparent text-[13px] text-primary2"
+    className="inline-flex h-8 cursor-pointer items-center self-start rounded-lg px-2 text-[13px] text-surface-muted transition-colors hover:bg-surface-hoverBg hover:text-surface-heading"
   >
     ← 다시 검색
   </button>
@@ -117,8 +117,8 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
     return (
       <div className="flex flex-col gap-4">
         <BackToSearchButton onClick={handleClear} />
-        <div className="rounded border border-border2 bg-darkBg2 p-4">
-          <div className="mb-3 text-sm text-primary1">
+        <div className="rounded-xl border border-surface-cardBorder bg-surface-card p-4">
+          <div className="mb-3 text-sm text-surface-heading">
             여러 명의 후보가 있어요. 한 명을 선택해 주세요.
           </div>
           <div className="flex flex-col gap-2">
@@ -127,10 +127,10 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
                 key={c.playerCode}
                 type="button"
                 onClick={() => handleSelect({ riotName: c.riotName, riotNameTag: c.riotNameTag })}
-                className="flex cursor-pointer items-center gap-1.5 rounded border border-border2 bg-darkBg1 px-[14px] py-2.5 text-left text-sm text-primary1"
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-rowLine bg-surface-rowHover px-3.5 py-2.5 text-left text-sm text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg"
               >
                 <b>{c.riotName}</b>
-                <span className="text-primary2">#{c.riotNameTag}</span>
+                <span className="text-surface-muted">#{c.riotNameTag}</span>
               </button>
             ))}
           </div>
@@ -157,8 +157,8 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       <BackToSearchButton onClick={handleClear} />
-      <div className="rounded border border-border2 bg-darkBg2 p-8 text-center text-primary2">
-        <b className="text-primary1">
+      <div className="rounded-xl border border-surface-cardBorder bg-surface-card p-8 text-center text-surface-muted">
+        <b className="text-surface-heading">
           {opponent.riotName}
           {opponent.riotNameTag ? `#${opponent.riotNameTag}` : ""}
         </b>
