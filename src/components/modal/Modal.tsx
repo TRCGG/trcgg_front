@@ -1,13 +1,30 @@
 // components/ui/Modal.tsx
-import { ReactNode, useEffect } from "react";
+import { AnimationEvent, ReactNode, useEffect, useState } from "react";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
+  panelClassName?: string;
+  animated?: boolean;
 }
 
-const Modal = ({ isOpen, onClose, children }: ModalProps) => {
+const DEFAULT_PANEL_CLASS =
+  "bg-darkBg1 text-white p-6 rounded-md shadow-xl min-w-[300px] relative cursor-default";
+
+const Modal = ({
+  isOpen,
+  onClose,
+  children,
+  panelClassName = DEFAULT_PANEL_CLASS,
+  animated = false,
+}: ModalProps) => {
+  const [isMounted, setIsMounted] = useState(isOpen);
+
+  useEffect(() => {
+    if (isOpen) setIsMounted(true);
+  }, [isOpen]);
+
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -27,17 +44,30 @@ const Modal = ({ isOpen, onClose, children }: ModalProps) => {
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  const isClosing = animated && !isOpen && isMounted;
+  if (!isOpen && !isClosing) return null;
+
+  const overlayAnimation = isClosing ? "animate-fadeOut pointer-events-none" : "animate-fadeIn";
+  const panelAnimation = isClosing ? "animate-modalOut" : "animate-modalIn";
+
+  const handleAnimationEnd = (e: AnimationEvent<HTMLButtonElement>) => {
+    if (isClosing && e.target === e.currentTarget) setIsMounted(false);
+  };
 
   return (
     <button
       type="button"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 cursor-default"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 cursor-default ${
+        animated ? `${overlayAnimation} motion-reduce:[animation-duration:1ms]` : ""
+      }`}
       onClick={onClose}
+      onAnimationEnd={handleAnimationEnd}
     >
       <button
         type="button"
-        className="bg-darkBg1 text-white p-6 rounded-md shadow-xl min-w-[300px] relative cursor-default"
+        className={`${panelClassName} ${
+          animated ? `${panelAnimation} motion-reduce:[animation-duration:1ms]` : ""
+        }`}
         onClick={(e) => e.stopPropagation()} // 모달 내부 클릭 방지
       >
         <button

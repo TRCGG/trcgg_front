@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUsers } from "@/services/user";
 import { PlayerInfo } from "@/data/types/user";
+import { STALE_TIME } from "@/constants/staleTime";
 
 interface DebouncedTerm {
   riotName: string;
@@ -19,7 +20,7 @@ const useUserSearchQuery = (debouncedTerm: DebouncedTerm, guildId: string) => {
     queryKey: ["userList", debouncedTerm.riotName, debouncedTerm.riotNameTag, guildId],
     queryFn: () => getUsers(debouncedTerm.riotName, debouncedTerm.riotNameTag, guildId),
     enabled: queryEnabled,
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
   });
 
   return {

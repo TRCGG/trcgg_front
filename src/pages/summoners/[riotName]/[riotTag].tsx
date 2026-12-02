@@ -13,6 +13,7 @@ import usePageHeader from "@/hooks/common/usePageHeader";
 import TextCard from "@/components/ui/TextCard";
 import { addRecentSearch } from "@/utils/recentSearches";
 import { isApiError } from "@/services/apiError";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const RiotProfilePage = () => {
   const router = useRouter();
@@ -38,7 +39,7 @@ const RiotProfilePage = () => {
   } = useQuery<MatchDashboardData | MultiplePlayerInfo[]>({
     queryKey: ["userRecords", riotNameString, riotTagString, guildId],
     queryFn: () => getAllRecords(riotNameString, riotTagString, guildId),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled: !!riotName && !!guildId,
   });
 

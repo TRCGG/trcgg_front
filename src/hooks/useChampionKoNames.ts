@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const DDRAGON_VERSION = process.env.NEXT_PUBLIC_DDRAGON_VERSION;
 
@@ -28,7 +29,7 @@ const useChampionKoNames = () => {
   const { data } = useQuery<Record<string, string>>({
     queryKey: ["championKoNames", DDRAGON_VERSION],
     queryFn: fetchChampionKoNames,
-    staleTime: Infinity,
+    staleTime: STALE_TIME.FOREVER,
     gcTime: Infinity,
   });
 

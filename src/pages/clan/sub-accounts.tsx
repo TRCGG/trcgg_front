@@ -15,6 +15,7 @@ import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { withHash, parseRiotId } from "@/features/clanManage/riot";
 import { NextPageWithLayout } from "@/data/types/next";
 import { toApiError } from "@/services/apiError";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const PAGE_SIZE = 10;
 
@@ -66,13 +67,13 @@ const SubAccountContent = () => {
     queryKey: ["clanMembers", guildId, "active"],
     queryFn: () => getGuildMembers(guildId, { status: "1", limit: 1000 }),
     enabled: !!guildId,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
   const subAccountsQuery = useQuery<SubAccountLink[]>({
     queryKey: ["subAccounts", guildId],
     queryFn: () => getSubAccounts(guildId),
     enabled: !!guildId,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
 
   const mains = useMemo(() => membersQuery.data ?? [], [membersQuery.data]);

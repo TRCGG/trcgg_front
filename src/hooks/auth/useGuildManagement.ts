@@ -6,6 +6,7 @@ import { getGuildById } from "@/services/guildMember";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import usePublicGuilds from "@/hooks/auth/usePublicGuilds";
 import { GuildDetail, hasMinRole } from "@/data/types/guildMember";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const encodeGuildId = (id: string): string => btoa(id);
 
@@ -21,7 +22,7 @@ const useGuildManagement = () => {
   const { data: guildsData, isLoading: isLoadingMyGuilds } = useQuery<GuildInfo[]>({
     queryKey: ["guilds"],
     queryFn: () => getGuilds(),
-    staleTime: 5 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_5,
     refetchOnWindowFocus: false,
   });
 
@@ -30,7 +31,7 @@ const useGuildManagement = () => {
   const { data: meData, isPending: isAuthPending } = useQuery<MeResponse["data"]>({
     queryKey: ["me"],
     queryFn: () => getMe(),
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   const isLoadingGuilds = isLoadingMyGuilds || isLoadingPublicGuilds;
@@ -79,7 +80,7 @@ const useGuildManagement = () => {
     queryKey: ["guild", guildId],
     queryFn: () => getGuildById(guildId),
     enabled: !!guildId && isLoggedIn && isMember,
-    staleTime: 30 * 1000,
+    staleTime: STALE_TIME.SECONDS_30,
   });
 
   // 업로드 권한: 업로더 이상이거나, 길드가 전체 업로드 허용(allowAllUploads)인 경우

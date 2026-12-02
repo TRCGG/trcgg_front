@@ -1,0 +1,29 @@
+import useDonationFlow from "@/hooks/donation/useDonationFlow";
+import DonationSteps from "@/features/donation/DonationSteps";
+import DonationInfoStep from "@/features/donation/DonationInfoStep";
+import DonationPayStep from "@/features/donation/DonationPayStep";
+import DonationDoneStep from "@/features/donation/DonationDoneStep";
+import DonationLoginDialog from "@/features/donation/DonationLoginDialog";
+
+const DonationPanel = () => {
+  const flow = useDonationFlow();
+
+  return (
+    <section
+      aria-label="후원하기"
+      className="min-w-0 flex-[1_1_480px] rounded-[14px] border border-donation-cardBorder bg-donation-card px-5 py-6 sm:px-[26px] lg:sticky lg:top-6"
+    >
+      <DonationSteps current={flow.step} />
+      {flow.step === "form" && <DonationInfoStep flow={flow} />}
+      {flow.step === "pay" && <DonationPayStep flow={flow} />}
+      {flow.step === "done" && <DonationDoneStep flow={flow} />}
+      <DonationLoginDialog
+        isOpen={flow.isLoginOpen}
+        onClose={flow.closeLogin}
+        onLogin={flow.login}
+      />
+    </section>
+  );
+};
+
+export default DonationPanel;

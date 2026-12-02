@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CompetitionChampionStat } from "@/data/types/competition";
 import { getCompetitionChampionStatistics } from "@/services/competition";
 import { Position } from "@/services/statistics";
+import { STALE_TIME } from "@/constants/staleTime";
 
 /**
  * 대회 챔피언 통계(라인별). useQueries는 키가 바뀌면 새 옵저버를 만들어 keepPreviousData가
@@ -24,7 +25,7 @@ const useCompetitionChampionStats = (
       }),
     enabled: enabled && !!guildId && competitionId !== null,
     placeholderData: keepPreviousData,
-    staleTime: 60 * 1000,
+    staleTime: STALE_TIME.MINUTE_1,
   });
 
   return { champions: data ?? [], isPending, isFetching };

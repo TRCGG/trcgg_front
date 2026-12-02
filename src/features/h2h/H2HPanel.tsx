@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FrequentOpponent, H2HCandidate, H2HDetail } from "@/data/types/h2h";
 import { getFrequentOpponents, getH2HDetail } from "@/services/h2h";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { STALE_TIME } from "@/constants/staleTime";
 import H2HEmptyState from "./H2HEmptyState";
 import H2HResultSection from "./H2HResultSection";
 
@@ -65,7 +66,7 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
   const { data: frequentData, isLoading: isLoadingFrequent } = useQuery<FrequentOpponent[]>({
     queryKey: ["h2hFrequent", guildId, riotName, riotTag],
     queryFn: () => getFrequentOpponents(guildId!, riotName, { riotNameTag: riotTag, limit: 12 }),
-    staleTime: 5 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_5,
     enabled: !!guildId && !!riotName && !opponent,
   });
 
@@ -81,7 +82,7 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
         { riotName, riotNameTag: riotTag },
         { riotName: opponent!.riotName, riotNameTag: opponent!.riotNameTag }
       ),
-    staleTime: 3 * 60 * 1000,
+    staleTime: STALE_TIME.MINUTES_3,
     enabled: !!guildId && !!riotName && !!opponent,
   });
 

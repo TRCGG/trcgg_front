@@ -12,7 +12,7 @@ import LeaderboardCard, { LeaderboardRow } from "@/features/leaderboard/Leaderbo
 import LeaderboardPositionFilter, {
   LANE_ICONS,
 } from "@/features/leaderboard/LeaderboardPositionFilter";
-import LaneMidLogo from "@/assets/images/laneMid.png";
+import LaneMidLogo from "@/assets/images/lane-mid.png";
 import { Position } from "@/services/statistics";
 import { ChampionCombination, PentakillEntry } from "@/data/types/leaderboard";
 import { lastLeaderboardRefresh } from "@/utils/leaderboardSchedule";

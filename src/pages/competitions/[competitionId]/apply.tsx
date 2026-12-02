@@ -36,6 +36,7 @@ import {
 import { competitionErrorMessage } from "@/features/competition/competitionErrors";
 import useInvalidateCompetitions from "@/hooks/competition/useInvalidateCompetitions";
 import { track } from "@/utils/analytics";
+import { STALE_TIME } from "@/constants/staleTime";
 
 const COMMENT_MAX = 100;
 const TIME_MAX = 128;
@@ -124,7 +125,7 @@ const CompetitionApplyPage: NextPage = () => {
       queryKey: ["myCompetitionApplication", guildId, validId],
       queryFn: () => getMyApplication(guildId, validId as number),
       enabled: !!guildId && validId !== null,
-      staleTime: 15 * 1000,
+      staleTime: STALE_TIME.SECONDS_15,
     });
   const mine = myApplicationRes ?? null;
   const isEditing = mine !== null;
