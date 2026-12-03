@@ -32,6 +32,3 @@ export const createRiotLinkChallenge = async (
   input: RiotIdInput & RiotLinkPositions
 ): Promise<RiotLinkChallenge> =>
   unwrap(api.post<MyPageResponse<RiotLinkChallenge>>("/api/me/riot-link/challenge", input));
-
-export const verifyRiotLink = async (): Promise<RiotLinkView> =>
-  unwrap(api.post<MyPageResponse<RiotLinkView>>("/api/me/riot-link/verify"));

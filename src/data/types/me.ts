@@ -53,4 +53,6 @@ export interface MyProfile {
   riotLink: RiotLinkView | null;
   /** 연동 전이면 빈 배열이다. */
   subAccounts: SubAccountView[];
+  /** 진행 중인 아이콘 인증. 연동돼 있어도 다른 계정으로 바꾸는 중이면 있고, 없거나 만료되면 null */
+  pendingRiotLink: RiotLinkChallenge | null;
 }

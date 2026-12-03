@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import NoIndex from "@/components/layout/NoIndex";
 import SkeletonBar from "@/components/ui/SkeletonBar";
-import { RiotLinkView } from "@/data/types/me";
+import { MyProfile } from "@/data/types/me";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useMyProfile from "@/hooks/me/useMyProfile";
 import useRiotLinkFlow from "@/hooks/me/useRiotLinkFlow";
@@ -12,10 +12,10 @@ import RiotLinkSteps from "@/features/mypage/riotLink/RiotLinkSteps";
 
 const CARD = "rounded-2xl border border-surface-cardBorder bg-surface-card p-6";
 
-// 첫 렌더의 연동 정보로 포지션 초안을 잡으므로, 프로필을 받은 뒤에 마운트한다.
-const RiotLinkFlowCard = ({ current }: { current: RiotLinkView | null }) => {
+// 첫 렌더의 연동 정보로 포지션 초안과 시작 단계를 잡으므로, 프로필을 받은 뒤에 마운트한다.
+const RiotLinkFlowCard = ({ profile }: { profile: MyProfile }) => {
   const router = useRouter();
-  const flow = useRiotLinkFlow(current);
+  const flow = useRiotLinkFlow(profile.riotLink, profile.pendingRiotLink);
   return (
     <section className={CARD}>
       <RiotLinkSteps flow={flow} onExit={() => router.push("/me")} />
@@ -43,7 +43,8 @@ const RiotLinkPage = () => {
   const content = (() => {
     if (isAuthPending) return <FlowSkeleton />;
     if (!isLoggedIn) return <MyPageLoginPrompt />;
-    if (isError) {
+    // 인증 화면은 프로필을 주기적으로 다시 받으므로, 그중 한 번 실패했다고 진행 중인 화면을 지우지 않는다.
+    if (isError && !profile) {
       return (
         <p role="alert" className="py-16 text-center text-sm text-surface-muted">
           내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
@@ -51,7 +52,7 @@ const RiotLinkPage = () => {
       );
     }
     if (!profile) return <FlowSkeleton />;
-    return <RiotLinkFlowCard current={profile.riotLink} />;
+    return <RiotLinkFlowCard profile={profile} />;
   })();
 
   return (

@@ -6,11 +6,6 @@ export const isAlreadyLinked = (error: unknown) => {
   return status === 409 && message.includes("already linked");
 };
 
-export const isIconMismatch = (error: unknown) => {
-  const { status, message } = toApiError(error);
-  return status === 409 && message.startsWith("Profile icon does not match");
-};
-
 export const riotLinkErrorMessage = (error: unknown): string => {
   const apiError = toApiError(error);
   if (apiError.status === 429) return "요청이 많아요. 1분 뒤에 다시 시도해 주세요.";
