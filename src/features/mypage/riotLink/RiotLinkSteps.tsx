@@ -1,12 +1,13 @@
-import { FormEvent, useEffect } from "react";
+import { FormEvent, ReactNode, useEffect } from "react";
 import { RiotAccountLookup, RiotLinkChallenge, RiotLinkView } from "@/data/types/me";
 import useRemainingSeconds, { formatMinutesSeconds } from "@/hooks/common/useRemainingSeconds";
 import { RiotLinkFlow, RiotLinkStep } from "@/hooks/me/useRiotLinkFlow";
+import { RiotCircleBadge } from "@/components/ui/RiotLogo";
 import PositionPicker from "@/features/mypage/PositionPicker";
 import {
   BTN_GHOST,
   BTN_PRIMARY,
-  BTN_TEXT,
+  CopyButton,
   DialogFoot,
   DialogSub,
   DialogTitle,
@@ -95,28 +96,42 @@ const AccountRow = ({ account }: { account: RiotAccountLookup }) => (
   </div>
 );
 
-const ConfirmStep = ({ flow, step }: StepProps<"confirm">) => (
-  <>
-    <StepIndicator current={0} />
-    <DialogTitle>이 계정이 맞나요?</DialogTitle>
-    <AccountRow account={step.account} />
-    {flow.isRelink && (
-      <Notice tone="info">다른 계정으로 바꿔 연동하면 이전 계정의 티어 정보는 지워져요.</Notice>
-    )}
-    <DialogFoot>
-      <button type="button" onClick={flow.backToFind} className={BTN_GHOST}>
-        다시 입력
-      </button>
-      <button
-        type="button"
-        onClick={() => flow.toPosition(step.account)}
-        className={`${BTN_PRIMARY} ml-auto`}
-      >
-        이 계정으로 진행
-      </button>
-    </DialogFoot>
-  </>
-);
+const ConfirmStep = ({ flow, step, onExit }: ClosableStepProps<"confirm">) => {
+  const isCurrent = flow.isCurrentAccount(step.account);
+  return (
+    <>
+      <StepIndicator current={0} />
+      <DialogTitle>{isCurrent ? "지금 연동된 계정이에요" : "이 계정이 맞나요?"}</DialogTitle>
+      <AccountRow account={step.account} />
+      {isCurrent && (
+        <Notice tone="info">
+          같은 계정은 다시 인증하지 않아도 돼요. 포지션은 마이페이지에서 바꿀 수 있어요.
+        </Notice>
+      )}
+      {!isCurrent && flow.isRelink && (
+        <Notice tone="info">다른 계정으로 바꿔 연동하면 이전 계정의 티어 정보는 지워져요.</Notice>
+      )}
+      <DialogFoot>
+        <button type="button" onClick={flow.backToFind} className={BTN_GHOST}>
+          다시 입력
+        </button>
+        {isCurrent ? (
+          <button type="button" onClick={onExit} className={`${BTN_PRIMARY} ml-auto`}>
+            마이페이지로
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => flow.toPosition(step.account)}
+            className={`${BTN_PRIMARY} ml-auto`}
+          >
+            이 계정으로 진행
+          </button>
+        )}
+      </DialogFoot>
+    </>
+  );
+};
 
 const PositionStep = ({ flow, step }: StepProps<"position">) => (
   <>
@@ -169,128 +184,132 @@ const AlreadyLinkedStep = ({ flow, step, onExit }: ClosableStepProps<"alreadyLin
   </>
 );
 
-const Countdown = ({
+// 남은 시간을 크게 보여 주면 연동에 걸리는 시간으로 읽혀서, 마감이 가까울 때만 눈에 띄게 한다.
+const URGENT_SECONDS = 60;
+// 백엔드 CHALLENGE_TTL_MS(loltrix_be src/types/riotLink.ts)와 같다. 응답에 시작 시각이 없어 진행 막대의 전체 길이로 쓴다.
+const CHALLENGE_SECONDS = 600;
+
+const AutoCheckStatus = ({
   challenge,
   onExpire,
-  className,
 }: {
   challenge: RiotLinkChallenge;
   onExpire: () => void;
-  className: string;
 }) => {
   const seconds = useRemainingSeconds(challenge.expiresDate);
   useEffect(() => {
     if (seconds === 0) onExpire();
   }, [seconds, onExpire]);
+  const urgent = seconds <= URGENT_SECONDS;
+  const remainingPercent = Math.min(100, (seconds / CHALLENGE_SECONDS) * 100);
   return (
-    <span className={`font-semibold tabular-nums text-surface-heading ${className}`}>
-      {formatMinutesSeconds(seconds)}
-    </span>
+    <div className="mt-4 border-t border-surface-rowLine pt-3.5">
+      <div className="flex items-center justify-between gap-3 text-[13px]">
+        <span role="status" className="inline-flex min-w-0 items-center gap-2 text-surface-subtle">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 shrink-0 rounded-full bg-surface-accentText motion-safe:animate-accentPulse"
+          />
+          아이콘 바뀌는지 확인 중
+        </span>
+        <span className={`shrink-0 ${urgent ? "text-redText" : "text-surface-muted"}`}>
+          {urgent ? "곧 만료돼요 · " : "남은 시간 "}
+          <span className="font-semibold tabular-nums">{formatMinutesSeconds(seconds)}</span>
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="mt-2.5 h-[3px] overflow-hidden rounded-full bg-surface-rowLine"
+      >
+        <div
+          className={`h-full rounded-full transition-[width] duration-1000 ease-linear ${
+            urgent ? "bg-redText" : "bg-surface-accent"
+          }`}
+          style={{ width: `${remainingPercent}%` }}
+        />
+      </div>
+    </div>
   );
 };
 
-const VerifyStep = ({ flow, step, onExit }: ClosableStepProps<"verify">) => {
-  const { account, challenge, notMatched } = step;
-  const busy = flow.isVerifying || flow.isStarting;
+const Strong = ({ children }: { children: ReactNode }) => (
+  <span className="text-surface-heading">{children}</span>
+);
 
-  if (notMatched) {
-    return (
+const VERIFY_GUIDE: { key: string; content: ReactNode }[] = [
+  {
+    key: "open",
+    content: (
       <>
-        <StepIndicator current={2} />
-        <DialogTitle>아직 아이콘이 확인되지 않았어요</DialogTitle>
-        <div className="mt-4 flex items-center gap-4 rounded-xl border border-surface-cardBorder bg-surface-field px-4 py-3.5">
-          <ProfileIcon iconId={challenge.iconId} className="h-14 w-14 rounded-[10px]" />
-          <div className="min-w-0 flex-1 text-[15px] font-semibold text-surface-heading">
-            {challenge.iconName}
-          </div>
-          <Countdown challenge={challenge} onExpire={flow.expire} className="text-base" />
-        </div>
-        <Notice tone="info">
-          라이엇에 반영되기까지 몇 분 걸릴 수 있어요. 잠시 후 다시 눌러 주세요. 창을 닫아도 연동되면
-          디스코드로 알려 드려요.
-        </Notice>
-        {step.error && <Notice tone="error">{step.error}</Notice>}
-        <DialogFoot>
-          <button type="button" onClick={onExit} className={BTN_GHOST}>
-            닫기
-          </button>
-          <button
-            type="button"
-            onClick={flow.confirmIcon}
-            disabled={busy}
-            className={`${BTN_PRIMARY} ml-auto`}
-          >
-            {flow.isVerifying ? "확인 중…" : "다시 확인"}
-          </button>
-        </DialogFoot>
+        롤 클라이언트 오른쪽 위 <Strong>프로필 아이콘</Strong>을 눌러요.
       </>
-    );
-  }
+    ),
+  },
+  {
+    key: "apply",
+    content: (
+      <>
+        검색창에 복사한 이름을 붙여 넣고 아이콘을 <Strong>적용</Strong>해요.
+      </>
+    ),
+  },
+  { key: "wait", content: "이 화면에서 기다리면 자동으로 완료돼요." },
+];
+
+const VerifyStep = ({ flow, step, onExit }: ClosableStepProps<"verify">) => {
+  const { challenge } = step;
 
   return (
     <>
       <StepIndicator current={2} />
       <DialogTitle>프로필 아이콘을 바꿔 주세요</DialogTitle>
-      <DialogSub>
-        본인 계정인지 확인하려고 해요. 롤 클라이언트에서 아래 아이콘으로 바꾼 뒤 확인을 눌러 주세요.
-      </DialogSub>
-      <div className="mt-[18px] flex items-center gap-4 rounded-xl border border-surface-accentBorder bg-surface-field p-4">
-        <ProfileIcon
-          iconId={challenge.iconId}
-          className="h-[72px] w-[72px] rounded-[10px] ring-1 ring-surface-accent"
-        />
-        <div className="min-w-0 flex-1">
-          <div className="text-xs text-surface-muted">바꿀 아이콘</div>
-          <div className="mt-1 text-[17px] font-semibold text-surface-heading">
-            {challenge.iconName}
+      <DialogSub>롤 클라이언트에서 아래 아이콘으로 바꾸면 자동으로 연동돼요.</DialogSub>
+      <div className="mt-[18px] rounded-[14px] border border-surface-cardBorder bg-surface-field p-[18px]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <ProfileIcon
+              iconId={challenge.iconId}
+              className="h-16 w-16 rounded-2xl sm:h-20 sm:w-20"
+            />
+            <div className="min-w-0">
+              <div className="text-xs text-surface-muted">바꿀 아이콘</div>
+              <div className="mt-1 break-keep text-lg font-semibold text-surface-heading">
+                {challenge.iconName}
+              </div>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => flow.startChallenge(account)}
-            disabled={busy}
-            className={`${BTN_TEXT} mt-1.5`}
-          >
-            {flow.isStarting ? "받는 중…" : "다른 아이콘 받기"}
-          </button>
+          <CopyButton
+            text={challenge.iconName}
+            label="아이콘 이름"
+            size="lg"
+            className="w-full sm:w-auto"
+          />
         </div>
-        <div className="shrink-0 text-right">
-          <div className="text-xs text-surface-muted">남은 시간</div>
-          <Countdown challenge={challenge} onExpire={flow.expire} className="mt-1 block text-xl" />
-        </div>
+        <AutoCheckStatus challenge={challenge} onExpire={flow.expire} />
       </div>
-      <ol className="mt-4 flex flex-col gap-1 text-[13px] leading-[1.55] text-primary1">
-        {[
-          "롤 클라이언트 오른쪽 위 프로필 아이콘을 눌러요.",
-          `아이콘 목록에서 '${challenge.iconName}'을 찾아 적용해요. 처음부터 가진 기본 아이콘이에요.`,
-          "여기로 돌아와 확인을 눌러요. 연동이 끝나면 아이콘은 원래대로 바꿔도 돼요.",
-        ].map((text, i) => (
-          <li key={text} className="flex gap-2.5 py-1">
-            <span
-              aria-hidden="true"
-              className="mt-px grid h-5 w-5 shrink-0 place-items-center rounded-full border border-surface-chipBorder bg-surface-chip text-[11px] font-semibold text-surface-subtle"
-            >
+      <ol className="mt-4 flex flex-col gap-2 text-[13.5px] leading-[1.55] text-primary1">
+        {VERIFY_GUIDE.map(({ key, content }, i) => (
+          <li key={key} className="flex gap-2">
+            <span aria-hidden="true" className="w-3.5 shrink-0 font-semibold text-surface-muted">
               {i + 1}
             </span>
-            {text}
+            <span>{content}</span>
           </li>
         ))}
       </ol>
-      <Notice tone="info">
-        창을 닫아도 괜찮아요. 아이콘이 바뀐 게 확인되면 연동을 마치고 디스코드 DM으로 알려 드려요.
-      </Notice>
-      {step.error && <Notice tone="error">{step.error}</Notice>}
       <DialogFoot>
-        <button type="button" onClick={() => flow.toPosition(account)} className={BTN_GHOST}>
-          이전
-        </button>
-        <button
-          type="button"
-          onClick={flow.confirmIcon}
-          disabled={busy}
-          className={`${BTN_PRIMARY} ml-auto`}
-        >
-          {flow.isVerifying ? "확인 중…" : "아이콘 바꿨어요, 확인"}
-        </button>
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[12.5px] leading-[1.5] text-surface-muted">
+            창을 닫아도 괜찮아요. 끝나면 디스코드 DM으로 알려 드려요.
+          </p>
+          <button
+            type="button"
+            onClick={onExit}
+            className={`${BTN_GHOST} w-full shrink-0 sm:w-auto`}
+          >
+            닫기
+          </button>
+        </div>
       </DialogFoot>
     </>
   );
@@ -318,8 +337,8 @@ const DoneStep = ({ link, onExit }: { link: RiotLinkView; onExit: () => void }) 
     <div className="mt-4">
       <DialogTitle>연동이 끝났어요</DialogTitle>
     </div>
-    <div className="mt-3 inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-surface-chipBorder bg-surface-chip pl-2 pr-3.5 text-[13px]">
-      <ProfileIcon iconId={link.profileIconId} className="h-[18px] w-[18px] rounded" />
+    <div className="mt-3 inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-surface-chipBorder bg-surface-chip pl-1.5 pr-3.5 text-[13px] [view-transition-name:riot-link-pill]">
+      <RiotCircleBadge />
       <RiotIdText riotName={link.riotName} riotTag={link.riotTag} />
     </div>
     <p className="mt-3 text-[13px] text-surface-muted">
@@ -381,7 +400,7 @@ const RiotLinkSteps = ({ flow, onExit }: { flow: RiotLinkFlow; onExit: () => voi
     case "find":
       return <FindStep flow={flow} step={step} onExit={onExit} />;
     case "confirm":
-      return <ConfirmStep flow={flow} step={step} />;
+      return <ConfirmStep flow={flow} step={step} onExit={onExit} />;
     case "position":
       return <PositionStep flow={flow} step={step} />;
     case "alreadyLinked":

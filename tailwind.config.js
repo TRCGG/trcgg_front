@@ -68,9 +68,21 @@ module.exports = {
           "70%": { boxShadow: `0 0 6px ${colors.liveRed}99, 0 0 0 6px ${colors.liveRed}00` },
           "100%": { boxShadow: `0 0 6px ${colors.liveRed}99, 0 0 0 0 ${colors.liveRed}00` },
         },
+        accentPulse: {
+          "0%": {
+            boxShadow: `0 0 6px ${colors.surface.accentText}99, 0 0 0 0 ${colors.surface.accentText}80`,
+          },
+          "70%": {
+            boxShadow: `0 0 6px ${colors.surface.accentText}99, 0 0 0 6px ${colors.surface.accentText}00`,
+          },
+          "100%": {
+            boxShadow: `0 0 6px ${colors.surface.accentText}99, 0 0 0 0 ${colors.surface.accentText}00`,
+          },
+        },
       },
       animation: {
         livePulse: "livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        accentPulse: "accentPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         fadeUp: "fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both",
         popIn: "popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
         popOut: "popOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards",

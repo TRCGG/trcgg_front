@@ -163,6 +163,8 @@ const colors = {
     hoverBg: "#22262E",
     riotHoverBg: "#222B3A",
     copyHoverBg: "#272B33",
+    // 큰 복사 버튼 테두리. chipBorder보다 한 단계 밝아 카드 위에서 버튼으로 읽힌다.
+    copyBorder: "#3A4250",
     heading: "#F5F8FC",
     muted: "#8F96A0",
     subtle: "#AEB5BE",
