@@ -71,24 +71,18 @@ const MatchDetailTableMobile = ({
     if (!meName) return "text-primary1";
     return name === meName && tag === meTag ? "font-bold text-surface-heading" : "text-primary2";
   };
-  const accent = isWin ? "#58A6FF" : "#F2789F";
-  const accentRgb = isWin ? "88,166,255" : "242,120,159";
-  const headerBg = isWin ? "#0E1A2B" : "#241019";
-  const rowTint = `rgba(${accentRgb},0.04)`;
-  const pillBg = `rgba(${accentRgb},0.14)`;
+  const headerClass = isWin ? "border-teamWin bg-winRowBg" : "border-teamLoss bg-loseRowBg";
+  const pillClass = isWin ? "bg-teamWin/[0.14] text-teamWin" : "bg-teamLoss/[0.14] text-teamLoss";
+  const rowTintClass = isWin ? "bg-teamWin/[0.04]" : "bg-teamLoss/[0.04]";
 
   return (
     <div className="w-full min-w-0 bg-darkBg2 border border-cardBorder rounded-[10px] overflow-hidden text-xs">
       {/* 팀 요약 헤더 */}
       <div
-        className="flex items-center justify-between py-1.5 pr-3"
-        style={{ backgroundColor: headerBg, borderLeft: `3px solid ${accent}` }}
+        className={`flex items-center justify-between py-1.5 pr-3 border-l-[3px] ${headerClass}`}
       >
         <div className="flex items-center gap-2 pl-2.5 min-w-0">
-          <span
-            className="text-[11px] font-bold rounded px-1.5 py-0.5 shrink-0"
-            style={{ color: accent, backgroundColor: pillBg }}
-          >
+          <span className={`text-[11px] font-bold rounded px-1.5 py-0.5 shrink-0 ${pillClass}`}>
             {isWin ? "승리" : "패배"}
           </span>
           <span className="text-[11px] text-primary2 truncate">{teamLabel}</span>
@@ -122,12 +116,8 @@ const MatchDetailTableMobile = ({
       {players.map((player) => (
         <div
           key={`${player.name}-${player.tag}`}
-          className="grid items-center gap-1.5 px-2 py-1.5"
-          style={{
-            gridTemplateColumns: GRID_COLUMNS,
-            backgroundColor: rowTint,
-            borderBottom: "1px solid #141619",
-          }}
+          className={`grid items-center gap-1.5 px-2 py-1.5 border-b border-rankBg3 ${rowTintClass}`}
+          style={{ gridTemplateColumns: GRID_COLUMNS }}
         >
           {/* 1. 챔피언(+레벨) · 스펠 · 룬 */}
           <div className="flex items-center gap-0.5">
@@ -142,10 +132,7 @@ const MatchDetailTableMobile = ({
                   className="w-[24px] h-[24px] rounded-md"
                 />
               </Tooltip>
-              <span
-                className="absolute -bottom-1 -right-1 text-[8px] font-bold leading-none text-primary1 rounded px-0.5 py-px border border-border1"
-                style={{ backgroundColor: "#0A0B0D" }}
-              >
+              <span className="absolute -bottom-1 -right-1 text-[8px] font-bold leading-none text-primary1 rounded px-0.5 py-px border border-border1 bg-levelBadgeBg">
                 {player.level}
               </span>
             </div>
@@ -209,8 +196,7 @@ const MatchDetailTableMobile = ({
                 ) : (
                   <div
                     key={`empty-slot-${slot}`}
-                    className="w-[11px] h-[11px] rounded-[3px] shrink-0"
-                    style={{ backgroundColor: "#1C1F24" }}
+                    className="w-[11px] h-[11px] rounded-[3px] shrink-0 bg-slotEmpty"
                   />
                 )
               )}
@@ -231,15 +217,11 @@ const MatchDetailTableMobile = ({
               <span className="text-[11px] tabular-nums text-primary1">
                 {player.damage.toLocaleString()}
               </span>
-              <div
-                className="h-1 w-full rounded-full overflow-hidden"
-                style={{ backgroundColor: "#1C1F24" }}
-              >
+              <div className="h-1 w-full rounded-full overflow-hidden bg-slotEmpty">
                 <div
-                  className="h-full rounded-full"
+                  className="h-full rounded-full bg-gradient-to-r from-damageAmberFrom to-damageAmberTo"
                   style={{
                     width: `${(player.damage / maxDamage) * 100}%`,
-                    background: "linear-gradient(90deg,#E8913C,#F5C877)",
                   }}
                 />
               </div>
@@ -248,15 +230,11 @@ const MatchDetailTableMobile = ({
               <span className="text-[11px] tabular-nums text-primary1">
                 {player.damageTaken.toLocaleString()}
               </span>
-              <div
-                className="h-1 w-full rounded-full overflow-hidden"
-                style={{ backgroundColor: "#1C1F24" }}
-              >
+              <div className="h-1 w-full rounded-full overflow-hidden bg-slotEmpty">
                 <div
-                  className="h-full rounded-full"
+                  className="h-full rounded-full bg-damageSlate"
                   style={{
                     width: `${(player.damageTaken / maxDamageTaken) * 100}%`,
-                    backgroundColor: "#6B74A0",
                   }}
                 />
               </div>
