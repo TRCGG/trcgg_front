@@ -14,7 +14,10 @@ import { getBoardLayout } from "@/features/board/BoardLayout";
 import BoardPager from "@/features/board/BoardPager";
 import { useBoardToast } from "@/features/board/BoardToast";
 import CategoryTabs from "@/features/board/CategoryTabs";
-import ConfirmDialog from "@/features/board/ConfirmDialog";
+import ConfirmDialog, {
+  DIALOG_BTN_DANGER,
+  DIALOG_BTN_NEUTRAL,
+} from "@/features/board/ConfirmDialog";
 import { BTN_DANGER, BTN_NEUTRAL, BTN_PRIMARY } from "@/features/board/buttonClass";
 import { failMessage, usesSortOrder } from "@/features/board/postForm";
 import {
@@ -400,8 +403,9 @@ const AdminPostList = () => {
 
       <BoardPager page={page} totalPages={totalPages} onChange={(next) => go(tab, next)} />
 
-      {bulkDeleteOpen && selected.length > 0 && (
+      {selected.length > 0 && (
         <ConfirmDialog
+          isOpen={bulkDeleteOpen}
           title={`선택한 글 ${selected.length}개 삭제`}
           onCancel={() => setBulkDeleteOpen(false)}
           actions={
@@ -410,7 +414,7 @@ const AdminPostList = () => {
                 type="button"
                 disabled={bulkPending}
                 onClick={() => setPublished(false)}
-                className={`${BTN_NEUTRAL} px-3.5 py-2`}
+                className={DIALOG_BTN_NEUTRAL}
               >
                 비공개 전환
               </button>
@@ -418,21 +422,21 @@ const AdminPostList = () => {
                 type="button"
                 disabled={bulkPending}
                 onClick={removeSelected}
-                className={`${BTN_DANGER} px-3.5 py-2`}
+                className={DIALOG_BTN_DANGER}
               >
                 {selected.length}개 삭제
               </button>
             </>
           }
         >
-          <div className="mb-3 max-h-[140px] overflow-y-auto rounded border border-board-divider bg-darkBg2 px-2.5 py-2">
+          <div className="mb-3 max-h-[140px] overflow-y-auto rounded-lg border border-surface-chipBorder bg-surface-field px-3 py-2">
             {selected.map((post) => (
-              <div key={post.id} className="truncate text-[13px] leading-[1.8] text-board-prose">
+              <div key={post.id} className="truncate text-[13px] leading-[1.8] text-surface-subtle">
                 {post.title}
               </div>
             ))}
           </div>
-          <p className="mb-5 text-sm leading-[1.7] text-landing-caption">
+          <p className="mb-5 text-sm leading-relaxed text-surface-subtle">
             삭제한 글은 복구할 수 없습니다. 노출만 중단하려면 &apos;비공개 전환&apos;을 이용하세요.
           </p>
         </ConfirmDialog>

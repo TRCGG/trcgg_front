@@ -12,11 +12,13 @@ import {
 import usePostMutations from "@/hooks/post/usePostMutations";
 import useImageUpload, { imageFilesOf } from "@/hooks/post/useImageUpload";
 import { useBoardToast } from "@/features/board/BoardToast";
-import ConfirmDialog from "@/features/board/ConfirmDialog";
+import ConfirmDialog, {
+  DIALOG_BTN_DANGER,
+  DIALOG_BTN_NEUTRAL,
+} from "@/features/board/ConfirmDialog";
 import PostBlocks, { hasPostBlocks } from "@/features/board/PostBlocks";
 import {
   BTN_CANCEL,
-  BTN_DANGER,
   BTN_DANGER_OUTLINE,
   BTN_NEUTRAL,
   BTN_PRIMARY,
@@ -422,8 +424,9 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
         </div>
       </div>
 
-      {post && deleteOpen && (
+      {post && (
         <ConfirmDialog
+          isOpen={deleteOpen}
           title="게시글 삭제"
           onCancel={() => setDeleteOpen(false)}
           actions={
@@ -433,7 +436,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                   type="button"
                   disabled={pending}
                   onClick={() => setPublished(false, () => setDeleteOpen(false))}
-                  className={`${BTN_NEUTRAL} px-3.5 py-2`}
+                  className={DIALOG_BTN_NEUTRAL}
                 >
                   비공개 전환
                 </button>
@@ -442,15 +445,15 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                 type="button"
                 disabled={pending}
                 onClick={confirmDelete}
-                className={`${BTN_DANGER} px-3.5 py-2`}
+                className={DIALOG_BTN_DANGER}
               >
                 삭제
               </button>
             </>
           }
         >
-          <p className="mb-1 truncate text-sm text-landing-body">{post.title}</p>
-          <p className="mb-5 text-sm leading-[1.7] text-landing-caption">
+          <p className="mb-1 truncate text-sm font-medium text-surface-heading">{post.title}</p>
+          <p className="mb-5 text-sm leading-relaxed text-surface-subtle">
             삭제한 글은 복구할 수 없습니다. 노출만 중단하려면 &apos;비공개 전환&apos;을 이용하세요.
           </p>
         </ConfirmDialog>
