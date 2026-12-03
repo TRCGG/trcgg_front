@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
+import { ApplicationListSkeleton } from "@/features/competition/CompetitionSkeletons";
 import TextCard from "@/components/ui/TextCard";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
 import useCompetitionApplications from "@/hooks/competition/useCompetitionApplications";
@@ -19,6 +18,9 @@ import ApplicationTable from "@/features/competition/ApplicationTable";
 import { APPLICATION_TABS } from "@/features/competition/competitionMeta";
 import { competitionErrorMessage } from "@/features/competition/competitionErrors";
 import useInvalidateCompetitions from "@/hooks/competition/useInvalidateCompetitions";
+import Toast from "@/components/ui/Toast";
+import useToastMessage from "@/hooks/common/useToastMessage";
+import { ButtonSpinner } from "@/features/clanManage/ClanUi";
 
 /** 백엔드 decideApplicationsSchema가 한 요청에 200건까지만 받는다. */
 const DECIDE_CHUNK = 200;
@@ -27,6 +29,19 @@ interface BulkAction {
   label: string;
   to: CompetitionApplicationStatus;
 }
+
+interface DecideVars {
+  ids: number[];
+  from: CompetitionApplicationStatus;
+  to: CompetitionApplicationStatus;
+  isUndo?: boolean;
+}
+
+const DONE_MESSAGE: Record<CompetitionApplicationStatus, (count: number) => string> = {
+  APPROVED: (count) => `${count}건을 승인했습니다.`,
+  REJECTED: (count) => `${count}건을 거절했습니다.`,
+  PENDING: (count) => `${count}건을 대기로 옮겼습니다.`,
+};
 
 // 승인 탭에는 주 액션이 없다. 로스터 편성으로 가는 버튼이 상단에 항상 있어 중복이었다.
 const BULK_ACTIONS: Record<
@@ -57,8 +72,8 @@ const ApplicationApprovalPage: NextPage = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const invalidateCompetitions = useInvalidateCompetitions();
+  const toast = useToastMessage();
   const {
-    headerProps,
     memberGuildId: guildId,
     isMember,
     hasOwnGuild,
@@ -113,8 +128,7 @@ const ApplicationApprovalPage: NextPage = () => {
     );
 
   const decideMutation = useMutation({
-    mutationFn: async (status: CompetitionApplicationStatus) => {
-      const ids = Array.from(checkedIds);
+    mutationFn: async ({ ids, to: status }: DecideVars) => {
       // 200건 제한이 있어 나눠 보낸다.
       for (let i = 0; i < ids.length; i += DECIDE_CHUNK) {
         const chunk = ids.slice(i, i + DECIDE_CHUNK);
@@ -126,13 +140,27 @@ const ApplicationApprovalPage: NextPage = () => {
         });
       }
     },
-    onSuccess: async () => {
+    onSuccess: async (_, { ids, from, to, isUndo }) => {
       setErrorMsg(null);
       setCheckedIds(new Set());
       await invalidateCompetitions();
+      if (isUndo) {
+        toast.show("되돌렸습니다.");
+        return;
+      }
+      toast.show(DONE_MESSAGE[to](ids.length), {
+        action: {
+          label: "되돌리기",
+          onClick: () => decideMutation.mutate({ ids, from: to, to: from, isUndo: true }),
+        },
+      });
     },
     onError: (err) => setErrorMsg(competitionErrorMessage(err)),
   });
+  const decide = (vars: DecideVars) => {
+    if (decideMutation.isPending) return;
+    decideMutation.mutate(vars);
+  };
 
   // Content-Disposition은 CORS exposedHeaders에 없어 읽을 수 없으므로 파일명은 여기서 정한다
   const exportMutation = useMutation({
@@ -141,118 +169,122 @@ const ApplicationApprovalPage: NextPage = () => {
       setErrorMsg(null);
       const name = (competition?.name ?? `competition-${validId}`).replace(/[\\/:*?"<>|]/g, "_");
       saveBlob(blob, `${name}_참가신청.csv`);
+      toast.show("참가 신청 목록을 내려받았습니다.");
     },
     onError: (err) => setErrorMsg(competitionErrorMessage(err)),
   });
 
   const runBulk = (action: BulkAction) => {
-    if (checkedIds.size === 0 || decideMutation.isPending) return;
-    decideMutation.mutate(action.to);
+    if (checkedIds.size === 0) return;
+    decide({ ids: Array.from(checkedIds), from: tab, to: action.to });
   };
+
+  const pendingVars = decideMutation.isPending ? decideMutation.variables : undefined;
+  const pendingIds = useMemo(() => new Set(pendingVars?.ids ?? []), [pendingVars]);
+  const isRunning = (action: BulkAction) =>
+    pendingVars !== undefined && !pendingVars.isUndo && pendingVars.to === action.to;
 
   const actions = BULK_ACTIONS[tab];
   const anyChecked = checkedIds.size > 0;
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
+    if (isLoadingGuilds) return <ApplicationListSkeleton />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (!isManager) return <TextCard text="운영진 전용 화면입니다. 접근 권한이 없습니다." />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
-    if (isLoadingApplications) return <LoadingSpinner />;
+    if (isLoadingApplications) return <ApplicationListSkeleton />;
     if (listError) return <TextCard text="신청 목록을 불러오지 못했습니다" />;
 
     return (
       <>
-        <div className="flex items-center gap-0.5 overflow-x-auto border-b border-border2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          role="tablist"
+          aria-label="신청 상태"
+          className="flex items-center gap-6 overflow-x-auto border-b border-surface-rowLine [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {APPLICATION_TABS.map((item) => {
             const active = item.status === tab;
             return (
               <button
                 key={item.status}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => changeTab(item.status)}
-                className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm ${
+                className={`-mb-px whitespace-nowrap border-b-2 pb-3 pt-1 text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText ${
                   active
-                    ? "border-blueText text-primary1"
-                    : "border-transparent text-primary3 hover:text-primary2"
+                    ? "border-surface-heading font-semibold text-surface-heading"
+                    : "border-transparent text-surface-muted hover:text-surface-heading"
                 }`}
               >
-                {item.label} {counts[item.status]}
+                {item.label}{" "}
+                <span className="font-normal tabular-nums text-surface-muted">
+                  {counts[item.status]}
+                </span>
               </button>
             );
           })}
         </div>
 
-        <div
-          className={`flex flex-wrap items-center gap-3 rounded border bg-darkBg2 px-4 py-3 ${
-            anyChecked ? "border-blueText2" : "border-border2"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={toggleAll}
-            aria-label={anyChecked ? "선택 해제" : "전체 선택"}
-            className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border ${
-              anyChecked ? "border-bluePrimary bg-bluePrimary" : "border-border1 bg-darkBg1"
-            }`}
-          >
-            {anyChecked && (
-              <svg
-                className="h-3 w-3"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#fff"
-                strokeWidth={3.2}
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-            )}
-          </button>
-          <span className="text-[13px] text-primary1">
-            {anyChecked ? `${checkedIds.size}건 선택됨` : "전체 선택"}
-          </span>
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => runBulk(actions.secondary)}
-              disabled={!anyChecked || decideMutation.isPending}
-              className="h-[34px] rounded border border-border2 bg-darkBg1 px-3.5 text-[13px] text-primary2 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              {actions.secondary.label}
-            </button>
-            {actions.primary && (
-              <button
-                type="button"
-                onClick={() => runBulk(actions.primary as BulkAction)}
-                disabled={!anyChecked || decideMutation.isPending}
-                className="h-[34px] rounded bg-bluePrimary px-4 text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {decideMutation.isPending ? "처리 중..." : actions.primary.label}
-              </button>
-            )}
-          </div>
-        </div>
-
         {errorMsg && (
-          <div className="rounded border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
+          <div className="rounded-lg border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
             {errorMsg}
           </div>
         )}
 
-        <div className="overflow-hidden rounded border border-border2 bg-darkBg2">
+        <div className="overflow-hidden rounded-xl border border-surface-cardBorder bg-surface-card">
+          {/* 일괄 처리 막대를 표 바로 위, 같은 카드 안에 둬서 아래 체크한 행에 적용된다는 걸 보여 준다. */}
+          <div className="flex min-h-[52px] flex-wrap items-center gap-3 border-b border-surface-rowLine px-4 py-2.5">
+            <span className="text-[13px] text-surface-muted" aria-live="polite">
+              {anyChecked ? (
+                <>
+                  <b className="font-semibold tabular-nums text-surface-accentText">
+                    {checkedIds.size}건
+                  </b>{" "}
+                  선택됨
+                </>
+              ) : (
+                "처리할 신청서를 아래에서 체크하세요."
+              )}
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => runBulk(actions.secondary)}
+                disabled={!anyChecked || decideMutation.isPending}
+                aria-busy={isRunning(actions.secondary)}
+                className="inline-flex h-[34px] items-center gap-2 rounded-lg border border-surface-chipBorder bg-surface-chip px-3.5 text-[13px] text-primary1 transition-colors hover:enabled:border-surface-hoverBorder disabled:cursor-not-allowed disabled:opacity-40 aria-busy:opacity-70"
+              >
+                {isRunning(actions.secondary) && <ButtonSpinner />}
+                {actions.secondary.label}
+              </button>
+              {actions.primary && (
+                <button
+                  type="button"
+                  onClick={() => runBulk(actions.primary as BulkAction)}
+                  disabled={!anyChecked || decideMutation.isPending}
+                  aria-busy={isRunning(actions.primary)}
+                  className="inline-flex h-[34px] items-center gap-2 rounded-lg bg-surface-accent px-4 text-[13px] text-white transition-colors hover:enabled:bg-surface-accentHover disabled:cursor-not-allowed disabled:opacity-40 aria-busy:opacity-70"
+                >
+                  {isRunning(actions.primary) && <ButtonSpinner />}
+                  {actions.primary.label}
+                </button>
+              )}
+            </div>
+          </div>
           <ApplicationTable
             applications={tabRows}
             checkedIds={checkedIds}
+            pendingIds={pendingIds}
             onToggle={toggle}
+            onToggleAll={toggleAll}
             emptyLabel={`${
               APPLICATION_TABS.find((item) => item.status === tab)?.label ?? ""
             } 상태인 신청서가 없습니다`}
           />
-          <p className="px-4 py-2.5 text-xs leading-relaxed text-primary2">
+          <p className="border-t border-surface-rowLine px-4 py-2.5 text-xs leading-relaxed text-surface-muted">
             승인된 신청자 명단은 <span className="text-primary1">전체 공개</span>되며 로스터 편성
             화면의 신청자 풀에 나타납니다. 거절된 신청자는 대기열에 남아 재승인할 수 있습니다.
           </p>
@@ -268,16 +300,16 @@ const ApplicationApprovalPage: NextPage = () => {
         <title>참가 신청 승인 - GMOK</title>
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
-        <SummonerPageHeader {...headerProps} />
-
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <Link href="/competitions">
             <a className="self-start text-[13px] text-primary2 hover:text-primary1">← 대회 목록</a>
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-[22px] font-light text-primary1">참가 신청 승인</h1>
-              <p className="mt-1 text-xs text-primary2">
+              <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+                참가 신청 승인
+              </h1>
+              <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
                 {competition ? `${competition.name} · ` : ""}대기 {counts.PENDING}건 · 체크한
                 신청서를 한 번에 처리합니다.
               </p>
@@ -288,14 +320,16 @@ const ApplicationApprovalPage: NextPage = () => {
                   type="button"
                   onClick={() => exportMutation.mutate()}
                   disabled={exportMutation.isPending}
-                  className="h-[38px] rounded border border-border2 bg-darkBg1 px-4 text-[13px] text-primary1 disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-busy={exportMutation.isPending}
+                  className="inline-flex h-[38px] items-center gap-2 rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-[13px] text-primary1 transition-colors hover:enabled:border-surface-hoverBorder disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {exportMutation.isPending ? "내려받는 중..." : "엑셀 다운로드"}
+                  {exportMutation.isPending && <ButtonSpinner />}
+                  {exportMutation.isPending ? "내려받는 중" : "엑셀 다운로드"}
                 </button>
                 <button
                   type="button"
                   onClick={() => router.push(`/competitions/${validId}/roster`)}
-                  className="h-[38px] rounded border border-border2 bg-darkBg1 px-4 text-[13px] text-primary1"
+                  className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-[13px] text-primary1"
                 >
                   로스터 편성으로
                 </button>
@@ -305,6 +339,7 @@ const ApplicationApprovalPage: NextPage = () => {
           {renderBody()}
         </main>
       </div>
+      <Toast toast={toast} />
     </>
   );
 };

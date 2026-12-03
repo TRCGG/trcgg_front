@@ -6,6 +6,7 @@ import LaneSupportLogo from "@/assets/images/lane-support.png";
 import LaneBottomLogo from "@/assets/images/lane-bottom.png";
 import { LineStats } from "@/data/types/record";
 import { getKdaColor, getWinRateColor } from "@/utils/statColors";
+import { formatKda } from "@/utils/kda";
 
 interface Props {
   linesData: LineStats[];
@@ -61,11 +62,7 @@ const PositionStats = ({ linesData }: Props) => {
         return (
           <div
             key={line.position}
-            className={`flex items-center gap-3 rounded-lg p-2.5 ${
-              isPrimary
-                ? "bg-primaryLaneBg border border-primaryLaneBorder"
-                : "border border-transparent"
-            }`}
+            className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-surface-rowHover"
           >
             {/* 라인 아이콘 32×32 */}
             <div className="shrink-0 w-8 h-8">
@@ -81,19 +78,20 @@ const PositionStats = ({ linesData }: Props) => {
             {/* 라인 라벨 + 전적 */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className={`text-sm ${isPrimary ? "font-bold text-white" : "text-primary1"}`}>
+                <span
+                  className={`text-sm ${
+                    isPrimary ? "font-semibold text-surface-heading" : "text-primary1"
+                  }`}
+                >
                   {laneLabelMap[line.position]}
                 </span>
                 {isPrimary && (
-                  <span
-                    className="text-[11px] font-bold text-teamWin rounded px-1.5 py-0.5"
-                    style={{ backgroundColor: "rgba(88,166,255,0.14)" }}
-                  >
+                  <span className="rounded border border-surface-chipBorder px-1.5 text-[11px] leading-[18px] text-surface-muted">
                     주 포지션
                   </span>
                 )}
               </div>
-              <div className="text-[11px] text-primary2 mt-0.5 tabular-nums">
+              <div className="mt-0.5 text-[11px] tabular-nums text-surface-muted">
                 {line.totalCount}전 {line.win}승 {line.lose}패
               </div>
             </div>
@@ -101,9 +99,11 @@ const PositionStats = ({ linesData }: Props) => {
             {/* KDA + 승률 */}
             <div className="flex items-center gap-3 shrink-0">
               <span className={`text-xs tabular-nums ${getKdaColor(line.kda)}`}>
-                {line.kda} KDA
+                {formatKda(line.kda)} KDA
               </span>
-              <span className={`text-sm font-bold tabular-nums ${getWinRateColor(line.winRate)}`}>
+              <span
+                className={`min-w-[48px] text-right text-sm font-semibold tabular-nums ${getWinRateColor(line.winRate)}`}
+              >
                 {line.winRate}%
               </span>
             </div>

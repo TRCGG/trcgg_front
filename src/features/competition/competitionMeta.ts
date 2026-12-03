@@ -19,7 +19,7 @@ interface StatusMeta {
 const STATUS_META: Record<CompetitionStatus, StatusMeta> = {
   RECRUITING: { label: "모집중", textClass: "text-blueText", bgClass: "bg-blueText/10" },
   IN_PROGRESS: { label: "진행중", textClass: "text-neonGreen", bgClass: "bg-neonGreen/10" },
-  CLOSED: { label: "종료", textClass: "text-primary2", bgClass: "bg-rankBg2" },
+  CLOSED: { label: "종료", textClass: "text-primary2", bgClass: "bg-surface-tableHead" },
 };
 
 export const getCompetitionStatusMeta = (status: CompetitionStatus): StatusMeta =>
@@ -55,8 +55,8 @@ const GAME_TYPE_META: Record<CompetitionGameType, GameTypeMeta> = {
   "2": {
     label: "스크림",
     textClass: "text-primary2",
-    bgClass: "bg-rankBg2",
-    borderClass: "border-border2",
+    bgClass: "bg-surface-tableHead",
+    borderClass: "border-surface-cardBorder",
     dotClass: "bg-primary2",
   },
   "3": {

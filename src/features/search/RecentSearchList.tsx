@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { IoMdClose, IoMdStar, IoMdStarOutline } from "react-icons/io";
-import { IoTimeOutline } from "react-icons/io5";
-import { getRecentSearches, removeRecentSearch, RecentSearch } from "@/utils/recentSearches";
+import { useEffect, useState } from "react";
 import {
-  getFavoriteSearches,
-  toggleFavoriteSearch,
-  isFavoriteSearch,
-  FavoriteSearch,
-} from "@/utils/favoriteSearches";
+  clearRecentSearches,
+  getRecentSearches,
+  removeRecentSearch,
+  RecentSearch,
+} from "@/utils/recentSearches";
+import { getFavoriteSearches, toggleFavoriteSearch } from "@/utils/favoriteSearches";
+import { SEARCH_PANEL_CLASS, STAR_PATH } from "./searchPanel";
 
 interface Props {
   enable: boolean;
@@ -16,151 +15,150 @@ interface Props {
 
 type TabType = "recent" | "favorite";
 
+const TABS: { key: TabType; label: string }[] = [
+  { key: "recent", label: "최근 검색" },
+  { key: "favorite", label: "즐겨찾기" },
+];
+
+const isSame = (a: RecentSearch, b: RecentSearch) =>
+  a.riotName === b.riotName && a.riotTag === b.riotTag;
+
+const ICON_BUTTON =
+  "grid h-7 w-7 shrink-0 place-items-center rounded-md transition-colors hover:bg-surface-chip focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText";
+
 const RecentSearchList = ({ enable, onSearchClick }: Props) => {
   const [activeTab, setActiveTab] = useState<TabType>("recent");
-  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
-  const [favoriteSearches, setFavoriteSearches] = useState<FavoriteSearch[]>([]);
+  const [recent, setRecent] = useState<RecentSearch[]>([]);
+  const [favorites, setFavorites] = useState<RecentSearch[]>([]);
 
   useEffect(() => {
-    if (enable) {
-      const searches = getRecentSearches();
-      const favorites = getFavoriteSearches();
-      setRecentSearches(searches);
-      setFavoriteSearches(favorites);
-    }
+    if (!enable) return;
+    setRecent(getRecentSearches());
+    setFavorites(getFavoriteSearches());
   }, [enable]);
 
-  const handleDelete = (e: React.MouseEvent, riotName: string, riotTag: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    removeRecentSearch(riotName, riotTag);
-    setRecentSearches((prev) =>
-      prev.filter((s) => s.riotName !== riotName || s.riotTag !== riotTag)
-    );
+  if (!enable || (recent.length === 0 && favorites.length === 0)) return null;
+
+  const list = activeTab === "recent" ? recent : favorites;
+
+  const toggleFavorite = (item: RecentSearch) => {
+    toggleFavoriteSearch(item);
+    setFavorites(getFavoriteSearches());
   };
 
-  const handleToggleFavorite = (
-    e: React.MouseEvent,
-    riotName: string,
-    riotTag: string,
-    fromFavoriteTab: boolean
-  ) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const isFavorite = toggleFavoriteSearch({ riotName, riotTag });
-
-    // 즐겨찾기 리스트 갱신
-    const updatedFavorites = getFavoriteSearches();
-    setFavoriteSearches(updatedFavorites);
-
-    // 만약 즐겨찾기 탭에서 제거한 경우, 최근 검색어도 갱신
-    if (!isFavorite && fromFavoriteTab) {
-      const searches = getRecentSearches();
-      setRecentSearches(searches);
-    }
+  const removeRecent = (item: RecentSearch) => {
+    removeRecentSearch(item.riotName, item.riotTag);
+    setRecent((prev) => prev.filter((r) => !isSame(r, item)));
   };
 
-  const currentList = activeTab === "recent" ? recentSearches : favoriteSearches;
-
-  if (!enable || (recentSearches.length === 0 && favoriteSearches.length === 0)) {
-    return null;
-  }
+  const clearRecent = () => {
+    clearRecentSearches();
+    setRecent([]);
+  };
 
   return (
-    <div
-      className={`text-white bg-darkBg2 absolute w-full md:w-[400px] md:rounded-bl-lg md:rounded-br-lg md:shadow-2xl transition-opacity duration-150 ${
-        enable ? "opacity-100 visible" : "opacity-0 invisible"
-      }`}
-    >
-      {/* 탭 헤더 */}
-      <div className="flex border-b border-border1">
-        <button
-          type="button"
-          onClick={() => setActiveTab("recent")}
-          className={`flex-1 px-3 py-2 text-sm font-bold flex items-center justify-center gap-1 transition-colors ${
-            activeTab === "recent"
-              ? "text-white bg-rankBg2"
-              : "text-gray hover:text-white hover:bg-rankBg3"
-          }`}
-        >
-          <IoTimeOutline className="w-4 h-4" />
-          최근 검색어
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("favorite")}
-          className={`flex-1 px-3 py-2 text-sm font-bold flex items-center justify-center gap-1 transition-colors ${
-            activeTab === "favorite"
-              ? "text-white bg-rankBg2"
-              : "text-gray hover:text-white hover:bg-rankBg3"
-          }`}
-        >
-          <IoMdStar className="w-4 h-4" />
-          즐겨찾기
-        </button>
-      </div>
-
-      {/* 리스트 */}
-      <div className="max-h-[430px] overflow-y-auto scrollbar-thin scrollbar-thumb-border1 scrollbar-track-darkBg2">
-        {currentList.length === 0 ? (
-          <div className="px-3 py-8 text-center text-gray text-sm">
-            {activeTab === "recent" ? "최근 검색 기록이 없습니다" : "즐겨찾기가 없습니다"}
-          </div>
-        ) : (
-          currentList.map((search) => {
-            const isFav = isFavoriteSearch(search.riotName, search.riotTag);
+    <div className={SEARCH_PANEL_CLASS}>
+      <div className="flex items-end justify-between border-b border-surface-rowLine px-4 pt-3">
+        <div role="tablist" className="flex gap-5">
+          {TABS.map((tab) => {
+            const active = tab.key === activeTab;
             return (
               <button
+                key={tab.key}
                 type="button"
-                key={`${search.riotName}-${search.riotTag}`}
-                onClick={() => onSearchClick(search.riotName, search.riotTag)}
-                className="flex items-center gap-2 border-t border-rankBg1 px-3 py-2 hover:bg-rankBg2 focus:bg-gray-100 focus:outline-none focus:ring-0 last-of-type:md:rounded-bl-lg last-of-type:md:rounded-br-lg w-full"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.key)}
+                className={`-mb-px border-b-2 pb-2.5 transition-colors ${
+                  active
+                    ? "border-surface-heading font-semibold text-surface-heading"
+                    : "border-transparent text-surface-muted hover:text-surface-heading"
+                }`}
               >
-                <span className="flex flex-1 flex-col truncate text-left">
-                  <span className="truncate text-sm text-white">
-                    <b>{search.riotName}</b>
-                    <em className="ml-1 text-gray">#{search.riotTag}</em>
-                  </span>
-                </span>
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+        {activeTab === "recent" && recent.length > 0 && (
+          <button
+            type="button"
+            onClick={clearRecent}
+            className="pb-2.5 text-xs text-surface-muted transition-colors hover:text-surface-heading"
+          >
+            전체 삭제
+          </button>
+        )}
+      </div>
 
-                {/* 즐겨찾기 버튼 */}
+      {list.length === 0 ? (
+        <p className="px-4 py-8 text-center text-surface-muted">
+          {activeTab === "recent" ? "최근 검색 기록이 없습니다." : "즐겨찾기한 소환사가 없습니다."}
+        </p>
+      ) : (
+        <ul className="max-h-[360px] overflow-y-auto py-1">
+          {list.map((item) => {
+            const starred = favorites.some((f) => isSame(f, item));
+            const fullName = `${item.riotName}#${item.riotTag}`;
+            return (
+              <li
+                key={`${item.riotName}-${item.riotTag}`}
+                className="flex items-center gap-0.5 pr-2 transition-colors hover:bg-surface-hoverBg"
+              >
                 <button
                   type="button"
-                  onClick={(e) =>
-                    handleToggleFavorite(
-                      e,
-                      search.riotName,
-                      search.riotTag,
-                      activeTab === "favorite"
-                    )
-                  }
-                  className="text-gray hover:text-yellow-400 transition-colors"
-                  aria-label={isFav ? "즐겨찾기 해제" : "즐겨찾기 추가"}
+                  onClick={() => onSearchClick(item.riotName, item.riotTag)}
+                  className="flex h-10 min-w-0 flex-1 items-center gap-1.5 pl-4 text-left focus-visible:bg-surface-hoverBg focus-visible:outline-none"
                 >
-                  {isFav ? (
-                    <IoMdStar className="w-5 h-5 text-yellow-400" />
-                  ) : (
-                    <IoMdStarOutline className="w-5 h-5" />
-                  )}
+                  <span className="truncate font-medium text-surface-heading">{item.riotName}</span>
+                  <span className="shrink-0 text-surface-muted">#{item.riotTag}</span>
                 </button>
-
-                {/* 삭제 버튼 (최근 검색어 탭에서만) */}
+                <button
+                  type="button"
+                  aria-pressed={starred}
+                  aria-label={starred ? `${fullName} 즐겨찾기 해제` : `${fullName} 즐겨찾기 추가`}
+                  onClick={() => toggleFavorite(item)}
+                  className={ICON_BUTTON}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    strokeWidth={1.6}
+                    strokeLinejoin="round"
+                    className={`h-4 w-4 ${
+                      starred
+                        ? "fill-blueText stroke-blueText"
+                        : "fill-transparent stroke-surface-muted hover:stroke-surface-heading"
+                    }`}
+                  >
+                    <path d={STAR_PATH} />
+                  </svg>
+                </button>
                 {activeTab === "recent" && (
                   <button
                     type="button"
-                    onClick={(e) => handleDelete(e, search.riotName, search.riotTag)}
-                    className="text-gray hover:text-white transition-colors"
-                    aria-label="삭제"
+                    aria-label={`${fullName} 최근 검색에서 삭제`}
+                    onClick={() => removeRecent(item)}
+                    className={`${ICON_BUTTON} text-surface-muted hover:text-surface-heading`}
                   >
-                    <IoMdClose className="w-5 h-5" />
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                    >
+                      <path d="M6 6l12 12M6 18L18 6" />
+                    </svg>
                   </button>
                 )}
-              </button>
+              </li>
             );
-          })
-        )}
-      </div>
+          })}
+        </ul>
+      )}
     </div>
   );
 };

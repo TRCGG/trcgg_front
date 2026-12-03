@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import Modal from "@/components/modal/Modal";
+import Modal, { SURFACE_PANEL_CLASS } from "@/components/modal/Modal";
 import { uploadReplays } from "@/services/replay";
 import { sliceRoflForUpload } from "@/utils/rofl";
 import { ReplayUploadData, ReplayUploadFailed, ReplayUploadSuccess } from "@/data/types/replay";
@@ -135,25 +135,27 @@ const ReplayUploadModal = ({
   const canUpload = isInProgress && !!gameType && files.length > 0 && !isUploading;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose}>
+    <Modal isOpen={isOpen} onClose={handleClose} panelClassName={SURFACE_PANEL_CLASS} animated>
       <div className="flex w-[300px] flex-col gap-4 text-left sm:w-[460px]">
         <div>
-          <h2 className="text-base font-bold text-primary1">{competitionName} · 리플레이 업로드</h2>
+          <h2 className="text-base font-semibold text-primary1">
+            {competitionName} · 리플레이 업로드
+          </h2>
           <p className="mt-1 text-xs text-primary2">
             이 대회에 귀속됩니다. 유형만 고르면 대회는 자동 지정됩니다.
           </p>
         </div>
 
         {!isInProgress && (
-          <p className="rounded border border-yellow/30 bg-yellow/[0.08] px-3 py-2.5 text-xs leading-relaxed text-yellow">
+          <p className="rounded-lg border border-yellow/30 bg-yellow/[0.08] px-3 py-2.5 text-xs leading-relaxed text-yellow">
             진행중인 대회에만 경기를 올릴 수 있습니다. 대회를 시작한 뒤 다시 시도해 주세요.
           </p>
         )}
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[13px] font-bold text-primary1">경기 유형</span>
-            <span className="text-[11px] font-bold text-redText">필수</span>
+            <span className="text-[13px] font-semibold text-primary1">경기 유형</span>
+            <span className="text-[11px] font-semibold text-redText">필수</span>
           </div>
           <div className="flex gap-2">
             {KINDS.map((kind) => (
@@ -161,10 +163,10 @@ const ReplayUploadModal = ({
                 key={kind.value}
                 type="button"
                 onClick={() => setGameType(kind.value)}
-                className={`flex-1 rounded border py-2.5 text-[13px] ${
+                className={`flex-1 rounded-lg border py-2.5 text-[13px] ${
                   gameType === kind.value
                     ? "border-blueText bg-blueText/10 text-primary1"
-                    : "border-border2 bg-darkBg2 text-primary2 hover:text-primary1"
+                    : "border-surface-cardBorder bg-surface-card text-primary2 hover:text-primary1"
                 }`}
               >
                 {kind.label}
@@ -189,8 +191,10 @@ const ReplayUploadModal = ({
             setIsDragging(false);
             addFiles(e.dataTransfer.files);
           }}
-          className={`flex flex-col items-center gap-1.5 rounded border border-dashed px-4 py-7 ${
-            isDragging ? "border-blueText bg-blueText/[0.06]" : "border-border2 bg-darkBg2"
+          className={`flex flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-7 ${
+            isDragging
+              ? "border-blueText bg-blueText/[0.06]"
+              : "border-surface-cardBorder bg-surface-card"
           }`}
         >
           <span className="text-[13px] text-primary2">
@@ -213,11 +217,11 @@ const ReplayUploadModal = ({
         />
 
         {files.length > 0 && (
-          <div className="flex max-h-[140px] flex-col overflow-y-auto rounded border border-border2 bg-darkBg2">
+          <div className="flex max-h-[140px] flex-col overflow-y-auto rounded-xl border border-surface-cardBorder bg-surface-card">
             {files.map((file, index) => (
               <div
                 key={file.name}
-                className="flex items-center gap-2 border-b border-cardBorder px-3 py-2 last:border-0"
+                className="flex items-center gap-2 border-b border-surface-cardBorder px-3 py-2 last:border-0"
               >
                 <span className="min-w-0 flex-1 truncate text-xs text-primary1">{file.name}</span>
                 <span className="shrink-0 text-[11px] text-primary3">
@@ -236,7 +240,7 @@ const ReplayUploadModal = ({
         )}
 
         {excluded.length > 0 && (
-          <div className="flex flex-col gap-1 rounded border border-border2 bg-darkBg2 px-3 py-2.5">
+          <div className="flex flex-col gap-1 rounded-xl border border-surface-cardBorder bg-surface-card px-3 py-2.5">
             {excluded.map((item) => (
               <div key={item.name} className="flex items-center gap-2 text-[11px]">
                 <span className="min-w-0 flex-1 truncate text-primary2">{item.name}</span>
@@ -246,7 +250,7 @@ const ReplayUploadModal = ({
           </div>
         )}
 
-        <p className="rounded border border-border2 bg-darkBg2 px-3 py-2.5 text-[11px] leading-relaxed text-primary2">
+        <p className="rounded-xl border border-surface-cardBorder bg-surface-card px-3 py-2.5 text-[11px] leading-relaxed text-primary2">
           경기 참가자를 <span className="text-primary1">대회 로스터</span>와 대조해 팀에 자동
           귀속합니다. 판정되지 않은 경기는 업로드 후 알려드립니다.
         </p>
@@ -254,7 +258,7 @@ const ReplayUploadModal = ({
         {error && <p className="text-xs text-redText">{error}</p>}
 
         {result && (
-          <div className="flex flex-col gap-1.5 rounded border border-border2 bg-darkBg2 px-3 py-2.5 text-[11px]">
+          <div className="flex flex-col gap-1.5 rounded-xl border border-surface-cardBorder bg-surface-card px-3 py-2.5 text-[11px]">
             <span className="text-primary1">
               성공 {result.succeeded.length}건 · 실패 {result.failed.length}건
             </span>
@@ -278,7 +282,7 @@ const ReplayUploadModal = ({
             type="button"
             onClick={handleClose}
             disabled={isUploading}
-            className="h-9 rounded border border-border2 bg-darkBg2 px-4 text-[13px] text-primary2 disabled:opacity-40"
+            className="h-9 rounded-xl border border-surface-cardBorder bg-surface-card px-4 text-[13px] text-primary2 disabled:opacity-40"
           >
             {result ? "닫기" : "취소"}
           </button>
@@ -286,7 +290,7 @@ const ReplayUploadModal = ({
             type="button"
             onClick={handleUpload}
             disabled={!canUpload}
-            className="ml-auto h-9 rounded bg-bluePrimary px-5 text-[13px] text-white disabled:opacity-40"
+            className="ml-auto h-9 rounded-lg bg-surface-accent hover:bg-surface-accentHover px-5 text-[13px] text-white disabled:opacity-40"
           >
             {progress ? `업로드 중 ${progress.done}/${progress.total}` : "업로드"}
           </button>

@@ -11,7 +11,8 @@ import { getChampionSprite } from "@/utils/spriteLoader";
 import SpriteImage from "@/components/ui/SpriteImage";
 import PlayerNameButton from "@/features/matchHistory/PlayerNameButton";
 import PositionFilter from "@/features/statistics/PositionFilter";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { ChampionGridSkeleton } from "@/features/competition/CompetitionSkeletons";
+import { formatKda } from "@/utils/kda";
 import { GAME_TYPE_DISPLAY_ORDER, getGameTypeMeta } from "./competitionMeta";
 
 interface Props {
@@ -44,7 +45,7 @@ const countOf = (counts: MatchCounts, type: CompetitionGameType): number => {
 };
 
 const SummaryCard = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="flex min-h-[116px] flex-col rounded border border-border2 bg-darkBg2 px-4 py-3.5">
+  <div className="flex min-h-[116px] flex-col rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-3.5">
     <span className="text-xs text-primary2">{label}</span>
     <div className="mt-1.5 flex flex-1 flex-col">{children}</div>
   </div>
@@ -52,7 +53,9 @@ const SummaryCard = ({ label, children }: { label: string; children: ReactNode }
 
 const BigNumber = ({ value, unit }: { value: number | string; unit: string }) => (
   <span className="flex items-baseline gap-1">
-    <span className="text-[28px] font-bold leading-none tabular-nums text-primary1">{value}</span>
+    <span className="text-[28px] font-semibold leading-none tabular-nums text-primary1">
+      {value}
+    </span>
     <span className="text-[13px] text-primary2">{unit}</span>
   </span>
 );
@@ -92,9 +95,9 @@ const StatBoard = ({ board }: { board: Board }) => {
   const canExpand = board.rows.length > PREVIEW_SIZE;
 
   return (
-    <div className="overflow-hidden rounded border border-border2 bg-darkBg2">
-      <div className="flex items-baseline gap-2 border-b border-border2 px-4 py-3">
-        <span className="text-sm font-bold text-primary1">{board.title}</span>
+    <div className="overflow-hidden rounded-xl border border-surface-cardBorder bg-surface-card">
+      <div className="flex items-baseline gap-2 border-b border-surface-cardBorder px-4 py-3">
+        <span className="text-sm font-semibold text-primary1">{board.title}</span>
         <span className="text-[11px] text-primary3">{board.note}</span>
         <span className="ml-auto text-[11px] text-primary3">{MIN_GAMES}판 이상</span>
       </div>
@@ -106,7 +109,7 @@ const StatBoard = ({ board }: { board: Board }) => {
         visible.map((row) => (
           <div
             key={userKey(row.user)}
-            className="relative border-b border-cardBorder last:border-0"
+            className="relative border-b border-surface-cardBorder last:border-0"
           >
             {/* 1위 대비 비율 막대. 숫자만으로는 격차가 잘 안 읽힌다. */}
             <div
@@ -116,7 +119,7 @@ const StatBoard = ({ board }: { board: Board }) => {
             />
             <div className="relative grid grid-cols-[26px_1fr_auto] items-center gap-2.5 px-4 py-2">
               <span
-                className={`flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${rankClass(
+                className={`flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] font-semibold tabular-nums ${rankClass(
                   row.rank
                 )}`}
               >
@@ -129,7 +132,7 @@ const StatBoard = ({ board }: { board: Board }) => {
                 className="text-[13px] text-primary1 hover:text-blueText"
               />
               <span className="whitespace-nowrap text-xs tabular-nums text-primary3">
-                <span className="text-[13px] font-bold text-primary1">{row.main}</span>{" "}
+                <span className="text-[13px] font-semibold text-primary1">{row.main}</span>{" "}
                 {row.user.totalCount}판
               </span>
             </div>
@@ -140,7 +143,7 @@ const StatBoard = ({ board }: { board: Board }) => {
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="w-full border-t border-border2 py-2 text-xs text-primary2 hover:bg-grayHover hover:text-primary1"
+          className="w-full border-t border-surface-cardBorder py-2 text-xs text-primary2 hover:bg-surface-hoverBg hover:text-primary1"
         >
           {expanded ? "접기" : "더보기"}
         </button>
@@ -190,7 +193,7 @@ const BoardStatsTab = ({
         "KDA",
         "(킬+어시) / 데스",
         (u) => num(u.kda),
-        (u) => num(u.kda).toFixed(2)
+        (u) => formatKda(num(u.kda))
       ),
       top(
         "분당 딜량",
@@ -268,7 +271,7 @@ const BoardStatsTab = ({
 
   if (users.length === 0 && champions.length === 0 && championPosition === "ALL") {
     return (
-      <div className="rounded border border-border2 bg-darkBg2 py-11 text-center text-[13px] text-primary3">
+      <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-primary3">
         집계할 경기가 없습니다
       </div>
     );
@@ -304,13 +307,13 @@ const BoardStatsTab = ({
         </SummaryCard>
 
         <SummaryCard label="멀티킬">
-          <div className="mt-auto grid grid-cols-3 divide-x divide-border2">
+          <div className="mt-auto grid grid-cols-3 divide-x divide-surface-rowLine">
             {MULTI_KILLS.map((item) => {
               const count = multiKills[item.key];
               return (
                 <div key={item.key} className="flex flex-col items-center gap-1 py-1">
                   <span
-                    className={`text-[26px] font-bold leading-none tabular-nums ${
+                    className={`text-[26px] font-semibold leading-none tabular-nums ${
                       count > 0 ? item.className : "text-primary3"
                     }`}
                   >
@@ -330,16 +333,16 @@ const BoardStatsTab = ({
         ))}
       </div>
 
-      <div className="overflow-hidden rounded border border-border2 bg-darkBg2">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-border2 px-4 py-3">
-          <span className="text-sm font-bold text-primary1">많이 나온 챔피언 Top 5</span>
+      <div className="overflow-hidden rounded-xl border border-surface-cardBorder bg-surface-card">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-surface-cardBorder px-4 py-3">
+          <span className="text-sm font-semibold text-primary1">많이 나온 챔피언 Top 5</span>
           <PositionFilter
             selectedPosition={championPosition}
             onSelectPosition={onChangeChampionPosition}
             className="ml-auto"
           />
         </div>
-        {topChampions.length === 0 && isFetchingChampions && <LoadingSpinner />}
+        {topChampions.length === 0 && isFetchingChampions && <ChampionGridSkeleton />}
         {topChampions.length === 0 && !isFetchingChampions && (
           <div className="px-4 py-8 text-center text-xs text-primary3">
             이 라인에서 플레이된 챔피언이 없습니다
@@ -355,7 +358,7 @@ const BoardStatsTab = ({
               {topChampions.map((champion) => (
                 <div
                   key={champion.champNameEng}
-                  className="flex flex-col items-center gap-2 border-b border-r border-cardBorder px-3 py-4 last:border-r-0"
+                  className="flex flex-col items-center gap-2 border-b border-r border-surface-cardBorder px-3 py-4 last:border-r-0"
                 >
                   <SpriteImage
                     spriteData={getChampionSprite(champion.champNameEng)}
@@ -371,17 +374,12 @@ const BoardStatsTab = ({
                   <span className="text-[11px] text-primary2">
                     {champion.totalCount}판 · {champion.win}승 {champion.lose}패
                   </span>
-                  <span className={`text-xs font-bold ${getWinRateColor(champion.winRate)}`}>
+                  <span className={`text-xs font-semibold ${getWinRateColor(champion.winRate)}`}>
                     승률 {num(champion.winRate).toFixed(1)}%
                   </span>
                 </div>
               ))}
             </div>
-            {isFetchingChampions && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <LoadingSpinner />
-              </div>
-            )}
           </div>
         )}
       </div>

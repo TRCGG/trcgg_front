@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
 import { useRouter } from "next/router";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -43,8 +42,7 @@ const LayoutSkeleton = () => (
 
 const ClanManageLayout = ({ title, description, children }: Props) => {
   const router = useRouter();
-  const { headerProps, isLoggedIn, isAuthPending, hasOwnGuild, currentRole, isLoadingGuilds } =
-    usePageHeader();
+  const { isLoggedIn, isAuthPending, hasOwnGuild, currentRole, isLoadingGuilds } = usePageHeader();
   const canManage = canManageGuild(currentRole);
 
   const renderBody = () => {
@@ -92,7 +90,6 @@ const ClanManageLayout = ({ title, description, children }: Props) => {
   return (
     <div className="mx-auto w-full pb-16 md:max-w-[1080px]">
       <NoIndex />
-      <SummonerPageHeader {...headerProps} />
       <div className="mt-10 px-4 md:px-0.5">{renderBody()}</div>
     </div>
   );

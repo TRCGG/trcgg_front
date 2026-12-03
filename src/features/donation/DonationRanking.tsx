@@ -14,8 +14,8 @@ const MONTH_BUTTON =
   "h-9 w-9 rounded-lg border border-donation-fieldBorder bg-donation-chip text-base text-donation-label disabled:cursor-default disabled:opacity-35";
 
 const rankBadgeClass = (rank: number) => {
-  if (rank === 1) return "bg-blueText text-donation-onAccent";
-  if (rank <= 3) return "bg-blue text-donation-accentSoft";
+  if (rank === 1) return "bg-surface-accent text-white";
+  if (rank <= 3) return "bg-surface-accentBg text-surface-accentText";
   return "bg-donation-chip text-donation-muted";
 };
 

@@ -20,30 +20,30 @@ const H2HSummaryBanner = ({ relation, firstMet, lastMet, against, together }: Pr
   const primaryColor = isWith ? colors.blueText : colors.yellow;
 
   return (
-    <div className="bg-darkBg2 border border-border2 grid grid-cols-1 items-center gap-5 rounded px-4 py-4 sm:grid-cols-[auto_1fr_auto] sm:gap-8 sm:px-7 sm:py-5">
+    <div className="grid grid-cols-1 items-center gap-5 rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-4 sm:grid-cols-[auto_1fr_auto] sm:gap-8 sm:px-7 sm:py-5">
       {/* Big number */}
       <div className="min-w-0">
-        <div className="text-primary2 text-xs tracking-[0.08em]">{label.toUpperCase()}</div>
+        <div className="text-xs text-surface-muted">{label}</div>
         <div className="flex items-baseline gap-2.5 mt-1">
           <span
             className="text-[40px] sm:text-5xl font-bold leading-none tabular-nums"
             style={{ color: primaryColor }}
           >
             {Math.round(winRate)}
-            <span className="text-primary2 text-[22px] ml-0.5">%</span>
+            <span className="ml-0.5 text-[22px] text-surface-muted">%</span>
           </span>
-          <span className="text-primary1 text-lg">
-            <b className="text-blueText">{wins}</b>승 <b className="text-redText">{losses}</b>패
+          <span className="text-lg text-primary1">
+            <b className="text-teamWin">{wins}</b>승 <b className="text-redText">{losses}</b>패
           </span>
         </div>
-        <div className="text-primary2 mt-1 text-[11px]">
+        <div className="mt-1.5 text-xs text-surface-muted">
           총 {games}전 · 첫 만남 {formatFullDate(firstMet)} · 마지막 {formatFullDate(lastMet)}
         </div>
       </div>
 
       {/* Streak */}
       <div className="flex flex-col gap-1.5">
-        <div className="text-primary2 text-[11px] tracking-[0.08em]">
+        <div className="text-xs text-surface-muted">
           최근 {streak.length}전 ({isWith ? "함께" : "맞붙은"}, 우→최신)
         </div>
         <H2HStreakDots streak={streak} />

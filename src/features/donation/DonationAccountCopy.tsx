@@ -70,7 +70,7 @@ const DonationAccountCopy = () => {
           title={status === "copied" ? "복사됨" : "계좌번호 복사"}
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
             status === "copied"
-              ? "border-blueText bg-blue text-blueText"
+              ? "border-surface-accentBorder bg-surface-accentBg text-surface-accentText"
               : "border-donation-outline bg-donation-chip text-donation-label hover:border-donation-muted hover:text-donation-heading"
           }`}
         >

@@ -58,11 +58,12 @@ const Tooltip = ({ content, children, className = "", compact = false }: Props) 
         content &&
         createPortal(
           <div
-            className="fixed z-[9999] -translate-x-1/2 -translate-y-full pointer-events-none"
+            role="tooltip"
+            className="pointer-events-none fixed z-[9999] -translate-x-1/2 -translate-y-full animate-fadeIn motion-reduce:animate-none"
             style={{ top: coords.top - 8, left: coords.left }}
           >
             <div
-              className={`px-2.5 py-1.5 sm:px-3 sm:py-2 rounded bg-black text-white text-[11px] sm:text-sm text-left ${
+              className={`${"rounded-lg border border-surface-toastBorder bg-surface-toast text-primary1 shadow-[0_8px_24px_theme(colors.black/0.45)]"} px-3 py-2 text-left text-xs leading-relaxed sm:text-[13px] ${
                 compact
                   ? "whitespace-nowrap"
                   : "w-[180px] max-w-[240px] sm:w-[240px] sm:max-w-[320px] whitespace-normal break-words"
@@ -70,7 +71,10 @@ const Tooltip = ({ content, children, className = "", compact = false }: Props) 
             >
               {content}
             </div>
-            <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-black" />
+            <div
+              aria-hidden="true"
+              className="absolute left-1/2 top-full -mt-[5px] -translate-x-1/2 h-2.5 w-2.5 rotate-45 border-b border-r border-surface-toastBorder bg-surface-toast"
+            />
           </div>,
           document.body
         )}

@@ -59,6 +59,7 @@ export interface MemberInfo {
  * @property {LineStats[]} lines - 포지션별 전적
  * @property {MostPickStats[]} mostPicks - 가장 많이 플레이한 챔피언
  * @property {SynergyStats[]} synergy - 함께 플레이한 유저 통계
+ * @property {RiotRankView | null} rank - 연동 계정의 솔로랭크 티어
  */
 export interface MatchDashboardData {
   member: MemberInfo;
@@ -66,6 +67,21 @@ export interface MatchDashboardData {
   lines: LineStats[];
   mostPicks: MostPickStats[];
   synergy: SynergyStats[];
+  /** 롤 계정을 연동했고 연동 뒤 그 계정으로 리플이 올라왔을 때만 있다(같은 라이엇 ID를 남이 다시 쓰는 경우를 거른다). */
+  rank: RiotRankView | null;
+}
+
+/** 백엔드 src/types/riotLink.ts의 RiotRankView. 날짜는 JSON을 거치며 문자열이 된다. */
+export interface RiotRankView {
+  /** 이번 시즌 배치 전이면 solo* 셋 다 null */
+  soloTier: string | null;
+  /** 마스터 이상은 null */
+  soloDivision: string | null;
+  soloLp: number | null;
+  peakTier: string | null;
+  peakAchievedDate: string | null;
+  /** null이면 아직 티어를 못 가져왔다. 다음 매일 갱신(오전 8시)에서 채운다. */
+  rankUpdateDate: string | null;
 }
 
 /**

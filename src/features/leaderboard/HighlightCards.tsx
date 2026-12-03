@@ -21,6 +21,9 @@ const GRID_CLASS = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-3.5"
 const splashUrl = (champNameEng: string) =>
   `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${champNameEng}_0.jpg`;
 
+const summonerHref = (riotName: string, riotNameTag: string) =>
+  `/summoners/${encodeURIComponent(riotName)}/${encodeURIComponent(riotNameTag)}`;
+
 const shortDate = (date: string) => {
   const [, m, d] = date.split("-").map(Number);
   return `${m}월 ${d}일`;
@@ -28,13 +31,16 @@ const shortDate = (date: string) => {
 
 const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
   if (isError) {
-    return <p className="mt-3.5 py-8 text-center text-sm text-redText">불러오지 못했습니다</p>;
+    return <p className="mt-3.5 py-8 text-center text-sm text-redText">불러오지 못했어요</p>;
   }
   if (isLoading || !highlights) {
     return (
       <div className={GRID_CLASS}>
         {CATEGORIES.map(({ key }) => (
-          <div key={key} className="h-[250px] rounded-md bg-rankBg2 animate-pulse" />
+          <div
+            key={key}
+            className="h-[168px] sm:h-[250px] animate-pulse rounded-xl border border-surface-cardBorder bg-surface-card motion-reduce:animate-none"
+          />
         ))}
       </div>
     );
@@ -48,48 +54,51 @@ const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
         return (
           <div
             key={key}
-            className="relative h-[250px] rounded-md overflow-hidden bg-darkBg2 border border-border2"
+            className="group relative h-[168px] sm:h-[250px] overflow-hidden rounded-xl border border-surface-cardBorder bg-surface-card"
           >
             {top && (
               <div
-                className="absolute inset-0 bg-cover bg-top"
+                className="absolute inset-0 bg-cover bg-top transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                 style={{ backgroundImage: `url(${splashUrl(top.champion.champNameEng)})` }}
               />
             )}
-            <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-darkBg2 from-35% to-transparent" />
-            <div className="absolute inset-x-2.5 bottom-2.5 flex flex-col gap-0.5">
-              <span className="text-[10px] font-bold text-yellow">{label}</span>
-              <span className="text-2xl font-bold leading-tight text-white tabular-nums">
+            <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-surface-card from-35% to-transparent" />
+            {top && (
+              // 카드 전체를 누를 수 있게 덮는다. 같은 곳으로 가는 이름 링크가 있어 탭 순서·스크린리더에서는 뺀다.
+              <Link href={summonerHref(top.riotName, top.riotNameTag)}>
+                <a aria-hidden="true" tabIndex={-1} className="absolute inset-0">
+                  <span className="sr-only">{top.riotName} 전적 보기</span>
+                </a>
+              </Link>
+            )}
+            <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-col gap-0.5">
+              <span className="text-xs font-medium text-surface-accentText">{label}</span>
+              <span className="text-2xl font-semibold leading-tight text-surface-heading tabular-nums">
                 {value === null ? "-" : value.toLocaleString()}
               </span>
               {top ? (
                 <>
                   <div className="flex items-baseline gap-1 min-w-0 whitespace-nowrap">
-                    <Link
-                      href={`/summoners/${encodeURIComponent(top.riotName)}/${encodeURIComponent(
-                        top.riotNameTag
-                      )}`}
-                      passHref
-                    >
+                    <Link href={summonerHref(top.riotName, top.riotNameTag)} passHref>
                       <a
                         title={`${top.riotName}#${top.riotNameTag} 전적 보기`}
-                        className="min-w-0 truncate text-xs font-bold text-white hover:text-blueText transition-colors"
+                        className="pointer-events-auto min-w-0 truncate text-xs font-semibold text-surface-heading transition-colors hover:text-blueText"
                       >
                         {top.riotName}
                       </a>
                     </Link>
                     {entries.length > 1 && (
-                      <span className="shrink-0 text-[10px] text-primary2">
+                      <span className="shrink-0 text-[11px] text-surface-muted">
                         외 {entries.length - 1}명
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] text-primary2 truncate">
+                  <span className="truncate text-xs text-surface-muted">
                     {top.champion.champName} · {shortDate(top.registeredDate)}
                   </span>
                 </>
               ) : (
-                <span className="text-[10px] text-primary2">기록 없음</span>
+                <span className="text-xs text-surface-muted">기록 없음</span>
               )}
             </div>
           </div>

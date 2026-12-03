@@ -18,7 +18,7 @@ const totalRecord = (team: CompetitionTeamWithRoster): string => {
 const BoardRosterTab = ({ teams }: Props) => {
   if (teams.length === 0) {
     return (
-      <div className="rounded border border-border2 bg-darkBg2 py-11 text-center text-[13px] text-primary3">
+      <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-primary3">
         아직 편성된 팀이 없습니다. 로스터 편성에서 팀을 만들어 주세요.
       </div>
     );
@@ -29,28 +29,28 @@ const BoardRosterTab = ({ teams }: Props) => {
       {teams.map((team, index) => (
         <div
           key={team.id}
-          className={`flex flex-col gap-2.5 rounded border bg-darkBg2 p-3.5 ${
-            team.isWinner ? "border-yellow/40" : "border-border2"
+          className={`flex flex-col gap-2.5 rounded-xl border bg-surface-card p-3.5 ${
+            team.isWinner ? "border-yellow/40" : "border-surface-cardBorder"
           }`}
         >
           <div className="flex items-center gap-2">
-            <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded bg-blueText/10 text-[11px] font-bold text-blueText">
+            <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded bg-blueText/10 text-[11px] font-semibold text-blueText">
               {index + 1}
             </span>
-            <span className="truncate text-[15px] font-bold text-primary1">{team.name}</span>
+            <span className="truncate text-[15px] font-semibold text-primary1">{team.name}</span>
             {team.isWinner && <WinnerBadge />}
             <span className="ml-auto whitespace-nowrap text-xs text-primary2">
               {totalRecord(team)}
             </span>
           </div>
-          <div className="h-px bg-rankBg2" />
+          <div className="h-px bg-surface-tableHead" />
           <div className="flex flex-col gap-[7px]">
             {team.roster.length === 0 ? (
               <span className="py-2 text-center text-xs text-primary3">로스터 미배정</span>
             ) : (
               sortByPosition(team.roster).map((member) => (
                 <div key={member.playerCode} className="flex items-center gap-2">
-                  <span className="flex h-5 w-6 shrink-0 items-center justify-center rounded border border-border2 bg-darkBg1 text-[10px] text-primary2">
+                  <span className="flex h-5 w-6 shrink-0 items-center justify-center rounded-lg border border-surface-chipBorder bg-surface-chip text-[10px] text-primary2">
                     {positionLabel(member.position)}
                   </span>
                   <span className="flex-1 truncate text-[13px] text-primary1">
@@ -58,7 +58,7 @@ const BoardRosterTab = ({ teams }: Props) => {
                     <span className="text-primary3">#{member.riotNameTag}</span>
                   </span>
                   {team.captainPlayerCode === member.playerCode && (
-                    <span className="shrink-0 rounded bg-yellow/10 px-1.5 py-px text-[10px] font-bold text-yellow">
+                    <span className="shrink-0 rounded bg-yellow/10 px-1.5 py-px text-[10px] font-semibold text-yellow">
                       팀장
                     </span>
                   )}

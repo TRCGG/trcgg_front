@@ -230,7 +230,7 @@ const LandingPage = ({ content = REPLAY_LANDING }: LandingPageProps) => {
   }, []);
 
   return (
-    <div className="about-root w-full bg-landing-bg text-landing-body">
+    <div className="about-root w-full text-landing-body">
       <SiteNav />
 
       <div className="overflow-x-hidden">

@@ -5,11 +5,13 @@ import { useRouter } from "next/router";
 import { useState } from "react";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { Position } from "@/services/statistics";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import NoIndex from "@/components/layout/NoIndex";
+import {
+  CompetitionBoardSkeleton,
+  CompetitionStatsSkeleton,
+} from "@/features/competition/CompetitionSkeletons";
 import TextCard from "@/components/ui/TextCard";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import Modal from "@/components/modal/Modal";
+import Modal, { SURFACE_PANEL_CLASS } from "@/components/modal/Modal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
@@ -90,7 +92,6 @@ const CompetitionBoardPage: NextPage = () => {
   const invalidateCompetitions = useInvalidateCompetitions();
   const queryClient = useQueryClient();
   const {
-    headerProps,
     memberGuildId: guildId,
     isMember,
     hasOwnGuild,
@@ -338,7 +339,7 @@ const CompetitionBoardPage: NextPage = () => {
         value={winnerTeamId ?? ""}
         onChange={(e) => setWinnerTeamId(e.target.value === "" ? null : Number(e.target.value))}
         disabled={teams.length === 0}
-        className="h-10 rounded border border-border2 bg-darkBg2 px-3 text-sm text-primary1 outline-none focus:border-blueText2 disabled:opacity-40"
+        className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-blueText2 disabled:opacity-40"
       >
         <option value="">{teams.length === 0 ? "편성된 팀이 없습니다" : "선택 안 함"}</option>
         {teams.map((team) => (
@@ -374,7 +375,7 @@ const CompetitionBoardPage: NextPage = () => {
       case "standing":
         return <BoardStandingsTab standings={standings} winnerTeamId={currentWinnerId} />;
       case "stats":
-        if (userStatsQuery.isLoading) return <LoadingSpinner />;
+        if (userStatsQuery.isLoading) return <CompetitionStatsSkeleton />;
         return (
           <BoardStatsTab
             users={userStats}
@@ -392,11 +393,11 @@ const CompetitionBoardPage: NextPage = () => {
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
+    if (isLoadingGuilds) return <CompetitionBoardSkeleton />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
-    if (isLoadingDetail) return <LoadingSpinner />;
+    if (isLoadingDetail) return <CompetitionBoardSkeleton />;
     if (!competition) return <TextCard text="대회를 찾을 수 없습니다" />;
 
     return (
@@ -429,33 +430,42 @@ const CompetitionBoardPage: NextPage = () => {
         />
 
         {competition.status === "CLOSED" && (
-          <div className="rounded border border-border2 bg-darkBg2 px-4 py-3 text-xs leading-relaxed text-primary2">
+          <div className="rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-3 text-xs leading-relaxed text-primary2">
             이 대회는 종료되어 최종 순위가 확정되었습니다. 편집은 운영진이 진행중으로 되돌린 뒤에만
             가능합니다.
           </div>
         )}
 
         {errorMsg && (
-          <div className="rounded border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
+          <div className="rounded-lg border border-redLighten bg-redDarken px-3.5 py-3 text-sm text-redText">
             {errorMsg}
           </div>
         )}
 
-        <div className="flex items-center gap-0.5 overflow-x-auto border-b border-border2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {BOARD_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => changeTab(tab.key)}
-              className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm ${
-                activeTab === tab.key
-                  ? "border-blueText text-primary1"
-                  : "border-transparent text-primary3 hover:text-primary2"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div
+          role="tablist"
+          aria-label="대회 현황"
+          className="flex items-center gap-6 overflow-x-auto border-b border-surface-rowLine [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {BOARD_TABS.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => changeTab(tab.key)}
+                className={`-mb-px whitespace-nowrap border-b-2 pb-3 pt-1 text-[15px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText ${
+                  active
+                    ? "border-surface-heading font-semibold text-surface-heading"
+                    : "border-transparent text-surface-muted hover:text-surface-heading"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {renderTab()}
@@ -470,8 +480,6 @@ const CompetitionBoardPage: NextPage = () => {
         <title>{competition ? `${competition.name} - GMOK` : "대회 현황판 - GMOK"}</title>
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
-        <SummonerPageHeader {...headerProps} />
-
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <Link href="/competitions">
             <a className="self-start text-[13px] text-primary2 hover:text-primary1">← 대회 목록</a>
@@ -480,9 +488,14 @@ const CompetitionBoardPage: NextPage = () => {
         </main>
       </div>
 
-      <Modal isOpen={deleteMatchTarget !== null} onClose={() => setDeleteMatchTarget(null)}>
+      <Modal
+        isOpen={deleteMatchTarget !== null}
+        onClose={() => setDeleteMatchTarget(null)}
+        panelClassName={SURFACE_PANEL_CLASS}
+        animated
+      >
         <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
-          <h2 className="text-base font-bold text-redText">이 경기를 삭제할까요?</h2>
+          <h2 className="text-base font-semibold text-redText">이 경기를 삭제할까요?</h2>
           <p className="text-[13px] leading-relaxed text-primary2">
             <span className="text-primary1">
               {deleteMatchTarget?.blueTeamName ?? "미배정"} vs{" "}
@@ -495,7 +508,7 @@ const CompetitionBoardPage: NextPage = () => {
             <button
               type="button"
               onClick={() => setDeleteMatchTarget(null)}
-              className="h-9 flex-1 rounded border border-border2 bg-darkBg2 text-[13px] text-primary2"
+              className="h-9 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card text-[13px] text-primary2"
             >
               취소
             </button>
@@ -508,7 +521,7 @@ const CompetitionBoardPage: NextPage = () => {
                 setDeleteMatchTarget(null);
               }}
               disabled={deleteMatchMutation.isPending}
-              className="h-9 flex-1 rounded bg-redButton text-[13px] text-white disabled:opacity-50"
+              className="h-9 flex-1 rounded-lg bg-redButton text-[13px] text-white disabled:opacity-50"
             >
               삭제
             </button>
@@ -516,9 +529,14 @@ const CompetitionBoardPage: NextPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={assignTarget !== null} onClose={() => setAssignTarget(null)}>
+      <Modal
+        isOpen={assignTarget !== null}
+        onClose={() => setAssignTarget(null)}
+        panelClassName={SURFACE_PANEL_CLASS}
+        animated
+      >
         <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[400px]">
-          <h2 className="text-base font-bold text-primary1">경기 팀 배정</h2>
+          <h2 className="text-base font-semibold text-primary1">경기 팀 배정</h2>
           <p className="text-xs leading-relaxed text-primary2">
             진영별로 대회 팀을 지정합니다. 한쪽만 팀인 경기(용병전)는 저장되지만 순위표에는 집계되지
             않습니다. 양쪽을 모두 비울 수는 없습니다.
@@ -552,7 +570,7 @@ const CompetitionBoardPage: NextPage = () => {
                 id={`assign-${item.side}`}
                 value={item.value ?? ""}
                 onChange={(e) => item.set(e.target.value === "" ? null : Number(e.target.value))}
-                className="h-10 rounded border border-border2 bg-darkBg2 px-3 text-sm text-primary1 outline-none focus:border-blueText2"
+                className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-blueText2"
               >
                 <option value="">배정 없음 (용병전)</option>
                 {teams.map((team) => (
@@ -572,7 +590,7 @@ const CompetitionBoardPage: NextPage = () => {
             <button
               type="button"
               onClick={() => setAssignTarget(null)}
-              className="h-9 flex-1 rounded border border-border2 bg-darkBg2 text-[13px] text-primary2"
+              className="h-9 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card text-[13px] text-primary2"
             >
               취소
             </button>
@@ -584,7 +602,7 @@ const CompetitionBoardPage: NextPage = () => {
                 (assignBlue === null && assignRed === null) ||
                 (assignBlue !== null && assignBlue === assignRed)
               }
-              className="h-9 flex-1 rounded bg-bluePrimary text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-9 flex-1 rounded-lg bg-surface-accent hover:bg-surface-accentHover text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               {assignMutation.isPending ? "저장 중..." : "저장"}
             </button>
@@ -592,16 +610,21 @@ const CompetitionBoardPage: NextPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={editModalOpen} onClose={() => setEditModalOpen(false)}>
+      <Modal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        panelClassName={SURFACE_PANEL_CLASS}
+        animated
+      >
         <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
-          <h2 className="text-base font-bold text-primary1">대회 수정</h2>
+          <h2 className="text-base font-semibold text-primary1">대회 수정</h2>
           <label className="flex flex-col gap-1.5" htmlFor="edit-competition-name">
             <span className="text-xs text-primary2">대회 제목</span>
             <input
               id="edit-competition-name"
               value={editName}
               onChange={(e) => setEditName(e.target.value.slice(0, 64))}
-              className="h-10 rounded border border-border2 bg-darkBg2 px-3 text-sm text-primary1 outline-none focus:border-blueText2"
+              className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-blueText2"
             />
           </label>
           <div className="flex flex-wrap items-center gap-3">
@@ -630,10 +653,10 @@ const CompetitionBoardPage: NextPage = () => {
                     type="button"
                     onClick={() => setEditStatus(status)}
                     disabled={!allowed}
-                    className={`flex-1 rounded border px-3 py-2 text-[13px] font-bold disabled:cursor-not-allowed disabled:opacity-35 ${
+                    className={`flex-1 rounded-lg border px-3 py-2 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-35 ${
                       active
                         ? "border-blueText bg-blue text-primary1"
-                        : "border-border2 bg-darkBg2 text-primary2"
+                        : "border-surface-cardBorder bg-surface-card text-primary2"
                     }`}
                   >
                     {meta.label}
@@ -642,7 +665,7 @@ const CompetitionBoardPage: NextPage = () => {
               })}
             </div>
             {competition && transitionWarning(competition.status, editStatus) && (
-              <p className="rounded border border-yellow/30 bg-yellow/[0.08] px-3 py-2 text-xs leading-relaxed text-yellow">
+              <p className="rounded-lg border border-yellow/30 bg-yellow/[0.08] px-3 py-2 text-xs leading-relaxed text-yellow">
                 {transitionWarning(competition.status, editStatus)}
               </p>
             )}
@@ -652,7 +675,7 @@ const CompetitionBoardPage: NextPage = () => {
             <button
               type="button"
               onClick={() => setEditModalOpen(false)}
-              className="h-9 flex-1 rounded border border-border2 bg-darkBg2 text-[13px] text-primary2"
+              className="h-9 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card text-[13px] text-primary2"
             >
               취소
             </button>
@@ -660,7 +683,7 @@ const CompetitionBoardPage: NextPage = () => {
               type="button"
               onClick={() => editMutation.mutate()}
               disabled={busy || editName.trim().length === 0 || !editDirty}
-              className="h-9 flex-1 rounded bg-bluePrimary text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-9 flex-1 rounded-lg bg-surface-accent hover:bg-surface-accentHover text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               {editMutation.isPending ? "저장 중..." : "저장"}
             </button>
@@ -681,9 +704,14 @@ const CompetitionBoardPage: NextPage = () => {
         />
       )}
 
-      <Modal isOpen={endModalOpen} onClose={() => setEndModalOpen(false)}>
+      <Modal
+        isOpen={endModalOpen}
+        onClose={() => setEndModalOpen(false)}
+        panelClassName={SURFACE_PANEL_CLASS}
+        animated
+      >
         <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
-          <h2 className="text-base font-bold text-primary1">대회를 종료할까요?</h2>
+          <h2 className="text-base font-semibold text-primary1">대회를 종료할까요?</h2>
           <p className="text-[13px] leading-relaxed text-primary2">
             최종 순위가 확정되고 로스터·경기 편집이 잠깁니다. 운영진이 진행중으로 되돌리면 다시
             편집할 수 있습니다. 우승팀은 종료 후에도 대회 수정에서 바꿀 수 있습니다.
@@ -693,7 +721,7 @@ const CompetitionBoardPage: NextPage = () => {
             <button
               type="button"
               onClick={() => setEndModalOpen(false)}
-              className="h-9 flex-1 rounded border border-border2 bg-darkBg2 text-[13px] text-primary2"
+              className="h-9 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card text-[13px] text-primary2"
             >
               취소
             </button>
@@ -701,7 +729,7 @@ const CompetitionBoardPage: NextPage = () => {
               type="button"
               onClick={() => endMutation.mutate()}
               disabled={busy}
-              className="h-9 flex-1 rounded bg-bluePrimary text-[13px] text-white disabled:opacity-50"
+              className="h-9 flex-1 rounded-lg bg-surface-accent hover:bg-surface-accentHover text-[13px] text-white disabled:opacity-50"
             >
               {endMutation.isPending ? "처리 중..." : "대회 종료"}
             </button>
@@ -709,9 +737,14 @@ const CompetitionBoardPage: NextPage = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={deleteModalOpen} onClose={() => setDeleteModalOpen(false)}>
+      <Modal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        panelClassName={SURFACE_PANEL_CLASS}
+        animated
+      >
         <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
-          <h2 className="text-base font-bold text-redText">대회를 삭제할까요?</h2>
+          <h2 className="text-base font-semibold text-redText">대회를 삭제할까요?</h2>
           <p className="text-[13px] leading-relaxed text-primary2">
             대회에 속한 경기까지 함께 삭제됩니다. 되돌릴 수 없습니다. 확인을 위해 대회명{" "}
             <span className="text-primary1">{competition?.name}</span>을 그대로 입력해 주세요.
@@ -720,13 +753,13 @@ const CompetitionBoardPage: NextPage = () => {
             value={confirmName}
             onChange={(e) => setConfirmName(e.target.value)}
             placeholder={competition?.name ?? ""}
-            className="h-10 rounded border border-border2 bg-darkBg2 px-3 text-sm text-primary1 outline-none focus:border-redLighten"
+            className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-redLighten"
           />
           <div className="mt-1 flex items-center gap-2">
             <button
               type="button"
               onClick={() => setDeleteModalOpen(false)}
-              className="h-9 flex-1 rounded border border-border2 bg-darkBg2 text-[13px] text-primary2"
+              className="h-9 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card text-[13px] text-primary2"
             >
               취소
             </button>
@@ -734,7 +767,7 @@ const CompetitionBoardPage: NextPage = () => {
               type="button"
               onClick={() => deleteMutation.mutate()}
               disabled={busy || confirmName.trim() !== competition?.name}
-              className="h-9 flex-1 rounded bg-redButton text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-9 flex-1 rounded-lg bg-redButton text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
             >
               {deleteMutation.isPending ? "삭제 중..." : "삭제"}
             </button>

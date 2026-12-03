@@ -23,14 +23,14 @@ const H2HLaneCombos = ({ combos }: Props) => {
             >
               <div className="flex items-center gap-1.5 min-w-[110px]">
                 <LaneIcon position={c.mine} size={18} />
-                <span className="text-primary1 text-[11px]">{POSITION_LABELS[c.mine]}</span>
-                <span className="text-primary2 text-[10px] my-0 mx-0.5">+</span>
+                <span className="text-xs text-primary1">{POSITION_LABELS[c.mine]}</span>
+                <span className="mx-0.5 text-[11px] text-surface-muted">+</span>
                 <LaneIcon position={c.oppo} size={18} />
-                <span className="text-primary1 text-[11px]">{POSITION_LABELS[c.oppo]}</span>
+                <span className="text-xs text-primary1">{POSITION_LABELS[c.oppo]}</span>
               </div>
-              <div className="bg-rankBg3 relative h-[18px] rounded-sm overflow-hidden">
+              <div className="relative h-[18px] overflow-hidden rounded bg-surface-chip">
                 <div className="bg-blueText h-full opacity-[0.5]" style={{ width: `${pct}%` }} />
-                <div className="text-white absolute left-2 top-0 bottom-0 flex items-center text-[10px]">
+                <div className="absolute bottom-0 left-2 top-0 flex items-center text-[11px] tabular-nums text-surface-heading">
                   {c.count}판 · {c.wins}승 {c.count - c.wins}패
                 </div>
               </div>

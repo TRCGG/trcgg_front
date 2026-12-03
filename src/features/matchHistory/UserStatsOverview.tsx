@@ -1,11 +1,12 @@
 import Image, { StaticImageData } from "next/image";
-import { useState } from "react";
+import { ReactNode } from "react";
 import LaneTopLogo from "@/assets/images/lane-top.png";
 import LaneJungleLogo from "@/assets/images/lane-jungle.png";
 import LaneMidLogo from "@/assets/images/lane-mid.png";
 import LaneSupportLogo from "@/assets/images/lane-support.png";
 import LaneBottomLogo from "@/assets/images/lane-bottom.png";
 import { SummaryStats } from "@/data/types/record";
+import FavoriteStarButton from "./FavoriteStarButton";
 
 interface Props {
   riotName: string;
@@ -13,16 +14,36 @@ interface Props {
   monthData: SummaryStats;
   mostLane: string;
   totalData: { totalGameCount: number; winCount: number; loseCount: number; winRate: string };
-  onRefresh?: () => Promise<void>;
+  /** 프로필 오른쪽(모바일은 아래) 솔로랭크 상자 */
+  rankSlot?: ReactNode;
 }
 
-const laneImageMap: Record<string, StaticImageData> = {
-  MID: LaneMidLogo,
-  TOP: LaneTopLogo,
-  JUG: LaneJungleLogo,
-  ADC: LaneBottomLogo,
-  SUP: LaneSupportLogo,
+const LANES: Record<string, { icon: StaticImageData; label: string }> = {
+  TOP: { icon: LaneTopLogo, label: "탑" },
+  JUG: { icon: LaneJungleLogo, label: "정글" },
+  MID: { icon: LaneMidLogo, label: "미드" },
+  ADC: { icon: LaneBottomLogo, label: "원딜" },
+  SUP: { icon: LaneSupportLogo, label: "서폿" },
 };
+
+interface RecordStatProps {
+  label: string;
+  wins: number;
+  losses: number;
+  winRate: string;
+}
+
+const RecordStat = ({ label, wins, losses, winRate }: RecordStatProps) => (
+  <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
+    <span className="text-primary2">{label}</span>
+    <span className="text-base font-bold tabular-nums text-surface-heading md:text-lg">
+      {winRate}%
+    </span>
+    <span className="tabular-nums text-landing-body">
+      {wins}승 {losses}패
+    </span>
+  </span>
+);
 
 const UserStatsOverview = ({
   riotName,
@@ -30,93 +51,62 @@ const UserStatsOverview = ({
   monthData,
   mostLane,
   totalData,
-  onRefresh,
+  rankSlot,
 }: Props) => {
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const handleRefreshClick = async () => {
-    if (!onRefresh || isRefreshing) return;
-
-    setIsRefreshing(true);
-    try {
-      await onRefresh();
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
+  const lane = LANES[mostLane] ?? LANES.MID;
 
   return (
-    <div className="flex flex-col sm:flex-row bg-darkBg2/70 backdrop-blur-md text-primary1 p-4 rounded border border-border2 relative w-full md:min-w-[1080px] mx-auto">
-      {/* 라인 로고 */}
-      <div className="w-[130px] h-[130px] sm:w-[140px] sm:h-[140px]">
-        <Image
-          src={laneImageMap[mostLane] || LaneMidLogo}
-          alt="lane logo"
-          width={160}
-          height={160}
-          className="w-full h-full object-contain"
-        />
-      </div>
-
-      {/* 유저 정보 */}
-      <div className="flex flex-col p-4 gap-3 flex-1">
-        <div className="text-3xl md:text-4xl font-bold text-white line-clamp-2 break-all">
-          {riotName} <span className="font-normal text-gray">#{riotTag}</span>
-        </div>
-
-        {totalData && (
-          <div className="flex flex-row gap-2">
-            <div className="flex items-center justify-center rounded-lg bg-primary1 text-darkBg2 w-12 h-6 font-bold">
-              전체
-            </div>
-            <div className="flex items-center text-white">
-              {totalData.totalGameCount}전 {totalData.winCount}승 {totalData.loseCount}패 (
-              {totalData.winRate}
-              %)
-            </div>
+    <section className="flex flex-col gap-[18px] md:flex-row md:items-center md:gap-8">
+      <div className="flex min-w-0 flex-1 items-start gap-3.5 md:items-center md:gap-6">
+        <span
+          aria-hidden="true"
+          className="grid h-16 w-16 shrink-0 place-items-center rounded-[24%] border border-surface-chipBorder bg-gradient-to-b from-surface-hoverBg to-surface-card text-[22px] font-bold text-surface-subtle md:h-24 md:w-24 md:text-[32px]"
+        >
+          {riotName.slice(0, 1)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <h1 className="min-w-0 break-all text-[22px] font-bold leading-tight tracking-[-0.6px] text-surface-heading md:text-[30px]">
+              {riotName}
+              <span className="ml-2 text-[15px] font-normal text-surface-muted md:text-[19px]">
+                #{riotTag}
+              </span>
+            </h1>
+            <FavoriteStarButton riotName={riotName} riotTag={riotTag} />
           </div>
-        )}
-
-        {monthData && (
-          <div className="flex flex-row gap-2">
-            <div className="flex items-center justify-center rounded-lg bg-primary1 text-darkBg2 w-12 h-6 font-bold">
-              이번달
-            </div>
-            <div className="flex items-center text-white">
-              {monthData.totalCount}전 {monthData.win}승 {monthData.lose}패 ({monthData.winRate}%)
-            </div>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+            {totalData && (
+              <RecordStat
+                label="전체"
+                wins={totalData.winCount}
+                losses={totalData.loseCount}
+                winRate={totalData.winRate}
+              />
+            )}
+            {monthData && (
+              <RecordStat
+                label="이번 달"
+                wins={monthData.win}
+                losses={monthData.lose}
+                winRate={monthData.winRate}
+              />
+            )}
           </div>
-        )}
-      </div>
-
-      {/* 새로고침 버튼 */}
-      {onRefresh && (
-        <div className="flex items-center justify-center sm:justify-end p-4 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={handleRefreshClick}
-            disabled={isRefreshing}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border2 bg-transparent text-primary1 hover:bg-grayHover transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            >
-              <polyline points="23 4 23 10 17 10" />
-              <polyline points="1 20 1 14 7 14" />
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-            </svg>
-            <span className="font-normal">{isRefreshing ? "갱신중" : "새로고침"}</span>
-          </button>
+          <span className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-full border border-surface-chipBorder bg-surface-chip pl-2 pr-3 text-[13px] text-primary1">
+            <Image
+              src={lane.icon}
+              alt=""
+              width={16}
+              height={16}
+              className="h-4 w-4 object-contain"
+            />
+            주 포지션 {lane.label}
+          </span>
         </div>
-      )}
-    </div>
+      </div>
+      {rankSlot && <div className="w-full md:w-[420px] md:shrink-0">{rankSlot}</div>}
+    </section>
   );
 };
+
 export default UserStatsOverview;

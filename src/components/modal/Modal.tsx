@@ -9,6 +9,10 @@ interface ModalProps {
   animated?: boolean;
 }
 
+/** 계정·대회 화면처럼 surface 카드 톤을 쓰는 화면의 모달 패널 */
+export const SURFACE_PANEL_CLASS =
+  "relative cursor-default rounded-2xl border border-surface-cardBorder bg-surface-card p-6 text-left text-white shadow-[0_24px_48px_theme(colors.black/0.5)]";
+
 const DEFAULT_PANEL_CLASS =
   "bg-darkBg1 text-white p-6 rounded-md shadow-xl min-w-[300px] relative cursor-default";
 

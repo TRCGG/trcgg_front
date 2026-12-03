@@ -7,8 +7,7 @@ import { getAllRecords } from "@/services/record";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
 import UserRecordPanel from "@/features/summonerRecord/UserRecordPanel";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { SummonerPageSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import TextCard from "@/components/ui/TextCard";
 import { addRecentSearch } from "@/utils/recentSearches";
@@ -28,7 +27,7 @@ const RiotProfilePage = () => {
     }
   }, [riotNameString, riotTagString]);
 
-  const { headerProps, guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
 
   const {
     data: userRecordData,
@@ -69,7 +68,6 @@ const RiotProfilePage = () => {
     return Array.isArray(data);
   };
 
-  // 배경 이미지용 mostChampion 가져오기
   const data = userRecordData;
   const hasRecord = !!data && isMatchDashboardData(data) && hasValidMatchData(data);
 
@@ -80,19 +78,6 @@ const RiotProfilePage = () => {
     router.isReady &&
     !isLoadingGuilds &&
     (guilds.length === 0 || (isUserRecordLoaded && !hasRecord) || isNotGuildMember);
-  const mostChampion =
-    data && isMatchDashboardData(data) && data.mostPicks && data.mostPicks.length > 0
-      ? data.mostPicks[0].champNameEng
-      : "";
-
-  useEffect(() => {
-    if (!mostChampion) return undefined;
-    document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${mostChampion}_0.jpg) center/cover fixed`;
-    return () => {
-      document.body.style.background = "";
-    };
-  }, [mostChampion]);
-
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gmok.kr";
   const pageTitle = riotNameString
     ? `${riotNameString}#${riotTagString} - GMOK`
@@ -114,9 +99,8 @@ const RiotProfilePage = () => {
         <meta property="og:url" content={pageUrl} />
       </Head>
       <div className="w-full min-h-screen pb-10">
-        <div className="w-full md:max-w-[1080px] mx-auto">
-          <SummonerPageHeader {...headerProps} />
-
+        {/* _app이 모바일에 주는 px-2를 되돌려, 좌우 여백을 헤더와 같은 site-container 값으로 맞춘다. */}
+        <div className="site-container max-md:-mx-2 max-md:w-[calc(100%+16px)]">
           {/* 메인 콘텐츠 */}
           {(() => {
             // 공개 길드가 있으면 비로그인도 볼 수 있어, 볼 수 있는 길드가 없을 때만 막는다
@@ -127,11 +111,7 @@ const RiotProfilePage = () => {
             }
 
             if (!riotName || !guildId || isLoadingUserRecord) {
-              return (
-                <main>
-                  <LoadingSpinner />
-                </main>
-              );
+              return <SummonerPageSkeleton />;
             }
 
             // 다중 검색 결과인 경우

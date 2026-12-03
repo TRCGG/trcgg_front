@@ -88,12 +88,12 @@ const OpponentSearchInput = ({
 
   return (
     <div className="relative">
-      <div className="bg-rankBg2 border border-border1 flex items-center gap-2 rounded-md px-2.5 py-1.5">
+      <div className="flex h-10 items-center gap-2 rounded-[10px] border border-surface-chipBorder bg-surface-field px-3 transition-colors focus-within:border-blueText">
         <svg
           viewBox="0 0 24 24"
           width={16}
           height={16}
-          className="fill-primary2 shrink-0"
+          className="shrink-0 fill-surface-muted"
           aria-hidden="true"
         >
           <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zM10 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
@@ -113,13 +113,13 @@ const OpponentSearchInput = ({
             if (e.key === "Escape") setOpen(false);
           }}
           placeholder={placeholder}
-          className="text-white min-w-0 flex-1 border-none bg-transparent font-[inherit] text-sm outline-none"
+          className="min-w-0 flex-1 border-none bg-transparent font-[inherit] text-[13.5px] text-surface-heading outline-none placeholder:text-surface-muted"
         />
         {showClear && (
           <button
             type="button"
             aria-label="지우기"
-            className="text-primary2 flex items-center border-none bg-transparent p-0"
+            className="flex items-center rounded border-none bg-transparent p-0 text-surface-muted transition-colors hover:text-surface-heading"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setInput("");
@@ -143,7 +143,7 @@ const OpponentSearchInput = ({
       </div>
 
       {showDropdown && (
-        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-20 max-h-80 overflow-y-auto overflow-x-hidden rounded-md border border-border1 bg-darkBg2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-20 max-h-80 overflow-y-auto overflow-x-hidden rounded-xl border border-surface-cardBorder bg-surface-card p-1 shadow-[0_16px_32px_theme(colors.black/0.45)]">
           {results.length > 0 ? (
             results.map((o) => (
               <button
@@ -151,18 +151,20 @@ const OpponentSearchInput = ({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => choose({ riotName: o.riotName, riotNameTag: o.riotNameTag })}
-                className="hover:bg-rankBg2 flex w-full items-center gap-2 border-0 border-t border-rankBg1 bg-transparent px-3 py-2 text-left"
+                className="flex h-10 w-full items-center gap-2 rounded-lg border-0 bg-transparent px-2.5 text-left transition-colors hover:bg-surface-hoverBg"
               >
                 <LaneIcon position={o.mainLane} size={16} />
-                <span className="text-white flex-1 truncate text-sm">
+                <span className="flex-1 truncate text-sm text-surface-heading">
                   <b>{o.riotName}</b>
-                  <span className="text-gray ml-1">#{o.riotNameTag}</span>
+                  <span className="ml-1 text-surface-muted">#{o.riotNameTag}</span>
                 </span>
-                <span className="text-primary2 shrink-0 text-xs">{o.matchups}판</span>
+                <span className="shrink-0 text-xs tabular-nums text-surface-muted">
+                  {o.matchups}판
+                </span>
               </button>
             ))
           ) : (
-            <div className="text-primary2 px-3 py-3 text-center text-xs">
+            <div className="px-3 py-3 text-center text-xs text-surface-muted">
               {isFetching ? "검색 중..." : "맞붙은 기록이 있는 상대가 없어요"}
             </div>
           )}

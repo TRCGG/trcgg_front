@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { PostListSkeleton } from "@/features/board/BoardSkeletons";
 import { NextPageWithLayout } from "@/data/types/next";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import usePostList from "@/hooks/post/usePostList";
@@ -33,7 +33,7 @@ const BoardPage: NextPageWithLayout = () => {
   };
 
   const renderList = () => {
-    if (!router.isReady || isLoading || isPlaceholderData) return <LoadingSpinner />;
+    if (!router.isReady || isLoading || isPlaceholderData) return <PostListSkeleton />;
     if (isError) {
       return (
         <div className="border-t border-border2 py-[60px] text-center text-sm text-board-meta">

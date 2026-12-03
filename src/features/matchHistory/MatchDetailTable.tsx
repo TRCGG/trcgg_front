@@ -10,6 +10,7 @@ import { getKdaColor } from "@/utils/statColors";
 import ItemWithTooltip from "@/components/ui/ItemWithTooltip";
 import SpellWithTooltip from "@/components/ui/SpellWithTooltip";
 import RuneWithTooltip from "@/components/ui/RuneWithTooltip";
+import { formatKda } from "@/utils/kda";
 
 interface Player {
   name: string;
@@ -47,12 +48,14 @@ interface MatchDetailProps {
   maxDamageTaken: number;
   teamLabel: string;
   teamSummary: TeamSummary;
+  meName?: string;
+  meTag?: string;
 }
 
 // 챔피언 · 소환사 · 빌드 · KDA · 관여 · 가한피해 · 받은피해 · 시야
 // 소환사 열만 유동(1fr)으로 남는 공간을 흡수하고 나머지는 고정폭으로 좁게 잡아,
 // 최소 레이아웃 폭(min-w-[1080px])에서도 최근 전적 카드 안에 들어가도록 한다.
-const GRID_COLUMNS = "40px minmax(76px,1fr) 112px 78px 54px 88px 88px 50px";
+const GRID_COLUMNS = "40px minmax(72px,1fr) 112px 78px 54px 88px 88px 66px";
 
 const MatchDetailTable = ({
   players,
@@ -61,25 +64,24 @@ const MatchDetailTable = ({
   maxDamageTaken,
   teamLabel,
   teamSummary,
+  meName,
+  meTag,
 }: MatchDetailProps) => {
-  const accent = isWin ? "#58A6FF" : "#F2789F";
-  const accentRgb = isWin ? "88,166,255" : "242,120,159";
-  const headerBg = isWin ? "#0E1A2B" : "#241019";
-  const rowTint = `rgba(${accentRgb},0.04)`;
-  const pillBg = `rgba(${accentRgb},0.14)`;
+  // 전적 주인이 없는 표(대회 경기 등)는 모두 같은 색으로 둔다.
+  const nameClass = (name: string, tag: string) => {
+    if (!meName) return "text-primary1";
+    return name === meName && tag === meTag ? "font-bold text-surface-heading" : "text-primary2";
+  };
+  const headerClass = isWin ? "border-teamWin bg-winRowBg" : "border-teamLoss bg-loseRowBg";
+  const pillClass = isWin ? "bg-teamWin/[0.14] text-teamWin" : "bg-teamLoss/[0.14] text-teamLoss";
+  const rowTintClass = isWin ? "bg-teamWin/[0.04]" : "bg-teamLoss/[0.04]";
 
   return (
     <div className="w-full min-w-0 bg-darkBg2 border border-cardBorder rounded-[10px] overflow-hidden text-base">
       {/* 팀 요약 헤더 */}
-      <div
-        className="flex items-center justify-between py-2 pr-4"
-        style={{ backgroundColor: headerBg, borderLeft: `3px solid ${accent}` }}
-      >
+      <div className={`flex items-center justify-between py-2 pr-4 border-l-[3px] ${headerClass}`}>
         <div className="flex items-center gap-2.5 pl-3">
-          <span
-            className="text-xs font-bold rounded px-2 py-0.5"
-            style={{ color: accent, backgroundColor: pillBg }}
-          >
+          <span className={`text-xs font-bold rounded px-2 py-0.5 ${pillClass}`}>
             {isWin ? "승리" : "패배"}
           </span>
           <span className="text-xs text-primary2">{teamLabel}</span>
@@ -100,7 +102,7 @@ const MatchDetailTable = ({
 
       {/* 열 제목 */}
       <div
-        className="grid items-center gap-1.5 px-3 py-1.5 text-[11px] text-primary3 text-center"
+        className="grid items-center gap-1.5 px-3 py-1.5 text-[11px] text-surface-muted text-center"
         style={{ gridTemplateColumns: GRID_COLUMNS }}
       >
         <div />
@@ -117,12 +119,8 @@ const MatchDetailTable = ({
       {players.map((player) => (
         <div
           key={`${player.name}-${player.tag}`}
-          className="grid items-center gap-1.5 px-3 py-[7px]"
-          style={{
-            gridTemplateColumns: GRID_COLUMNS,
-            backgroundColor: rowTint,
-            borderBottom: "1px solid #141619",
-          }}
+          className={`grid items-center gap-1.5 px-3 py-[7px] border-b border-rankBg3 ${rowTintClass}`}
+          style={{ gridTemplateColumns: GRID_COLUMNS }}
         >
           {/* 1. 챔피언 + 레벨 배지 */}
           <div className="relative w-9 h-9">
@@ -136,10 +134,7 @@ const MatchDetailTable = ({
                 className="w-9 h-9 rounded-lg"
               />
             </Tooltip>
-            <span
-              className="absolute -bottom-1 -right-1 text-[9px] font-bold leading-none text-primary1 rounded px-1 py-px border border-border1"
-              style={{ backgroundColor: "#0A0B0D" }}
-            >
+            <span className="absolute -bottom-1 -right-1 text-[11px] font-bold leading-none text-primary1 rounded px-1 py-px border border-border1 bg-levelBadgeBg">
               {player.level}
             </span>
           </div>
@@ -150,7 +145,7 @@ const MatchDetailTable = ({
               name={player.name}
               tag={player.tag}
               isCenter={false}
-              className="text-[13px] text-primary1"
+              className={`text-[13px] ${nameClass(player.name, player.tag)}`}
             />
           </div>
 
@@ -206,8 +201,7 @@ const MatchDetailTable = ({
                 ) : (
                   <div
                     key={`empty-slot-${slot}`}
-                    className="w-[20px] h-[20px] rounded-[3px]"
-                    style={{ backgroundColor: "#1C1F24" }}
+                    className="w-[20px] h-[20px] rounded-[3px] bg-slotEmpty"
                   />
                 )
               )}
@@ -218,7 +212,7 @@ const MatchDetailTable = ({
           <div className="flex flex-col items-center">
             <span className="text-xs tabular-nums text-primary1">{player.kda}</span>
             <span className={`text-[11px] font-bold tabular-nums ${getKdaColor(player.kdaRate)}`}>
-              {player.kdaRate.toFixed(2)} KDA
+              {formatKda(player.kdaRate)} KDA
             </span>
           </div>
 
@@ -232,15 +226,11 @@ const MatchDetailTable = ({
             <span className="text-[11px] tabular-nums text-primary1">
               {player.damage.toLocaleString()}
             </span>
-            <div
-              className="h-1.5 w-full rounded-full overflow-hidden"
-              style={{ backgroundColor: "#1C1F24" }}
-            >
+            <div className="h-1.5 w-full rounded-full overflow-hidden bg-slotEmpty">
               <div
-                className="h-full rounded-full"
+                className="h-full rounded-full bg-gradient-to-r from-damageAmberFrom to-damageAmberTo"
                 style={{
                   width: `${(player.damage / maxDamage) * 100}%`,
-                  background: "linear-gradient(90deg,#E8913C,#F5C877)",
                 }}
               />
             </div>
@@ -251,15 +241,11 @@ const MatchDetailTable = ({
             <span className="text-[11px] tabular-nums text-primary1">
               {player.damageTaken.toLocaleString()}
             </span>
-            <div
-              className="h-1.5 w-full rounded-full overflow-hidden"
-              style={{ backgroundColor: "#1C1F24" }}
-            >
+            <div className="h-1.5 w-full rounded-full overflow-hidden bg-slotEmpty">
               <div
-                className="h-full rounded-full"
+                className="h-full rounded-full bg-damageSlate"
                 style={{
                   width: `${(player.damageTaken / maxDamageTaken) * 100}%`,
-                  backgroundColor: "#6B74A0",
                 }}
               />
             </div>
@@ -293,7 +279,9 @@ const MatchDetailTable = ({
                   />
                 </div>
               </Tooltip>
-              <span className="text-[10px] text-primary3 tabular-nums">와드 {player.wards}</span>
+              <span className="whitespace-nowrap text-[11px] tabular-nums text-surface-muted">
+                와드 {player.wards}
+              </span>
             </div>
           </div>
         </div>

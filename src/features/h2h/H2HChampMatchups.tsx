@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { H2HMatchup, LanePosition } from "@/data/types/h2h";
 import colors from "@/styles/colors";
 import useChampionKoNames from "@/hooks/useChampionKoNames";
+import { formatKda } from "@/utils/kda";
 import { LanePos, TopLanePair, v2WinRateColor } from "./h2hHelpers";
 import ChampPortrait from "./ChampPortrait";
 import LaneTabs, { LaneTabValue } from "./LaneTabs";
@@ -42,8 +43,8 @@ const MatchupChildRow = ({ matchup, koName }: ChildRowProps) => {
   const cross = matchup.myLane !== matchup.oppoLane;
   const laneColor = cross ? colors.primary2 : colors.yellow;
   return (
-    <div className="hover:bg-rankBg2 flex items-center gap-3 px-3 py-2 border-t border-border2">
-      <span className="text-redText shrink-0 w-[22px] text-center text-[10px] font-bold">VS</span>
+    <div className="flex items-center gap-3 border-t border-surface-rowLine px-3 py-2 transition-colors hover:bg-surface-hoverBg">
+      <span className="text-redText shrink-0 w-[22px] text-center text-[11px] font-bold">VS</span>
       <ChampPortrait
         en={matchup.oppoChamp}
         lane={matchup.oppoLane}
@@ -54,12 +55,12 @@ const MatchupChildRow = ({ matchup, koName }: ChildRowProps) => {
         <div className="text-primary1 truncate text-[13px]">{koName(matchup.oppoChamp)}</div>
       </div>
       <div className="shrink-0 w-16 text-center text-xs whitespace-nowrap tabular-nums">
-        <b className="text-blueText">{matchup.wins}</b>
-        <span className="text-primary2">승 </span>
+        <b className="text-teamWin">{matchup.wins}</b>
+        <span className="text-surface-muted">승 </span>
         <b className="text-redText">{matchup.count - matchup.wins}</b>
-        <span className="text-primary2">패</span>
+        <span className="text-surface-muted">패</span>
       </div>
-      <div className="bg-rankBg3 hidden shrink-0 sm:block relative w-[84px] h-3.5 rounded-[3px] overflow-hidden">
+      <div className="relative hidden shrink-0 sm:block w-[84px] h-3.5 overflow-hidden rounded bg-surface-chip">
         <div
           className="bg-blueText absolute left-0 top-0 bottom-0 opacity-[0.55]"
           style={{ width: `${winPct}%` }}
@@ -68,13 +69,13 @@ const MatchupChildRow = ({ matchup, koName }: ChildRowProps) => {
           className="bg-redText absolute right-0 top-0 bottom-0 opacity-[0.5]"
           style={{ width: `${100 - winPct}%` }}
         />
-        <span className="text-primary2 absolute right-[5px] top-0 bottom-0 flex items-center text-[9px] tabular-nums">
+        <span className="absolute bottom-0 right-[5px] top-0 flex items-center text-[11px] tabular-nums text-surface-subtle">
           {matchup.count}판
         </span>
       </div>
       <div className="shrink-0 w-[54px] text-center whitespace-nowrap">
         <div className="text-primary1 text-xs tabular-nums">{matchup.myKda}</div>
-        <div className="text-primary2 text-[9px]">내 KDA</div>
+        <div className="text-[11px] text-surface-muted">내 KDA</div>
       </div>
       <div className="shrink-0 w-11 text-right">
         <div className="text-sm font-bold tabular-nums" style={{ color: v2WinRateColor(wr) }}>
@@ -96,32 +97,35 @@ const ChampGroup = ({ group, koName, defaultOpen }: GroupProps) => {
   const [open, setOpen] = useState(defaultOpen);
   const wr = Math.round((group.wins / group.games) * 100);
   const winPct = (group.wins / group.games) * 100;
-  const kda = (group.kdaSum / group.games).toFixed(2);
+  const kda = formatKda(group.kdaSum / group.games);
   const children = [...group.children].sort((a, b) => b.count - a.count);
   return (
     <div
-      className="bg-darkBg1 border border-border2 overflow-hidden rounded"
+      className="overflow-hidden rounded-lg border border-surface-rowLine bg-surface-rowHover"
       style={{ borderLeft: `3px solid ${v2WinRateColor(wr)}` }}
     >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="hover:bg-rankBg2 flex w-full items-center gap-3 px-3 py-2.5 text-left"
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-hoverBg"
       >
         <ChampPortrait en={group.champ} lane={group.lane} size={42} mine />
         <div className="min-w-0 flex-1">
-          <div className="text-primary1 truncate text-sm font-bold">{koName(group.champ)}</div>
-        </div>
-        <div className="w-20 text-center shrink-0">
-          <div className="text-primary1 text-xs tabular-nums">{group.games}게임</div>
-          <div className="text-[11px] tabular-nums">
-            <b className="text-blueText">{group.wins}</b>
-            <span className="text-primary2">승 </span>
-            <b className="text-redText">{group.games - group.wins}</b>
-            <span className="text-primary2">패</span>
+          <div className="truncate text-sm font-semibold text-surface-heading">
+            {koName(group.champ)}
           </div>
         </div>
-        <div className="bg-rankBg3 shrink-0 relative w-[84px] h-4 rounded-[3px] overflow-hidden">
+        <div className="w-20 text-center shrink-0">
+          <div className="text-xs tabular-nums text-primary1">{group.games}게임</div>
+          <div className="text-[11px] tabular-nums">
+            <b className="text-teamWin">{group.wins}</b>
+            <span className="text-surface-muted">승 </span>
+            <b className="text-redText">{group.games - group.wins}</b>
+            <span className="text-surface-muted">패</span>
+          </div>
+        </div>
+        <div className="relative shrink-0 w-[84px] h-4 overflow-hidden rounded bg-surface-chip">
           <div
             className="bg-blueText absolute left-0 top-0 bottom-0 opacity-[0.6]"
             style={{ width: `${winPct}%` }}
@@ -130,13 +134,13 @@ const ChampGroup = ({ group, koName, defaultOpen }: GroupProps) => {
             className="bg-redText absolute right-0 top-0 bottom-0 opacity-[0.55]"
             style={{ width: `${100 - winPct}%` }}
           />
-          <span className="text-white absolute left-1.5 top-0 bottom-0 flex items-center text-[9px]">
+          <span className="absolute bottom-0 left-1.5 top-0 flex items-center text-[11px] text-surface-heading">
             {children.length}개 매치업
           </span>
         </div>
         <div className="w-[54px] text-center shrink-0">
           <div className="text-primary1 text-[13px] tabular-nums">{kda}</div>
-          <div className="text-primary2 text-[9px]">내 KDA</div>
+          <div className="text-[11px] text-surface-muted">내 KDA</div>
         </div>
         <div className="w-11 text-right shrink-0">
           <div className="text-base font-bold tabular-nums" style={{ color: v2WinRateColor(wr) }}>
@@ -148,7 +152,7 @@ const ChampGroup = ({ group, koName, defaultOpen }: GroupProps) => {
           height="14"
           viewBox="0 0 24 24"
           fill="none"
-          stroke={colors.primary2}
+          stroke={colors.surface.muted}
           strokeWidth="2"
           className="transition-transform duration-[120ms] shrink-0"
           style={{ transform: open ? "rotate(180deg)" : "none" }}
@@ -163,7 +167,7 @@ const ChampGroup = ({ group, koName, defaultOpen }: GroupProps) => {
       >
         <div className="min-h-0 overflow-hidden">
           {open && (
-            <div className="bg-black/25">
+            <div className="bg-surface-field">
               {children.map((m, i) => (
                 // eslint-disable-next-line react/no-array-index-key
                 <MatchupChildRow key={i} matchup={m} koName={koName} />
@@ -244,15 +248,16 @@ const H2HChampMatchups = ({ matchups, topLanePair }: Props) => {
   return (
     <SectionCard
       title="라인 · 챔피언 매치업"
-      stackOnMobile
       rightSlot={
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <LaneTabs value={lane} onChange={setLane} share={laneShare} />
+        <div className="flex items-center gap-1">
           <SameLaneChip active={sameLaneOnly} onChange={setSameLaneOnly} />
           <SortChip value={sortBy} options={SORT_OPTIONS} onChange={setSortBy} />
         </div>
       }
     >
+      <div className="px-3 pt-3">
+        <LaneTabs value={lane} onChange={setLane} share={laneShare} />
+      </div>
       <div className="p-3 flex flex-col gap-2.5">
         {topLanePair && (
           <H2HTopLanePairCard label="가장 많이 맞붙은 라인" {...topLanePair} separator="vs" />
@@ -271,7 +276,9 @@ const H2HChampMatchups = ({ matchups, topLanePair }: Props) => {
             );
           })
         ) : (
-          <div className="text-primary2 p-6 text-center text-[13px]">해당 라인 매치업이 없어요</div>
+          <div className="p-6 text-center text-[13px] text-surface-muted">
+            해당 라인 매치업이 없어요
+          </div>
         )}
         {remaining > 0 && (
           <LoadMoreButton onClick={() => setVisible((v) => v + PAGE_SIZE)} remaining={remaining} />

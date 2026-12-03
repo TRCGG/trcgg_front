@@ -24,18 +24,18 @@ const Segmented = <T extends string | number>({
   onChange,
 }: SegmentedProps<T>) => (
   <div className="flex flex-col gap-2">
-    <span className="text-xs font-bold text-primary2">{label}</span>
-    <div className="grid grid-flow-col auto-cols-fr gap-1 rounded-lg bg-rankBg2 border border-border1 p-1">
+    <span className="text-xs font-semibold text-surface-muted">{label}</span>
+    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-surface-chipBorder bg-surface-field p-1">
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           onClick={() => onChange(option.value)}
           aria-pressed={option.value === value}
-          className={`rounded-md py-2 text-sm font-bold transition-colors ${
+          className={`rounded-md py-2 text-sm font-semibold transition-colors ${
             option.value === value
-              ? "bg-bluePrimary text-white"
-              : "text-primary2 hover:text-primary1 hover:bg-rankBg3"
+              ? "bg-surface-accent text-white"
+              : "text-surface-muted hover:bg-surface-hoverBg hover:text-surface-heading"
           }`}
         >
           {option.label}
@@ -93,12 +93,12 @@ const TournamentCodeIssuePanel = ({ guildId, onIssued }: TournamentCodeIssuePane
       />
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-bold text-primary2">방 설정 (고정)</span>
-        <dl className="flex flex-col gap-1.5 rounded-lg bg-rankBg2 border border-border1 px-3 py-2.5 text-[13px]">
+        <span className="text-xs font-semibold text-surface-muted">방 설정 (고정)</span>
+        <dl className="flex flex-col gap-1.5 rounded-lg border border-surface-chipBorder bg-surface-field px-3 py-2.5 text-[13px]">
           {ROOM_SETTINGS.map((setting) => (
             <div key={setting.label} className="flex items-center justify-between">
-              <dt className="text-primary3">{setting.label}</dt>
-              <dd className="m-0 text-primary1">{setting.value}</dd>
+              <dt className="text-surface-muted">{setting.label}</dt>
+              <dd className="m-0 text-surface-heading">{setting.value}</dd>
             </div>
           ))}
         </dl>
@@ -108,10 +108,10 @@ const TournamentCodeIssuePanel = ({ guildId, onIssued }: TournamentCodeIssuePane
         type="button"
         onClick={handleIssue}
         disabled={issue.isPending}
-        className={`rounded-lg px-4 py-3 text-sm font-bold transition-opacity ${
+        className={`h-11 rounded-lg px-4 text-sm font-semibold transition-colors ${
           issue.isPending
-            ? "bg-rankBg1 text-primary2 cursor-not-allowed opacity-50"
-            : "bg-bluePrimary text-white hover:opacity-90"
+            ? "cursor-not-allowed bg-surface-chip text-surface-muted"
+            : "bg-surface-accent text-white hover:bg-surface-accentHover"
         }`}
       >
         {issue.isPending
@@ -120,12 +120,12 @@ const TournamentCodeIssuePanel = ({ guildId, onIssued }: TournamentCodeIssuePane
       </button>
 
       {issue.isError && (
-        <p className="m-0 rounded-md bg-redDarken border border-redLighten px-3 py-2 text-xs text-redText">
+        <p className="m-0 rounded-lg border border-redLighten bg-redDarken px-3 py-2 text-xs text-redText">
           {issueErrorMessage(issue.error)}
         </p>
       )}
 
-      <p className="m-0 text-xs text-primary3">쓰지 않은 코드는 발급 3시간 뒤 만료됩니다.</p>
+      <p className="m-0 text-xs text-surface-muted">쓰지 않은 코드는 발급 3시간 뒤 만료됩니다.</p>
     </div>
   );
 };

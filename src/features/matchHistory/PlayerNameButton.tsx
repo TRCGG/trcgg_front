@@ -27,10 +27,13 @@ const PlayerNameButton = ({
           {name}
         </a>
       </Link>
-      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 hidden group-hover:block px-3 py-1 rounded bg-black text-white z-10 whitespace-nowrap w-max">
+      <div className="absolute bottom-full left-1/2 z-10 mb-2 hidden w-max -translate-x-1/2 whitespace-nowrap px-3 py-1.5 text-[13px] group-hover:block rounded-lg border border-surface-toastBorder bg-surface-toast text-primary1 shadow-[0_8px_24px_theme(colors.black/0.45)]">
         <span>{name}</span>
-        <span className="text-primary2"> #{tag}</span>
-        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-black" />
+        <span className="text-surface-muted"> #{tag}</span>
+        <div
+          aria-hidden="true"
+          className="absolute left-1/2 top-full -mt-[5px] -translate-x-1/2 h-2.5 w-2.5 rotate-45 border-b border-r border-surface-toastBorder bg-surface-toast"
+        />
       </div>
     </div>
   );

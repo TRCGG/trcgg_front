@@ -3,10 +3,9 @@ import React, { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MultiplePlayerInfo, MatchDashboardData } from "@/data/types/record";
 import { getAllRecords } from "@/services/record";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { SummonerPageSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
 import TextCard from "@/components/ui/TextCard";
 import NoIndex from "@/components/layout/NoIndex";
@@ -17,7 +16,7 @@ const RiotProfilePage = () => {
   const { riotName } = router.query;
   const riotNameString = Array.isArray(riotName) ? riotName[0] : riotName || "";
 
-  const { headerProps, guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
 
   const { data: userRecordData, isLoading: isLoadingUserRecord } = useQuery<
     MatchDashboardData | MultiplePlayerInfo[]
@@ -77,7 +76,6 @@ const RiotProfilePage = () => {
   return (
     <div className="w-full md:max-w-[1080px] mx-auto">
       <NoIndex />
-      <SummonerPageHeader {...headerProps} />
 
       {/* 메인 콘텐츠 */}
       {(() => {
@@ -90,22 +88,14 @@ const RiotProfilePage = () => {
 
         // 로딩 중
         if (isLoadingGuilds || isLoadingUserRecord) {
-          return (
-            <main>
-              <LoadingSpinner />
-            </main>
-          );
+          return <SummonerPageSkeleton />;
         }
 
         // 단일 사용자 데이터인 경우
         if (data && isMatchDashboardData(data)) {
-          // 유효한 매치 데이터가 있으면 리다이렉트를 위해 로딩 표시
+          // 곧 소환사 페이지로 넘어가니, 그 페이지의 로딩 화면을 미리 보여 준다.
           if (hasValidMatchData(data)) {
-            return (
-              <main>
-                <LoadingSpinner />
-              </main>
-            );
+            return <SummonerPageSkeleton />;
           }
           // 빈 데이터면 EmptySearchResultCard 표시
           return <EmptySearchResultCard riotName={riotNameString} />;
@@ -115,11 +105,7 @@ const RiotProfilePage = () => {
         if (data && isPlayerInfoArray(data)) {
           // 1개 결과일 때는 자동 리다이렉트를 위해 로딩 표시
           if (data.length === 1) {
-            return (
-              <main>
-                <LoadingSpinner />
-              </main>
-            );
+            return <SummonerPageSkeleton />;
           }
 
           // 2개 이상 결과일 때

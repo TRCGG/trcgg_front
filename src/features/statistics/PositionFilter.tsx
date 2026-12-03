@@ -18,6 +18,8 @@ interface Props {
    * 선택된 라인까지 비활성이 되면 고장난 것처럼 보이기 때문.
    */
   isDisabled?: (position: Position) => boolean;
+  /** 640px 미만에서 라인 이름을 빼고 아이콘 아래 비중만 적어 한 줄에 다 보이게 한다 */
+  iconOnlyOnMobile?: boolean;
 }
 
 const positions: Array<{ label: string; value: Position; icon: StaticImageData | null }> = [
@@ -35,42 +37,59 @@ const PositionFilter = ({
   className,
   share,
   isDisabled,
+  iconOnlyOnMobile = false,
 }: Props) => {
   return (
-    <div className={`flex gap-2 flex-wrap ${className || ""}`}>
+    <div
+      role="group"
+      aria-label="포지션"
+      className={`inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg border border-surface-cardBorder bg-surface-card p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        iconOnlyOnMobile ? "max-sm:flex max-sm:w-full" : ""
+      } ${className || ""}`}
+    >
       {positions.map((position) => {
         const isSelected = selectedPosition === position.value;
         const pct = share && position.value !== "ALL" ? share(position.value) : null;
         const disabled =
           !isSelected && position.value !== "ALL" && isDisabled?.(position.value) === true;
         const stateClass = isSelected
-          ? "bg-blue border-blueButton text-blueText font-bold"
-          : "bg-darkBg2 border-border2 text-primary2 font-normal";
-        const hoverClass = isSelected ? "" : "hover:bg-grayHover";
-        const interactionClass = disabled ? "opacity-40 cursor-not-allowed" : hoverClass;
+          ? "bg-surface-accentBg font-medium text-surface-heading"
+          : "text-surface-muted hover:enabled:bg-surface-hoverBg hover:enabled:text-surface-heading";
         return (
           <button
             key={position.value}
             type="button"
+            aria-pressed={isSelected}
             disabled={disabled}
             title={disabled ? `${position.label} 기록이 없습니다` : undefined}
+            aria-label={position.icon && iconOnlyOnMobile ? position.label : undefined}
             onClick={() => onSelectPosition(position.value)}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded border transition-colors ${stateClass} ${interactionClass}`}
+            className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[13px] ${
+              iconOnlyOnMobile
+                ? "max-sm:h-11 max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-0.5 max-sm:px-0"
+                : ""
+            } transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText disabled:cursor-not-allowed disabled:opacity-35 ${stateClass}`}
           >
             {position.icon && (
               <Image
                 src={position.icon}
-                alt={position.label}
-                width={20}
-                height={20}
-                className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
+                alt=""
+                width={16}
+                height={16}
+                className={`h-4 w-4 object-contain transition-opacity ${
+                  isSelected ? "opacity-100" : "opacity-60"
+                }`}
               />
             )}
-            <span className="text-xs sm:text-sm">{position.label}</span>
+            {position.icon && iconOnlyOnMobile ? (
+              <span className="max-sm:hidden">{position.label}</span>
+            ) : (
+              position.label
+            )}
             {pct != null && (
               <span
-                className={`text-[10px] font-bold tabular-nums ${
-                  isSelected ? "text-blueText" : "text-primary2"
+                className={`text-[11px] tabular-nums ${iconOnlyOnMobile ? "max-sm:text-[11px] max-sm:leading-none" : ""} ${
+                  isSelected ? "text-surface-accentText" : "text-surface-muted"
                 }`}
               >
                 {pct}%

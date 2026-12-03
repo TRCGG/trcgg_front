@@ -48,11 +48,11 @@ const RosterTeamCard = ({
   <div
     onDragOver={(e) => e.preventDefault()}
     onDrop={onDrop}
-    className="flex flex-col gap-2 rounded border border-border2 bg-darkBg1 p-3"
+    className="flex flex-col gap-2 rounded-lg border border-surface-chipBorder bg-surface-chip p-3"
   >
     <div className="flex items-center gap-2">
       <span
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold ${
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-semibold ${
           BADGES[index % BADGES.length]
         }`}
       >
@@ -63,7 +63,7 @@ const RosterTeamCard = ({
         onChange={(e) => onRename(e.target.value.slice(0, 64))}
         placeholder="팀명 입력"
         disabled={disabled}
-        className="h-[30px] min-w-0 flex-1 rounded border border-border2 bg-darkBg2 px-2 text-[13px] text-primary1 outline-none focus:border-blueText2"
+        className="h-[30px] min-w-0 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card px-2 text-[13px] text-primary1 outline-none focus:border-blueText2"
       />
       <span className="whitespace-nowrap text-[11px] text-primary2">{team.members.length}명</span>
       {!disabled && (
@@ -85,15 +85,15 @@ const RosterTeamCard = ({
         return (
           <div
             key={member.playerCode}
-            className={`flex h-8 items-center gap-2 rounded border border-solid px-2 ${
+            className={`flex h-8 items-center gap-2 rounded-md border border-solid px-2 ${
               pickedCode === member.playerCode
                 ? "border-blueText bg-blueText/10"
-                : "border-border2 bg-darkBg2"
+                : "border-surface-cardBorder bg-surface-card"
             }`}
           >
             <span
               title="주 라인"
-              className="flex h-5 w-[26px] shrink-0 items-center justify-center rounded border border-border2 bg-darkBg2 text-[10px] text-primary2"
+              className="flex h-5 w-[26px] shrink-0 items-center justify-center rounded-xl border border-surface-cardBorder bg-surface-card text-[10px] text-primary2"
             >
               {positionLabel(member.position)}
             </span>
@@ -110,7 +110,7 @@ const RosterTeamCard = ({
             </button>
 
             {isCaptain && disabled && (
-              <span className="shrink-0 rounded bg-yellow/10 px-1.5 py-px text-[10px] font-bold text-yellow">
+              <span className="shrink-0 rounded bg-yellow/10 px-1.5 py-px text-[10px] font-semibold text-yellow">
                 팀장
               </span>
             )}
@@ -119,7 +119,7 @@ const RosterTeamCard = ({
                 type="button"
                 onClick={() => onSetCaptain(null)}
                 title="팀장 해제"
-                className="shrink-0 rounded bg-yellow/10 px-1.5 py-px text-[10px] font-bold text-yellow hover:bg-yellow/20"
+                className="shrink-0 rounded bg-yellow/10 px-1.5 py-px text-[10px] font-semibold text-yellow hover:bg-yellow/20"
               >
                 팀장
               </button>
@@ -128,7 +128,7 @@ const RosterTeamCard = ({
               <button
                 type="button"
                 onClick={() => onSetCaptain(member.playerCode)}
-                className="shrink-0 rounded border border-dashed border-border1 px-1.5 py-px text-[10px] text-primary3 hover:text-yellow"
+                className="shrink-0 rounded border border-dashed border-surface-chipBorder px-1.5 py-px text-[10px] text-primary3 hover:text-yellow"
               >
                 팀장 지정
               </button>
@@ -151,8 +151,8 @@ const RosterTeamCard = ({
         <button
           type="button"
           onClick={onAddClick}
-          className={`flex h-8 items-center justify-center rounded border border-dashed bg-darkBg2/40 text-[13px] ${
-            hasPicked ? "border-blueText2 text-primary1" : "border-border1 text-primary3"
+          className={`flex h-8 items-center justify-center rounded-md border border-dashed bg-surface-field text-[13px] ${
+            hasPicked ? "border-blueText2 text-primary1" : "border-surface-chipBorder text-primary3"
           }`}
         >
           {hasPicked ? "여기에 배치" : "칩을 끌어다 놓아 추가"}

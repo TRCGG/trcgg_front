@@ -19,7 +19,7 @@ const SiteLiveTag = ({ className = "" }: SiteLiveTagProps) => {
   return (
     <div
       title={`최근 30일 ${data.recentMatchCount.toLocaleString("ko-KR")}경기 · 매일 낮 12시 갱신`}
-      className={`inline-flex h-8 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3 text-xs text-primary2 ${className}`}
+      className={`inline-flex h-8 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs text-primary2 ${className}`}
     >
       <span className="flex items-center gap-1.5 font-bold tracking-[1px] text-liveRed">
         <span

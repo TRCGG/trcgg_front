@@ -79,7 +79,7 @@ const DonationPayStep = ({ flow }: { flow: DonationFlow }) => {
           type="button"
           onClick={flow.submit}
           disabled={isSubmitting}
-          className="h-[50px] flex-1 rounded-[10px] bg-blueText text-base font-bold text-donation-onAccent hover:opacity-90 disabled:opacity-60"
+          className="h-[50px] flex-1 rounded-[10px] bg-surface-accent text-base font-bold text-white transition-colors hover:enabled:bg-surface-accentHover disabled:opacity-60"
         >
           {isSubmitting ? "접수 중…" : "송금 완료"}
         </button>

@@ -8,8 +8,9 @@ const SEASON_OPTIONS = Array.from({ length: CURRENT_YEAR - START_YEAR + 1 }, (_,
   String(START_YEAR + i)
 );
 
+// 옆의 PositionFilter(높이 40px, 카드 톤)와 한 줄에 놓이므로 높이·테두리·글자 크기를 맞춘다.
 const SELECT_CLASS =
-  "appearance-none bg-rankBg2 border border-border1 hover:border-blueText2 rounded-lg pl-3 pr-8 py-1.5 text-sm text-primary1 cursor-pointer focus:outline-none focus:border-blueText2 transition-colors duration-150";
+  "h-10 cursor-pointer appearance-none rounded-lg border border-surface-cardBorder bg-surface-card pl-3 pr-8 text-[13px] text-primary1 transition-colors hover:border-surface-hoverBorder focus:outline-none focus-visible:border-blueText";
 
 // 최근 / 시즌 전적만 제공 (기간 선택 제외)
 type DateMode = "recent" | "season";
@@ -34,7 +35,7 @@ interface Props {
 const ChevronDown = () => (
   <div className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center">
     <svg
-      className="w-3 h-3 text-primary2"
+      className="h-3 w-3 text-surface-muted"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -63,16 +64,21 @@ const DateRangeFilter = ({ onChange, className }: Props) => {
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className || ""}`}>
       {/* 최근 / 시즌 토글 */}
-      <div className="flex p-0.5 rounded-lg bg-rankBg1 border border-border1">
+      <div
+        role="group"
+        aria-label="기간"
+        className="flex gap-0.5 rounded-lg border border-surface-cardBorder bg-surface-card p-1"
+      >
         {(["recent", "season"] as DateMode[]).map((mode) => (
           <button
             key={mode}
             type="button"
+            aria-pressed={dateMode === mode}
             onClick={() => handleModeChange(mode)}
-            className={`px-3 py-1.5 rounded-md text-sm transition-all duration-200 ${
+            className={`flex h-8 items-center whitespace-nowrap rounded-md px-3 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText ${
               dateMode === mode
-                ? "bg-blue text-blueText font-bold"
-                : "text-primary2 font-normal hover:text-primary1"
+                ? "bg-surface-accentBg font-medium text-surface-heading"
+                : "text-surface-muted hover:bg-surface-hoverBg hover:text-surface-heading"
             }`}
           >
             {DATE_LABELS[mode]}
@@ -83,7 +89,7 @@ const DateRangeFilter = ({ onChange, className }: Props) => {
       {/* 시즌 전적 - 시즌 선택 */}
       {dateMode === "season" && (
         <>
-          <div className="hidden sm:block h-5 w-px bg-border1" />
+          <div className="hidden h-5 w-px bg-surface-cardBorder sm:block" />
           <div className="relative">
             <select
               value={selectedSeason}

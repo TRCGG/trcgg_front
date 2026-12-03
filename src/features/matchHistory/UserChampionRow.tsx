@@ -3,6 +3,11 @@ import Tooltip from "@/components/ui/Tooltip";
 import { getChampionSprite } from "@/utils/spriteLoader";
 import { getKdaColor, getWinRateColor } from "@/utils/statColors";
 import { MostPickStats } from "@/data/types/record";
+import { formatKda } from "@/utils/kda";
+
+// 행과 열 제목이 같은 칸 폭을 써야 값이 제목 아래 정확히 놓인다. 모바일은 막대·열 제목 없이 줄인다.
+export const CHAMPION_ROW_GRID =
+  "grid grid-cols-[16px_minmax(0,1fr)_auto_44px] items-center gap-x-3 px-2 sm:grid-cols-[24px_minmax(160px,1.3fr)_minmax(52px,0.5fr)_minmax(200px,2.8fr)_minmax(72px,0.7fr)_minmax(56px,0.6fr)] sm:gap-x-4 sm:px-3";
 
 interface Props {
   rank: number;
@@ -14,72 +19,57 @@ const UserChampionRow = ({ rank, data }: Props) => {
   const winPct = totalCount > 0 ? (win / totalCount) * 100 : 0;
 
   return (
-    <div className="bg-darkBg1 rounded border border-border2 p-2 sm:p-3 flex items-center gap-1 sm:gap-3">
-      {/* 순위 */}
-      <div className="w-5 sm:w-7 text-center text-primary2 font-bold text-xs sm:text-base shrink-0">
+    <div
+      className={`${CHAMPION_ROW_GRID} rounded-lg py-2 transition-colors hover:bg-surface-rowHover`}
+    >
+      <div className="text-center text-xs font-semibold tabular-nums text-surface-muted">
         {rank}
       </div>
 
-      {/* 챔피언 아이콘 */}
-      <Tooltip content={champName} compact className="shrink-0">
-        <SpriteImage
-          spriteData={getChampionSprite(champNameEng)}
-          alt={champName}
-          width={40}
-          height={40}
-          fallbackSrc={`https://ddragon.leagueoflegends.com/cdn/${process.env.NEXT_PUBLIC_DDRAGON_VERSION}/img/champion/${champNameEng}.png`}
-          className="w-10 h-10 sm:hidden"
-        />
-        <SpriteImage
-          spriteData={getChampionSprite(champNameEng)}
-          alt={champName}
-          width={48}
-          height={48}
-          fallbackSrc={`https://ddragon.leagueoflegends.com/cdn/${process.env.NEXT_PUBLIC_DDRAGON_VERSION}/img/champion/${champNameEng}.png`}
-          className="hidden sm:block w-12 h-12"
-        />
-      </Tooltip>
-
-      {/* 챔피언 이름 */}
-      <div className="flex-1 min-w-0 sm:w-28 sm:flex-none">
-        <div className="text-xs sm:text-sm text-primary1 truncate">{champName}</div>
-      </div>
-
-      {/* 게임 수 */}
-      <div className="w-14 sm:w-32 text-center shrink-0">
-        <div className="text-xs sm:text-sm text-primary1">{totalCount}게임</div>
-        <div className="text-xs sm:text-sm mt-0.5">
-          <span className="text-blueText font-bold">{win}승</span>
-          <span className="text-primary2 mx-0.5">/</span>
-          <span className="text-redText font-bold">{lose}패</span>
-        </div>
-      </div>
-
-      {/* 승패 바 */}
-      <div className="flex-1 min-w-0 hidden sm:block">
-        <div className="relative h-2 rounded overflow-hidden bg-redText">
-          <div
-            className="absolute left-0 top-0 h-full bg-blueText"
-            style={{ width: `${winPct}%` }}
+      <div className="flex min-w-0 items-center gap-3">
+        <Tooltip content={champName} compact className="shrink-0">
+          <SpriteImage
+            spriteData={getChampionSprite(champNameEng)}
+            alt={champName}
+            width={40}
+            height={40}
+            fallbackSrc={`https://ddragon.leagueoflegends.com/cdn/${process.env.NEXT_PUBLIC_DDRAGON_VERSION}/img/champion/${champNameEng}.png`}
+            className="h-10 w-10 rounded-lg"
           />
-        </div>
-        <div className="text-xs text-primary2 mt-1">
-          <b className="text-blueText">{win}</b>
-          {" / "}
-          <b className="text-redText">{lose}</b>
+        </Tooltip>
+        <div className="min-w-0">
+          <div className="truncate text-sm font-medium text-primary1">{champName}</div>
+          <div className="text-[11.5px] tabular-nums text-surface-muted sm:hidden">
+            {totalCount}판 · {win}승 {lose}패
+          </div>
         </div>
       </div>
 
-      {/* KDA */}
-      <div className="w-14 sm:w-28 text-center shrink-0">
-        <div className={`text-xs sm:text-sm font-bold ${getKdaColor(kda)}`}>{kda}</div>
-        <div className="text-xs text-primary2 mt-0.5">KDA</div>
+      <div className="hidden text-center text-sm tabular-nums text-primary1 sm:block">
+        {totalCount}
       </div>
 
-      {/* 승률 */}
-      <div className="w-12 sm:w-24 text-center shrink-0">
-        <div className={`text-xs sm:text-sm font-bold ${getWinRateColor(winRate)}`}>{winRate}%</div>
-        <div className="text-xs text-primary2 mt-0.5">승률</div>
+      {/* 진 비율이 크게 읽히지 않도록 바탕은 회색, 이긴 비율만 칠한다. */}
+      <div className="hidden min-w-0 sm:block">
+        <div className="h-1.5 overflow-hidden rounded-full bg-surface-chip">
+          <div className="h-full rounded-full bg-teamWin" style={{ width: `${winPct}%` }} />
+        </div>
+        <div className="mt-1.5 text-[11.5px] tabular-nums text-surface-muted">
+          {win}승 {lose}패
+        </div>
+      </div>
+
+      <div
+        className={`whitespace-nowrap text-right text-xs tabular-nums sm:text-center sm:text-[13px] ${getKdaColor(kda)}`}
+      >
+        {formatKda(kda)}
+        <span className="sm:hidden"> KDA</span>
+      </div>
+
+      <div
+        className={`text-right text-sm font-semibold tabular-nums sm:text-center ${getWinRateColor(winRate)}`}
+      >
+        {winRate}%
       </div>
     </div>
   );

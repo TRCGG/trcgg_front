@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Avatar from "@/components/ui/Avatar";
+import RiotLogo from "@/components/ui/RiotLogo";
 import { RiotLinkView } from "@/data/types/me";
 import copyText from "@/utils/clipboard";
 import type { ShowToast } from "@/hooks/common/useToastMessage";
@@ -46,19 +47,6 @@ const CopyIcon = () => (
   </svg>
 );
 
-const RiotLogo = ({ linked, size = 12 }: { linked: boolean; size?: number }) => (
-  <svg
-    role="img"
-    aria-label="Riot Games"
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    className={`shrink-0 ${linked ? "fill-surface-riotRed" : "fill-surface-muted"}`}
-  >
-    <path d="M13.458.86 0 7.093l3.353 12.761 2.552-.313-.701-8.024.838-.373 1.447 8.202 4.361-.535-.775-8.857.83-.37 1.591 9.025 4.412-.542-.849-9.708.84-.374 1.74 9.87L24 17.318V3.5Zm.316 19.356.222 1.256L24 23.14v-4.18l-10.22 1.256Z" />
-  </svg>
-);
-
 const RiotChip = ({ riotLink, notify }: Pick<Props, "notify"> & { riotLink: RiotLinkView }) => {
   const { riotName, riotTag } = riotLink;
   const [isCopying, setIsCopying] = useState(false);
@@ -80,9 +68,11 @@ const RiotChip = ({ riotLink, notify }: Pick<Props, "notify"> & { riotLink: Riot
       <Link href={summonerPath(riotName, riotTag)}>
         <a
           title="전적 보기"
-          className="inline-flex h-[30px] items-center gap-2 rounded-full pl-2.5 pr-1.5 text-surface-muted transition-colors hover:bg-surface-riotHoverBg hover:text-blueText"
+          className="inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors hover:bg-surface-riotHoverBg hover:text-blueText"
         >
-          <RiotLogo linked />
+          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-surface-riotRed">
+            <RiotLogo size={12} className="fill-surface-riotOffWhite" />
+          </span>
           <span>
             <span className="font-medium text-surface-heading">{riotName}</span>
             <span className="ml-1 text-surface-muted">#{riotTag}</span>
@@ -145,8 +135,8 @@ const RiotLinkPrompt = () => (
       className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-surface-accent/10 blur-3xl"
     />
     <div className="relative flex min-w-0 items-start gap-3.5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-riotOffWhite shadow-[0_6px_16px_-6px_theme(colors.black/0.6)]">
-        <RiotLogo linked size={22} />
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-riotRed shadow-[0_8px_20px_-8px_theme(colors.surface.riotRed/0.8)]">
+        <RiotLogo size={22} className="fill-surface-riotOffWhite" />
       </span>
       <div className="min-w-0">
         <p className="text-base font-semibold text-surface-heading">
@@ -165,7 +155,7 @@ const RiotLinkPrompt = () => (
 
 const UnlinkedBadge = () => (
   <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-surface-chipBorder bg-surface-chip px-3 text-[13px] text-surface-muted">
-    <RiotLogo linked={false} />
+    <RiotLogo className="fill-surface-muted" />
     라이엇 계정 미연동
   </span>
 );
