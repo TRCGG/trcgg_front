@@ -5,8 +5,8 @@ import { useRouter } from "next/router";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import NoIndex from "@/components/layout/NoIndex";
+import { RosterSkeleton } from "@/features/competition/CompetitionSkeletons";
 import TextCard from "@/components/ui/TextCard";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
 import useCompetitionApplications from "@/hooks/competition/useCompetitionApplications";
@@ -226,12 +226,12 @@ const RosterPage: NextPage = () => {
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
+    if (isLoadingGuilds) return <RosterSkeleton />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (!isManager) return <TextCard text="운영진 전용 화면입니다. 접근 권한이 없습니다." />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
-    if (isLoadingDetail || isLoadingTeams || isLoadingApplications) return <LoadingSpinner />;
+    if (isLoadingDetail || isLoadingTeams || isLoadingApplications) return <RosterSkeleton />;
 
     return (
       <>

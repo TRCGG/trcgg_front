@@ -3,8 +3,8 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import NoIndex from "@/components/layout/NoIndex";
+import { CompetitionListSkeleton } from "@/features/competition/CompetitionSkeletons";
 import TextCard from "@/components/ui/TextCard";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitions from "@/hooks/competition/useCompetitions";
 import { canManageGuild } from "@/data/types/guildMember";
@@ -35,10 +35,10 @@ const CompetitionListPage: NextPage = () => {
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
+    if (isLoadingGuilds) return <CompetitionListSkeleton />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
-    if (isLoadingCompetitions) return <LoadingSpinner />;
+    if (isLoadingCompetitions) return <CompetitionListSkeleton />;
     if (isErrorCompetitions) return <TextCard text="대회 목록을 불러오지 못했습니다" />;
 
     return (

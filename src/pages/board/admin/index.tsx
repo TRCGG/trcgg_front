@@ -3,7 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import Checkbox from "@/components/ui/Checkbox";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { PostListSkeleton } from "@/features/board/BoardSkeletons";
 import { NextPageWithLayout } from "@/data/types/next";
 import { AdminPostListItem, POST_CATEGORY_LABEL } from "@/data/types/post";
 import useAdminPostList from "@/hooks/post/useAdminPostList";
@@ -344,7 +344,7 @@ const AdminPostList = () => {
       )}
 
       {!router.isReady || isLoading || isPlaceholderData ? (
-        <LoadingSpinner />
+        <PostListSkeleton />
       ) : (
         <div className="border-t border-border2">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- 규칙이 Checkbox 컴포넌트 안의 input을 보지 못한다 */}
@@ -442,7 +442,7 @@ const AdminPostList = () => {
 };
 
 const AdminPostListPage: NextPageWithLayout = () => (
-  <AdminGate>
+  <AdminGate loading={<PostListSkeleton />}>
     <Head>
       <title>게시판 관리 - GMOK</title>
     </Head>

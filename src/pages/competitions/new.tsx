@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import NoIndex from "@/components/layout/NoIndex";
+import { ApplyFormSkeleton } from "@/features/competition/CompetitionSkeletons";
 import TextCard from "@/components/ui/TextCard";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -215,7 +216,7 @@ const CompetitionCreatePage: NextPage = () => {
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
+    if (isLoadingGuilds) return <ApplyFormSkeleton />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (!isManager) return <TextCard text="운영진만 대회를 만들 수 있습니다" />;

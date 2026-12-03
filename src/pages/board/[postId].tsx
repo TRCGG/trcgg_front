@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { PostDetailSkeleton } from "@/features/board/BoardSkeletons";
 import { NextPageWithLayout } from "@/data/types/next";
 import { POST_CATEGORY_LABEL } from "@/data/types/post";
 import usePostDetail from "@/hooks/post/usePostDetail";
@@ -16,7 +16,7 @@ const PostDetailPage: NextPageWithLayout = () => {
   const { post, isNotFound, isError, isLoading } = usePostDetail(postId);
 
   const renderBody = () => {
-    if (!router.isReady || isLoading) return <LoadingSpinner />;
+    if (!router.isReady || isLoading) return <PostDetailSkeleton />;
     if (isNotFound || postId === null) {
       return (
         <div className="border-t border-border2 py-20 text-center">

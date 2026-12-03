@@ -3,8 +3,8 @@ import { useRouter } from "next/router";
 import { useQuery } from "@tanstack/react-query";
 import { FrequentOpponent, H2HCandidate, H2HDetail } from "@/data/types/h2h";
 import { getFrequentOpponents, getH2HDetail } from "@/services/h2h";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { STALE_TIME } from "@/constants/staleTime";
+import H2HResultSkeleton from "./H2HResultSkeleton";
 import H2HEmptyState from "./H2HEmptyState";
 import H2HResultSection from "./H2HResultSection";
 
@@ -107,7 +107,7 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
   }
 
   if (isLoadingDetail || isFetchingDetail) {
-    return <LoadingSpinner />;
+    return <H2HResultSkeleton />;
   }
 
   const detail = detailData;

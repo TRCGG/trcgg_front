@@ -11,7 +11,7 @@ import { getChampionSprite } from "@/utils/spriteLoader";
 import SpriteImage from "@/components/ui/SpriteImage";
 import PlayerNameButton from "@/features/matchHistory/PlayerNameButton";
 import PositionFilter from "@/features/statistics/PositionFilter";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { ChampionGridSkeleton } from "@/features/competition/CompetitionSkeletons";
 import { formatKda } from "@/utils/kda";
 import { GAME_TYPE_DISPLAY_ORDER, getGameTypeMeta } from "./competitionMeta";
 
@@ -342,7 +342,7 @@ const BoardStatsTab = ({
             className="ml-auto"
           />
         </div>
-        {topChampions.length === 0 && isFetchingChampions && <LoadingSpinner />}
+        {topChampions.length === 0 && isFetchingChampions && <ChampionGridSkeleton />}
         {topChampions.length === 0 && !isFetchingChampions && (
           <div className="px-4 py-8 text-center text-xs text-primary3">
             이 라인에서 플레이된 챔피언이 없습니다
@@ -380,11 +380,6 @@ const BoardStatsTab = ({
                 </div>
               ))}
             </div>
-            {isFetchingChampions && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <LoadingSpinner />
-              </div>
-            )}
           </div>
         )}
       </div>

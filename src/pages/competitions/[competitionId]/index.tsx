@@ -6,8 +6,11 @@ import { useState } from "react";
 import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { Position } from "@/services/statistics";
 import NoIndex from "@/components/layout/NoIndex";
+import {
+  CompetitionBoardSkeleton,
+  CompetitionStatsSkeleton,
+} from "@/features/competition/CompetitionSkeletons";
 import TextCard from "@/components/ui/TextCard";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Modal, { SURFACE_PANEL_CLASS } from "@/components/modal/Modal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -372,7 +375,7 @@ const CompetitionBoardPage: NextPage = () => {
       case "standing":
         return <BoardStandingsTab standings={standings} winnerTeamId={currentWinnerId} />;
       case "stats":
-        if (userStatsQuery.isLoading) return <LoadingSpinner />;
+        if (userStatsQuery.isLoading) return <CompetitionStatsSkeleton />;
         return (
           <BoardStatsTab
             users={userStats}
@@ -390,11 +393,11 @@ const CompetitionBoardPage: NextPage = () => {
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <TextCard text="불러오는 중..." />;
+    if (isLoadingGuilds) return <CompetitionBoardSkeleton />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
-    if (isLoadingDetail) return <LoadingSpinner />;
+    if (isLoadingDetail) return <CompetitionBoardSkeleton />;
     if (!competition) return <TextCard text="대회를 찾을 수 없습니다" />;
 
     return (

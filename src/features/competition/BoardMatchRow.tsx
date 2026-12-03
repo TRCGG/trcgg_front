@@ -4,7 +4,7 @@ import { GameParticipant } from "@/data/types/record";
 import { getGameRecords } from "@/services/record";
 import { CompetitionMatchTeamItem } from "@/data/types/competition";
 import MatchDetail from "@/features/matchHistory/MatchDetail";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { MatchDetailSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
 import { formatTimeAgo } from "@/utils/parseTime";
 import { STALE_TIME } from "@/constants/staleTime";
 import { getGameTypeMeta } from "./competitionMeta";
@@ -214,11 +214,7 @@ const BoardMatchRow = ({
         </button>
       </div>
 
-      {isOpen && isLoading && (
-        <div className="flex justify-center pt-1.5">
-          <LoadingSpinner />
-        </div>
-      )}
+      {isOpen && isLoading && <MatchDetailSkeleton />}
 
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
