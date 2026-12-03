@@ -1,4 +1,3 @@
-// components/ui/Modal.tsx
 import { AnimationEvent, ReactNode, useEffect, useState } from "react";
 
 interface ModalProps {
@@ -30,12 +29,13 @@ const Modal = ({
   }, [isOpen]);
 
   useEffect(() => {
+    if (!isOpen) return undefined;
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", handleEsc);
     return () => document.removeEventListener("keydown", handleEsc);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen) {
@@ -51,39 +51,48 @@ const Modal = ({
   const isClosing = animated && !isOpen && isMounted;
   if (!isOpen && !isClosing) return null;
 
-  const overlayAnimation = isClosing ? "animate-fadeOut pointer-events-none" : "animate-fadeIn";
+  const overlayAnimation = isClosing ? "animate-fadeOut" : "animate-fadeIn";
   const panelAnimation = isClosing ? "animate-modalOut" : "animate-modalIn";
 
   const handleAnimationEnd = (e: AnimationEvent<HTMLButtonElement>) => {
     if (isClosing && e.target === e.currentTarget) setIsMounted(false);
   };
 
+  // 패널을 버튼 안에 두면 입력칸에 포커스가 안 가는 브라우저가 있어, 배경 버튼과 패널을 형제로 둔다.
   return (
-    <button
-      type="button"
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 cursor-default ${
-        animated ? `${overlayAnimation} motion-reduce:[animation-duration:1ms]` : ""
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center ${
+        isClosing ? "pointer-events-none" : ""
       }`}
-      onClick={onClose}
-      onAnimationEnd={handleAnimationEnd}
     >
       <button
         type="button"
+        aria-label="닫기"
+        tabIndex={-1}
+        className={`absolute inset-0 cursor-default bg-black/50 ${
+          animated ? `${overlayAnimation} motion-reduce:[animation-duration:1ms]` : ""
+        }`}
+        onClick={onClose}
+        onAnimationEnd={handleAnimationEnd}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
         className={`${panelClassName} ${
           animated ? `${panelAnimation} motion-reduce:[animation-duration:1ms]` : ""
         }`}
-        onClick={(e) => e.stopPropagation()} // 모달 내부 클릭 방지
       >
         <button
           type="button"
+          aria-label="닫기"
           onClick={onClose}
-          className="absolute top-2 right-4 text-2xl font-bold"
+          className="absolute right-4 top-2 text-2xl font-bold"
         >
           ×
         </button>
         {children}
-      </button>
-    </button>
+      </div>
+    </div>
   );
 };
 
