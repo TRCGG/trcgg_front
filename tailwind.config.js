@@ -68,6 +68,11 @@ module.exports = {
           "70%": { boxShadow: `0 0 6px ${colors.liveRed}99, 0 0 0 6px ${colors.liveRed}00` },
           "100%": { boxShadow: `0 0 6px ${colors.liveRed}99, 0 0 0 0 ${colors.liveRed}00` },
         },
+        // 알약 둘레로 번지는 물결 하나. 두 겹은 같은 물결을 시차를 두고 겹쳐 만든다(chipWaveLate).
+        chipWave: {
+          "0%": { boxShadow: `0 0 2px 0 ${colors.surface.accent}80` },
+          "60%, 100%": { boxShadow: `0 0 6px 10px ${colors.surface.accent}00` },
+        },
         accentPulse: {
           "0%": {
             boxShadow: `0 0 6px ${colors.surface.accentText}99, 0 0 0 0 ${colors.surface.accentText}80`,
@@ -83,6 +88,10 @@ module.exports = {
       animation: {
         livePulse: "livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         accentPulse: "accentPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        chipWave: "chipWave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 3",
+        chipWaveLate: "chipWave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 3",
+        // 칩이 마이페이지로 날아오는 0.6초(global.css의 riot-link-pill)가 끝난 뒤에 말풍선을 띄운다.
+        coachIn: "fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both",
         fadeUp: "fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both",
         popIn: "popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
         popOut: "popOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards",

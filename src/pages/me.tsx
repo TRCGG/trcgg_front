@@ -6,6 +6,7 @@ import usePageHeader from "@/hooks/common/usePageHeader";
 import useToastMessage from "@/hooks/common/useToastMessage";
 import useMyProfile from "@/hooks/me/useMyProfile";
 import usePositionEditor from "@/hooks/me/usePositionEditor";
+import useLinkedCoachMark from "@/hooks/me/useLinkedCoachMark";
 import MyProfileHeader from "@/features/mypage/MyProfileHeader";
 import PositionCard from "@/features/mypage/PositionCard";
 import SubAccountCard from "@/features/mypage/SubAccountCard";
@@ -18,6 +19,7 @@ const MyPage = () => {
   const toast = useToastMessage();
   const riotLink = profile?.riotLink ?? null;
   const editor = usePositionEditor(riotLink, toast.show);
+  const coachMark = useLinkedCoachMark(riotLink);
 
   const guildSubAccounts = useMemo(() => {
     if (!profile || !guildId) return [];
@@ -44,6 +46,8 @@ const MyPage = () => {
           joinDate={profile.joinDate}
           riotLink={riotLink}
           notify={toast.show}
+          isCoachMarkOpen={coachMark.isOpen}
+          onCloseCoachMark={coachMark.close}
         />
         <div
           className={`grid gap-4 md:grid-cols-2 ${editor.isEditing ? "items-start" : "items-stretch"}`}

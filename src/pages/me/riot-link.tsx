@@ -7,6 +7,8 @@ import { MyProfile } from "@/data/types/me";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useMyProfile from "@/hooks/me/useMyProfile";
 import useRiotLinkFlow from "@/hooks/me/useRiotLinkFlow";
+import pushWithViewTransition from "@/utils/viewTransition";
+import { LINKED_QUERY } from "@/hooks/me/useLinkedCoachMark";
 import MyPageLoginPrompt from "@/features/mypage/MyPageLoginPrompt";
 import RiotLinkSteps from "@/features/mypage/riotLink/RiotLinkSteps";
 
@@ -18,7 +20,14 @@ const RiotLinkFlowCard = ({ profile }: { profile: MyProfile }) => {
   const flow = useRiotLinkFlow(profile.riotLink, profile.pendingRiotLink);
   return (
     <section className={CARD}>
-      <RiotLinkSteps flow={flow} onExit={() => router.push("/me")} />
+      <RiotLinkSteps
+        flow={flow}
+        onExit={() =>
+          flow.step.kind === "done"
+            ? pushWithViewTransition(router, `/me?${LINKED_QUERY}=1`)
+            : router.push("/me")
+        }
+      />
     </section>
   );
 };

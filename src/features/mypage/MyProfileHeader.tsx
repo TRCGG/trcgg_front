@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { useState } from "react";
+import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "@/components/ui/Avatar";
-import RiotLogo from "@/components/ui/RiotLogo";
+import Tooltip from "@/components/ui/Tooltip";
+import RiotLogo, { RiotCircleBadge } from "@/components/ui/RiotLogo";
 import { RiotLinkView } from "@/data/types/me";
 import copyText from "@/utils/clipboard";
 import type { ShowToast } from "@/hooks/common/useToastMessage";
@@ -14,6 +15,8 @@ interface Props {
   joinDate: string | null;
   riotLink: RiotLinkView | null;
   notify: ShowToast;
+  isCoachMarkOpen: boolean;
+  onCloseCoachMark: () => void;
 }
 
 const ChevronIcon = ({ size }: { size: number }) => (
@@ -48,7 +51,16 @@ const CopyIcon = () => (
   </svg>
 );
 
-const RiotChip = ({ riotLink, notify }: Pick<Props, "notify"> & { riotLink: RiotLinkView }) => {
+const RiotChip = ({
+  riotLink,
+  notify,
+  highlighted,
+  linkRef,
+}: Pick<Props, "notify"> & {
+  riotLink: RiotLinkView;
+  highlighted: boolean;
+  linkRef: RefObject<HTMLAnchorElement>;
+}) => {
   const { riotName, riotTag } = riotLink;
   const [isCopying, setIsCopying] = useState(false);
 
@@ -65,22 +77,31 @@ const RiotChip = ({ riotLink, notify }: Pick<Props, "notify"> & { riotLink: Riot
   };
 
   return (
-    <span className="inline-flex h-8 items-center rounded-full border border-surface-chipBorder bg-surface-chip pr-1 text-[13px] has-[a:hover]:border-surface-hoverBorder">
-      <Link href={summonerPath(riotName, riotTag)}>
-        <a
-          title="전적 보기"
-          className="inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors hover:bg-surface-riotHoverBg hover:text-blueText"
-        >
-          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-surface-riotRed">
-            <RiotLogo size={12} className="fill-surface-riotOffWhite" />
-          </span>
-          <span>
-            <span className="font-medium text-surface-heading">{riotName}</span>
-            <span className="ml-1 text-surface-muted">#{riotTag}</span>
-          </span>
-          <ChevronIcon size={12} />
-        </a>
-      </Link>
+    <span
+      className={`relative inline-flex h-8 items-center rounded-full border pr-1 text-[13px] transition-[border-color,background-color,box-shadow] [view-transition-name:riot-link-pill] ${
+        highlighted
+          ? "border-surface-accentBorder bg-surface-accentBg before:pointer-events-none before:absolute before:-inset-px before:rounded-full before:content-[''] motion-safe:before:animate-chipWave after:pointer-events-none after:absolute after:-inset-px after:rounded-full after:content-[''] motion-safe:after:animate-chipWaveLate"
+          : "border-surface-chipBorder bg-surface-chip has-[a:hover]:border-surface-hoverBorder"
+      }`}
+    >
+      {/* 코치마크가 같은 말을 하는 동안에는 툴팁을 띄우지 않는다. */}
+      <Tooltip content={highlighted ? null : "내 전적 보기"} compact>
+        <Link href={summonerPath(riotName, riotTag)}>
+          <a
+            ref={linkRef}
+            className="inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors hover:bg-surface-copyHoverBg hover:text-primary1"
+          >
+            <RiotCircleBadge />
+            <span>
+              <span className="font-medium text-surface-heading">{riotName}</span>
+              <span className="ml-1 text-surface-muted">#{riotTag}</span>
+            </span>
+            <span className={highlighted ? "text-surface-accentText" : undefined}>
+              <ChevronIcon size={12} />
+            </span>
+          </a>
+        </Link>
+      </Tooltip>
       <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-surface-chipBorder" />
       <button
         type="button"
@@ -92,6 +113,71 @@ const RiotChip = ({ riotLink, notify }: Pick<Props, "notify"> & { riotLink: Riot
         <CopyIcon />
       </button>
     </span>
+  );
+};
+
+const RiotChipCoachMark = ({
+  onClose,
+  returnFocusRef,
+}: {
+  onClose: () => void;
+  returnFocusRef: RefObject<HTMLAnchorElement>;
+}) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+
+  // 확인 버튼이 사라지면 포커스가 페이지 처음으로 튀므로, 말풍선이 가리키던 칩으로 돌려 준다.
+  const closeWithFocus = useCallback(() => {
+    returnFocusRef.current?.focus();
+    onClose();
+  }, [onClose, returnFocusRef]);
+
+  useEffect(() => {
+    confirmRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // 칩을 눌러 이동할 때도 말풍선 밖을 누른 것이라 함께 닫힌다.
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!panelRef.current?.contains(e.target as Node)) onClose();
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeWithFocus();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose, closeWithFocus]);
+
+  return (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-label="라이엇 태그 안내"
+      className="relative z-20 mt-3 w-full rounded-xl border motion-safe:animate-coachIn border-surface-accentBorder bg-surface-coachBg p-4 shadow-[0_12px_32px_theme(colors.black/0.45)] sm:absolute sm:left-0 sm:top-[44px] sm:mt-0 sm:w-[300px]"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute -top-[7px] left-5 h-3 w-3 rotate-45 border-l border-t border-surface-accentBorder bg-surface-coachBg"
+      />
+      <p className="text-sm font-semibold text-surface-heading">라이엇 계정이 연동됐어요</p>
+      <p className="mt-1 text-[13px] leading-[1.55] text-surface-subtle">
+        이 태그를 누르면 내 내전 전적으로 바로 이동해요.
+      </p>
+      <div className="mt-3 flex justify-end">
+        <button
+          ref={confirmRef}
+          type="button"
+          onClick={closeWithFocus}
+          className="inline-flex h-[26px] items-center rounded-md border border-surface-chipBorder px-3 text-xs font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:text-surface-heading"
+        >
+          확인
+        </button>
+      </div>
+    </div>
   );
 };
 
@@ -178,46 +264,65 @@ const DateItem = ({
   </div>
 );
 
-const MyProfileHeader = ({ username, avatar, joinDate, riotLink, notify }: Props) => (
-  <section
-    aria-label="프로필"
-    className="mb-4 rounded-[14px] border border-surface-cardBorder bg-surface-card px-6 pt-6"
-  >
-    <div className="flex flex-wrap items-center gap-5 pb-6">
-      <Avatar src={avatar} name={username} size={72} className="text-[28px] font-semibold" />
-      <div className="min-w-0">
-        <h2 className="text-2xl font-semibold tracking-[-0.02em] text-surface-heading">
-          {username}
-        </h2>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          {riotLink ? (
-            <>
-              <RiotChip riotLink={riotLink} notify={notify} />
-              <Link href={RIOT_LINK_PATH}>
-                <a className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] text-surface-muted transition-colors hover:bg-surface-hoverBg hover:text-surface-heading">
-                  변경
-                </a>
-              </Link>
-            </>
-          ) : (
-            <UnlinkedBadge />
-          )}
-        </div>
-      </div>
-      {!riotLink && <RiotLinkPrompt />}
-    </div>
-    <dl
-      aria-label="계정 날짜"
-      className="flex flex-wrap items-center gap-x-10 gap-y-2 border-t border-surface-rowLine py-4"
+const MyProfileHeader = ({
+  username,
+  avatar,
+  joinDate,
+  riotLink,
+  notify,
+  isCoachMarkOpen,
+  onCloseCoachMark,
+}: Props) => {
+  const chipLinkRef = useRef<HTMLAnchorElement>(null);
+  return (
+    <section
+      aria-label="프로필"
+      className="mb-4 rounded-[14px] border border-surface-cardBorder bg-surface-card px-6 pt-6"
     >
-      <DateItem label="GMOK 가입" value={joinDate ? formatDate(joinDate) : "-"} />
-      <DateItem
-        label="라이엇 연동"
-        value={riotLink ? formatDate(riotLink.verifiedDate) : "미연동"}
-        dim={!riotLink}
-      />
-    </dl>
-  </section>
-);
+      <div className="flex flex-wrap items-center gap-5 pb-6">
+        <Avatar src={avatar} name={username} size={72} className="text-[28px] font-semibold" />
+        <div className="min-w-0">
+          <h2 className="text-2xl font-semibold tracking-[-0.02em] text-surface-heading">
+            {username}
+          </h2>
+          <div className="relative mt-2.5 flex flex-wrap items-center gap-2">
+            {riotLink ? (
+              <>
+                <RiotChip
+                  riotLink={riotLink}
+                  notify={notify}
+                  highlighted={isCoachMarkOpen}
+                  linkRef={chipLinkRef}
+                />
+                <Link href={RIOT_LINK_PATH}>
+                  <a className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] text-surface-muted transition-colors hover:bg-surface-hoverBg hover:text-surface-heading">
+                    변경
+                  </a>
+                </Link>
+              </>
+            ) : (
+              <UnlinkedBadge />
+            )}
+            {riotLink && isCoachMarkOpen && (
+              <RiotChipCoachMark onClose={onCloseCoachMark} returnFocusRef={chipLinkRef} />
+            )}
+          </div>
+        </div>
+        {!riotLink && <RiotLinkPrompt />}
+      </div>
+      <dl
+        aria-label="계정 날짜"
+        className="flex flex-wrap items-center gap-x-10 gap-y-2 border-t border-surface-rowLine py-4"
+      >
+        <DateItem label="GMOK 가입" value={joinDate ? formatDate(joinDate) : "-"} />
+        <DateItem
+          label="라이엇 연동"
+          value={riotLink ? formatDate(riotLink.verifiedDate) : "미연동"}
+          dim={!riotLink}
+        />
+      </dl>
+    </section>
+  );
+};
 
 export default MyProfileHeader;

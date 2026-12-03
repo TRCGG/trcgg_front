@@ -175,3 +175,9 @@ body {
 html[data-auth-hint] .landing-gate {
   visibility: hidden;
 }
+
+/* 라이엇 연동 완료 화면의 알약이 마이페이지 알약 자리로 날아간다(src/utils/viewTransition.ts). */
+::view-transition-group(riot-link-pill) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
