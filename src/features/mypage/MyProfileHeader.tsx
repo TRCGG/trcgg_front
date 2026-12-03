@@ -51,6 +51,12 @@ const CopyIcon = () => (
   </svg>
 );
 
+// 강조 중인 파란 칩 위에서 회색 호버를 쓰면 그 부분만 까맣게 꺼져 보여서, 파란 계열로 밝힌다.
+const CHIP_HOVER = {
+  normal: "hover:bg-surface-copyHoverBg hover:text-primary1",
+  highlighted: "hover:bg-surface-accent/20 hover:text-surface-accentText",
+} as const;
+
 const RiotChip = ({
   riotLink,
   notify,
@@ -89,7 +95,7 @@ const RiotChip = ({
         <Link href={summonerPath(riotName, riotTag)}>
           <a
             ref={linkRef}
-            className="inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors hover:bg-surface-copyHoverBg hover:text-primary1"
+            className={`inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors ${CHIP_HOVER[highlighted ? "highlighted" : "normal"]}`}
           >
             <RiotCircleBadge />
             <span>
@@ -102,13 +108,16 @@ const RiotChip = ({
           </a>
         </Link>
       </Tooltip>
-      <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-surface-chipBorder" />
+      <span
+        aria-hidden="true"
+        className={`mx-0.5 h-3.5 w-px ${highlighted ? "bg-surface-accentBorder" : "bg-surface-chipBorder"}`}
+      />
       <button
         type="button"
         onClick={handleCopy}
         disabled={isCopying}
         aria-label="롤 계정 복사"
-        className="flex h-[26px] w-[26px] items-center justify-center rounded-full text-surface-muted transition-colors hover:bg-surface-copyHoverBg hover:text-primary1"
+        className={`flex h-[26px] w-[26px] items-center justify-center rounded-full text-surface-muted transition-colors ${CHIP_HOVER[highlighted ? "highlighted" : "normal"]}`}
       >
         <CopyIcon />
       </button>
