@@ -14,10 +14,29 @@ export interface RiotLinkPositions {
   subPositions: CompetitionSubPosition[];
 }
 
-export interface RiotLinkView extends RiotLinkPositions {
+export interface RiotIdInput {
   riotName: string;
   riotTag: string;
+}
+
+export interface RiotLinkView extends RiotLinkPositions, RiotIdInput {
   verifiedDate: string;
+  /** 인증에 쓴 아이콘이 아니라 원래 프로필 아이콘. 예전 연동은 null일 수 있다. */
+  profileIconId: number | null;
+}
+
+/** 연동 전 계정 확인 결과. 이름·태그는 Riot에 등록된 표기로 돌아온다. */
+export interface RiotAccountLookup extends RiotIdInput {
+  profileIconId: number;
+  summonerLevel: number;
+}
+
+/** 아이콘 인증 대기. expiresDate가 지나면 verify가 404다. */
+export interface RiotLinkChallenge extends RiotIdInput {
+  iconId: number;
+  /** 롤 클라이언트 아이콘 화면에 보이는 한국어 이름 */
+  iconName: string;
+  expiresDate: string;
 }
 
 export interface SubAccountView {

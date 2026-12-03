@@ -1,5 +1,6 @@
 import Link from "next/link";
 import RiotLogo from "@/components/ui/RiotLogo";
+import { RIOT_LINK_PATH } from "@/features/mypage/riotLink/riotLinkPath";
 
 export type RankTier =
   | "IRON"
@@ -160,8 +161,7 @@ const LinkCta = () => (
       <p className="mt-1 text-[13px] leading-snug text-surface-muted">
         연동하면 내 전적 페이지에 현 시즌 티어와 역대 최고 티어가 표시돼요.
       </p>
-      {/* TODO(TRC-357): 연동 페이지가 생기면 그 경로로 보낸다. 지금은 연동 버튼이 있는 마이페이지. */}
-      <Link href="/me">
+      <Link href={RIOT_LINK_PATH}>
         <a className="group mt-3 inline-flex h-10 items-center gap-1.5 rounded-xl px-4 bg-surface-accent text-sm font-semibold text-white shadow-[0_8px_22px_-8px_theme(colors.surface.accent/0.8)] transition-[background-color,transform] hover:bg-surface-accentHover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText">
           라이엇 계정 연동하기
           <svg

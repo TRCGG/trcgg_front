@@ -6,6 +6,7 @@ import { RiotLinkView } from "@/data/types/me";
 import copyText from "@/utils/clipboard";
 import type { ShowToast } from "@/hooks/common/useToastMessage";
 import { formatDate, summonerPath } from "@/features/mypage/mypageFormat";
+import { RIOT_LINK_PATH } from "@/features/mypage/riotLink/riotLinkPath";
 
 interface Props {
   username: string;
@@ -111,21 +112,19 @@ const LinkIcon = () => (
   </svg>
 );
 
-// TODO(TRC-357): 연동 페이지가 생기면 그 경로로 이동시킨다.
 const RiotLinkButton = () => (
-  <button
-    type="button"
-    className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-accent px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-6px_theme(colors.surface.accent/0.7)] transition-[background-color,box-shadow,transform] hover:bg-surface-accentHover hover:shadow-[0_10px_28px_-6px_theme(colors.surface.accent/0.9)] active:scale-[0.97] max-md:w-full"
-  >
-    <LinkIcon />
-    라이엇 계정 연동하기
-    <span
-      aria-hidden="true"
-      className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-    >
-      ›
-    </span>
-  </button>
+  <Link href={RIOT_LINK_PATH}>
+    <a className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-accent px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-6px_theme(colors.surface.accent/0.7)] transition-[background-color,box-shadow,transform] hover:bg-surface-accentHover hover:shadow-[0_10px_28px_-6px_theme(colors.surface.accent/0.9)] active:scale-[0.97] max-md:w-full">
+      <LinkIcon />
+      라이엇 계정 연동하기
+      <span
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+      >
+        ›
+      </span>
+    </a>
+  </Link>
 );
 
 const RiotLinkPrompt = () => (
@@ -190,8 +189,19 @@ const MyProfileHeader = ({ username, avatar, joinDate, riotLink, notify }: Props
         <h2 className="text-2xl font-semibold tracking-[-0.02em] text-surface-heading">
           {username}
         </h2>
-        <div className="mt-2.5 flex flex-wrap items-center">
-          {riotLink ? <RiotChip riotLink={riotLink} notify={notify} /> : <UnlinkedBadge />}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          {riotLink ? (
+            <>
+              <RiotChip riotLink={riotLink} notify={notify} />
+              <Link href={RIOT_LINK_PATH}>
+                <a className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] text-surface-muted transition-colors hover:bg-surface-hoverBg hover:text-surface-heading">
+                  변경
+                </a>
+              </Link>
+            </>
+          ) : (
+            <UnlinkedBadge />
+          )}
         </div>
       </div>
       {!riotLink && <RiotLinkPrompt />}
