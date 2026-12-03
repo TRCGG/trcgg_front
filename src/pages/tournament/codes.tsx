@@ -27,14 +27,13 @@ const Panel = ({ title, aside, children }: PanelProps) => (
 );
 
 const TournamentCodesPage: NextPage = () => {
-  const { guildId, guilds, isLoggedIn, isMember, currentRole } = usePageHeader();
+  const { guildId, isLoggedIn, isMember, currentRole } = usePageHeader();
   const canIssue = isLoggedIn && isMember && canManageGuild(currentRole);
   // 운영진이 아니면 임시 길드 ID로 발급하고, 목록 API는 세션이 필요해 이번에 발급한 코드만 보여 준다.
   const [publicCodes, setPublicCodes] = useState<TournamentCode[]>([]);
   const guildCodes = useTournamentCodes(guildId, canIssue);
   const codes = canIssue ? (guildCodes.data ?? []) : publicCodes;
 
-  const clanName = canIssue ? guilds.find((guild) => guild.id === guildId)?.name : undefined;
   const pendingCount = codes.filter((code) => code.status === "PENDING").length;
   const completedCount = codes.filter((code) => code.status === "COMPLETED").length;
 
@@ -50,7 +49,6 @@ const TournamentCodesPage: NextPage = () => {
 
       <main className="mt-10 px-4 md:px-0.5">
         <div className="pb-6">
-          {clanName && <p className="mb-1 text-[13px] text-surface-muted">{clanName}</p>}
           <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
             토너먼트 코드
           </h1>
