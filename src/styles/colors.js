@@ -133,6 +133,40 @@ const colors = {
     pending: "#F2C27B",
     pendingText: "#F2D7A8",
   },
+  // 계정 영역(마이페이지·클랜 관리) 카드 화면. 링크·강조 글자는 blueText를 그대로 쓴다.
+  surface: {
+    // 앱 배경(darkBg1)보다 한 단계 밝게 띄운다. 배경보다 어두우면 카드가 바닥에 파인 것처럼 보인다.
+    card: "#202329",
+    cardBorder: "#2E323A",
+    rowLine: "#2C3038",
+    tableHead: "#272A31",
+    rowHover: "#25282F",
+    chip: "#272A31",
+    chipBorder: "#3A3F49",
+    // 카드보다 한 단계만 어둡게 둔다. 더 진하면 입력창만 구멍처럼 튀어 보인다.
+    field: "#1A1D22",
+    hoverBorder: "#4A5567",
+    hoverBg: "#292D35",
+    riotHoverBg: "#2A3244",
+    copyHoverBg: "#30343C",
+    heading: "#F5F8FC",
+    muted: "#8F96A0",
+    subtle: "#AEB5BE",
+    accent: "#2F6FEB",
+    accentHover: "#3B7BF5",
+    accentBg: "#1B2C4D",
+    accentBorder: "#2D4672",
+    // CTA 그라데이션 끝색. 카드와 같으면 패널이 비쳐 보여 한 단계 밝게 둔다.
+    ctaEnd: "#262A33",
+    accentText: "#9FCBFF",
+    riotRed: "#D32936",
+    // 라이엇 공식 로고 컨테이너의 오프화이트 바탕(빨간 주먹 + 밝은 사각형)
+    riotOffWhite: "#F2F0EB",
+    success: "#4ADE9A",
+    // 카드보다 한 단계 더 띄워, 어느 화면 위에서도 눈에 들어오게 한다.
+    toast: "#2E323B",
+    toastBorder: "#454B57",
+  },
   // 클랜 리더보드 카드
   leaderboard: {
     cardBg: "#202329",

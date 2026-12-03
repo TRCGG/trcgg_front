@@ -22,9 +22,21 @@ import { NextPageWithLayout } from "@/data/types/next";
 import Avatar from "@/components/ui/Avatar";
 import { toApiError } from "@/services/apiError";
 import { STALE_TIME } from "@/constants/staleTime";
+import SkeletonBar from "@/components/ui/SkeletonBar";
+import {
+  ClanCard,
+  ClanEmpty,
+  ClanErrorBanner,
+  ClanListSkeleton,
+  ClanPagination,
+  ClanSearchField,
+} from "@/features/clanManage/ClanUi";
 
 const PAGE_SIZE = 10;
 const FETCH_LIMIT = 1000;
+// 헤더와 행이 같은 열 폭을 써야 해서 한곳에 둔다
+const ROW_GRID =
+  "grid grid-cols-[1fr_72px_96px] sm:grid-cols-[1fr_90px_168px] items-center gap-2 px-4 sm:px-6";
 
 const roleErrorMessage = (status: number): string => {
   if (status === 403) return "이 멤버의 권한은 변경할 수 없습니다 (매니저 이상).";
@@ -153,97 +165,93 @@ const UploadPermissionContent = () => {
 
   const renderTableBody = () => {
     if (membersQuery.isLoading) {
-      return <div className="py-10 text-center text-sm text-primary2">불러오는 중...</div>;
+      return <ClanListSkeleton rows={PAGE_SIZE} withAvatar label="멤버 불러오는 중" />;
     }
     if (filteredMembers.length === 0) {
-      return <div className="py-10 text-center text-sm text-primary2">표시할 멤버가 없습니다</div>;
-    }
-    return pagedMembers.map((member) => {
-      const meta = getRoleMeta(member.role);
-      const locked = hasMinRole(member.role, "guildManager");
-      const isUploader = member.role === "userUploader";
-      const pending =
-        roleMutation.isPending && roleMutation.variables?.memberId === member.memberId;
       return (
-        <div
-          key={member.memberId}
-          className="grid grid-cols-[1fr_90px_132px] gap-2 items-center px-4 py-2.5 border-b border-cardBorder last:border-0"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Avatar
-              src={member.avatarUrl}
-              name={member.displayName}
-              size={32}
-              className="h-8 w-8 text-sm"
-            />
-            <span className="text-sm text-primary1 truncate">{member.displayName}</span>
-          </div>
-          <div className="text-center">
-            <span
-              className={`text-xs font-bold px-2.5 py-[3px] rounded ${meta.textClass} ${meta.bgClass}`}
-            >
-              {meta.label}
-            </span>
-          </div>
-          <div className="flex justify-center">
-            {locked ? (
-              <div className="flex items-center gap-1.5 text-primary2 text-xs">
-                <svg
-                  className="w-[13px] h-[13px]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <rect x="4" y="11" width="16" height="10" rx="2" />
-                  <path d="M8 11V7a4 4 0 018 0v4" />
-                </svg>
-                고정
-              </div>
-            ) : (
-              <ToggleSwitch
-                checked={isUploader}
-                onChange={() => handleToggleUploader(member)}
-                disabled={pending}
-                ariaLabel={`${member.displayName} 업로더 권한`}
-              />
-            )}
-          </div>
-        </div>
+        <ClanEmpty>
+          {search ? `'${search}'에 해당하는 멤버가 없습니다.` : "표시할 멤버가 없습니다."}
+        </ClanEmpty>
       );
-    });
+    }
+    return (
+      <ul>
+        {pagedMembers.map((member) => {
+          const meta = getRoleMeta(member.role);
+          const locked = hasMinRole(member.role, "guildManager");
+          const isUploader = member.role === "userUploader";
+          const pending =
+            roleMutation.isPending && roleMutation.variables?.memberId === member.memberId;
+          return (
+            <li
+              key={member.memberId}
+              className={`${ROW_GRID} h-[56px] border-t border-surface-rowLine first:border-t-0 hover:bg-surface-rowHover`}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar
+                  src={member.avatarUrl}
+                  name={member.displayName}
+                  size={32}
+                  className="text-sm"
+                />
+                <span className="truncate text-sm font-medium text-surface-heading">
+                  {member.displayName}
+                </span>
+              </div>
+              <div className="text-center">
+                <span
+                  className={`rounded-full px-2.5 py-[3px] text-xs font-semibold ${meta.textClass} ${meta.bgClass}`}
+                >
+                  {meta.label}
+                </span>
+              </div>
+              <div
+                className={`flex justify-center transition-opacity ${allowAll ? "opacity-40" : ""}`}
+              >
+                {locked ? (
+                  <span className="flex items-center gap-1.5 text-xs text-surface-muted">
+                    <svg
+                      aria-hidden="true"
+                      className="h-[13px] w-[13px]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <rect x="4" y="11" width="16" height="10" rx="2" />
+                      <path d="M8 11V7a4 4 0 018 0v4" />
+                    </svg>
+                    고정
+                  </span>
+                ) : (
+                  <ToggleSwitch
+                    checked={isUploader}
+                    onChange={() => handleToggleUploader(member)}
+                    disabled={pending}
+                    ariaLabel={`${member.displayName} 업로더 권한`}
+                  />
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    );
   };
 
   return (
     <>
-      {errorMsg && (
-        <div className="flex items-center gap-2 bg-redDarken border border-redLighten rounded px-4 py-3 text-sm text-redText">
-          <svg
-            className="w-4 h-4 shrink-0"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-            />
-          </svg>
-          {errorMsg}
-        </div>
-      )}
+      <ClanErrorBanner message={errorMsg} />
 
-      {/* 전체 업로드 허용 배너 */}
-      <div className="bg-darkBg2 border border-border2 rounded p-4 flex items-center gap-3.5">
-        <div className="w-10 h-10 rounded-lg bg-blueText/10 flex items-center justify-center shrink-0">
+      <ClanCard className="flex items-center gap-4 px-6 py-5">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-accentBg text-blueText">
           <svg
-            className="w-5 h-5 text-blueText"
+            aria-hidden="true"
+            className="h-5 w-5"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth={1.75}
+            strokeWidth={1.9}
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -251,10 +259,10 @@ const UploadPermissionContent = () => {
             <path d="M7 9l5-5 5 5" />
             <path d="M12 4v12" />
           </svg>
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-bold text-primary1">전체 업로드 허용</div>
-          <div className="text-xs text-primary2 mt-0.5">
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] font-semibold text-surface-heading">전체 업로드 허용</h2>
+          <p className="mt-1 text-[13px] leading-[1.6] text-surface-muted">
             {allowAll ? (
               <>
                 끄면 <span className="text-neonGreen">업로더 권한</span>이 있는 멤버만 리플레이를
@@ -262,99 +270,59 @@ const UploadPermissionContent = () => {
               </>
             ) : (
               <>
-                켜면 역할과 관계없이 <span className="text-primary1">모든 멤버</span>가 리플레이를
-                업로드할 수 있습니다.
+                켜면 역할과 관계없이 <span className="text-surface-heading">모든 멤버</span>가
+                리플레이를 업로드할 수 있습니다.
               </>
             )}
-          </div>
+          </p>
         </div>
-        <ToggleSwitch
-          checked={!!allowAll}
-          onChange={handleToggleAll}
-          disabled={allowAll === null || allowAllMutation.isPending}
-          ariaLabel="전체 업로드 허용"
-        />
-      </div>
+        {allowAll === null ? (
+          <SkeletonBar className="h-6 w-[42px] shrink-0 rounded-full" />
+        ) : (
+          <ToggleSwitch
+            checked={allowAll}
+            onChange={handleToggleAll}
+            disabled={allowAllMutation.isPending}
+            ariaLabel="전체 업로드 허용"
+          />
+        )}
+      </ClanCard>
 
-      {/* 검색 + 총원 */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center bg-darkBg2 border border-border2 rounded px-3 h-10 flex-1">
-          <svg
-            className="w-4 h-4 text-primary3 mr-2 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
+      <ClanCard className="overflow-hidden">
+        <div className="flex flex-wrap items-center gap-3 px-6 pb-4 pt-5">
+          <h2 className="text-[15px] font-semibold text-surface-heading">
+            멤버{" "}
+            <span className="ml-0.5 font-normal tabular-nums text-surface-muted">{totalCount}</span>
+          </h2>
+          <ClanSearchField
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={setSearchInput}
             placeholder="멤버 이름 검색"
-            className="bg-transparent border-none outline-none text-sm text-primary1 flex-1"
+            className="w-full sm:ml-auto sm:w-[240px]"
           />
         </div>
-        <span className="text-[13px] text-primary2 whitespace-nowrap">
-          총 <span className="text-primary1 tabular-nums">{totalCount}</span>명
-        </span>
-      </div>
-
-      {/* 멤버 테이블 */}
-      <div className="bg-darkBg2 border border-border2 rounded overflow-hidden">
-        <div className="grid grid-cols-[1fr_90px_132px] gap-2 px-4 py-2.5 text-xs text-primary2 border-b border-border2">
+        <div
+          className={`${ROW_GRID} h-10 border-y border-surface-rowLine bg-surface-tableHead text-xs text-surface-muted`}
+        >
           <span>멤버</span>
           <span className="text-center">역할</span>
-          <span className="text-center">업로더 권한</span>
+          <span className="whitespace-nowrap text-center">
+            업로더 권한
+            {allowAll && (
+              <span className="ml-1 hidden text-surface-accentText sm:inline">· 전체 허용 중</span>
+            )}
+          </span>
         </div>
 
         {renderTableBody()}
 
-        <div className="flex items-center justify-between px-4 py-2.5">
-          <span className="text-xs text-primary2">웹 로그인 이력이 있는 멤버만 표시됩니다</span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              aria-label="이전 페이지"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="w-7 h-7 rounded bg-darkBg1 border border-border2 text-primary2 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:enabled:text-primary1"
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            <span className="text-[13px] text-primary1 tabular-nums">
-              {page} / {totalPages}
-            </span>
-            <button
-              type="button"
-              aria-label="다음 페이지"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="w-7 h-7 rounded bg-darkBg1 border border-border2 text-primary1 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-surface-rowLine px-6 py-3.5">
+          <span className="text-xs text-surface-muted">
+            웹 로그인 이력이 있는 멤버만 표시됩니다.
+          </span>
+          <ClanPagination page={page} totalPages={totalPages} onChange={setPage} />
         </div>
-      </div>
+      </ClanCard>
     </>
   );
 };

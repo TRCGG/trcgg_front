@@ -51,6 +51,18 @@ module.exports = {
           "0%": { opacity: "1" },
           "100%": { opacity: "0" },
         },
+        toastIn: {
+          "0%": { opacity: "0", transform: "translateY(16px) scale(0.96)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        toastOut: {
+          "0%": { opacity: "1", transform: "translateY(0) scale(1)" },
+          "100%": { opacity: "0", transform: "translateY(10px) scale(0.98)" },
+        },
+        toastTimer: {
+          "0%": { transform: "scaleX(1)" },
+          "100%": { transform: "scaleX(0)" },
+        },
         livePulse: {
           "0%": { boxShadow: `0 0 6px ${colors.liveRed}99, 0 0 0 0 ${colors.liveRed}80` },
           "70%": { boxShadow: `0 0 6px ${colors.liveRed}99, 0 0 0 6px ${colors.liveRed}00` },
@@ -66,6 +78,10 @@ module.exports = {
         modalOut: "modalOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards",
         fadeIn: "fadeIn 0.22s ease-out both",
         fadeOut: "fadeOut 0.16s ease-in forwards",
+        toastIn: "toastIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both",
+        toastOut: "toastOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards",
+        // 길이는 안내마다 달라 --toast-ms로 받는다. important: true라 인라인 animationDuration은 먹지 않는다.
+        toastTimer: "toastTimer var(--toast-ms, 4000ms) linear forwards",
       },
     },
   },

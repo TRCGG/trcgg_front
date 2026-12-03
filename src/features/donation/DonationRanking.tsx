@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import useDonationRanking from "@/hooks/donation/useDonationRanking";
-import { RankingSkeleton, SkeletonBar } from "@/features/donation/DonationSkeleton";
+import SkeletonBar from "@/components/ui/SkeletonBar";
+import { RankingSkeleton } from "@/features/donation/DonationSkeleton";
 import {
   DONATION_START_MONTH,
   currentKstMonth,

@@ -91,20 +91,31 @@ const NavBar = () => {
         </button>
 
         {analysisOpen && (
-          <div className="absolute left-0 top-full z-30 min-w-[132px] rounded border border-border2 bg-darkBg2 py-1 shadow-xl">
-            {ANALYSIS_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <a
-                  className={`block whitespace-nowrap px-3 py-2 text-sm hover:bg-grayHover ${
-                    router.pathname === item.href
-                      ? "font-bold text-primary1"
-                      : "text-primary2 hover:text-primary1"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              </Link>
-            ))}
+          // pt-2로 트리거와 메뉴 사이를 띄우되 그 틈도 메뉴 영역이라 지나가는 동안 닫히지 않는다.
+          <div className="absolute left-0 top-full z-30 pt-2">
+            <div
+              role="menu"
+              className="w-[184px] animate-fadeIn rounded-xl border border-surface-cardBorder bg-surface-card p-1.5 shadow-[0_16px_32px_theme(colors.black/0.45)] motion-reduce:animate-none"
+            >
+              {ANALYSIS_ITEMS.map((item) => {
+                const active = router.pathname === item.href;
+                return (
+                  <Link key={item.href} href={item.href}>
+                    <a
+                      role="menuitem"
+                      aria-current={active ? "page" : undefined}
+                      className={`flex h-10 items-center whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors ${
+                        active
+                          ? "bg-surface-accentBg font-semibold text-surface-heading"
+                          : "text-primary1 hover:bg-surface-hoverBg hover:text-surface-heading"
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
