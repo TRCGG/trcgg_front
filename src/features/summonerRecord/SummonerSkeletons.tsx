@@ -110,7 +110,7 @@ export const SummonerPageSkeleton = () => (
 );
 
 const TeamTableSkeleton = () => (
-  <div className="overflow-hidden rounded-[10px] border border-surface-rowLine">
+  <div className="overflow-hidden rounded-[10px] border border-surface-cardBorder bg-darkBg2">
     <div className="flex h-9 items-center gap-2.5 border-b border-surface-rowLine px-3">
       <SkeletonBar className="h-4 w-9" />
       <SkeletonBar className="h-3 w-12" />
