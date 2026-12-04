@@ -38,6 +38,7 @@ import CompetitionRecordTab from "@/features/competition/CompetitionRecordTab";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { STALE_TIME } from "@/constants/staleTime";
 import usePullToRefresh from "@/hooks/common/usePullToRefresh";
+import useStickyTop from "@/hooks/common/useStickyTop";
 import PullToRefreshIndicator from "@/components/ui/PullToRefreshIndicator";
 
 interface Props {
@@ -214,6 +215,8 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
 
   // 새로고침 버튼 대신 맨 위에서 당겨서 새로고침한다(터치 기기). 넓은 화면은 브라우저 새로고침으로 충분하다.
   const pullToRefresh = usePullToRefresh(handleRefresh, activeTab === "overview");
+  // 헤더(60px) + 여백 16px
+  const sidebar = useStickyTop<HTMLDivElement>(76, 16);
 
   const teamworkSort = useTeamworkSort();
 
@@ -247,8 +250,12 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
         {/* ── 종합 탭 ── */}
         {activeTab === "overview" && (
           <div className="flex gap-3 flex-col md:flex-row">
-            {/* 경기가 많아 오른쪽이 길어져도 통계가 화면에 남게 한다. top = 헤더(60px) + 여백. */}
-            <div className="flex flex-col gap-3 md:sticky md:top-[76px] md:w-[350px] md:shrink-0 md:self-start">
+            {/* 경기가 많아 오른쪽이 길어져도 통계가 화면에 남게 한다. */}
+            <div
+              ref={sidebar.ref}
+              style={{ top: sidebar.top }}
+              className="flex flex-col gap-3 md:sticky md:w-[350px] md:shrink-0 md:self-start"
+            >
               {data.mostPicks && data.mostPicks.length > 0 && (
                 <CardWithTitle title="모스트 픽" className="w-full">
                   <MostPickRank mostPickData={data.mostPicks.slice(0, MOST_PICK_DISTPLAY_COUNT)} />
