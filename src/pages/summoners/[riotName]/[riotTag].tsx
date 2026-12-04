@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { MatchDashboardData, MultiplePlayerInfo } from "@/data/types/record";
 import { getAllRecords } from "@/services/record";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
+import LinkedNoRecordPanel from "@/features/summonerRecord/LinkedNoRecordPanel";
+import useLinkedRank from "@/hooks/record/useLinkedRank";
 import UserRecordPanel from "@/features/summonerRecord/UserRecordPanel";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
 import { SummonerPageSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
@@ -74,6 +76,12 @@ const RiotProfilePage = () => {
   // 렌더링 전 HTML에 noindex가 있으면 Google이 렌더링을 건너뛰어, 결과 없음이 확정된 뒤에만 붙인다(404 외 요청 실패는 제외)
   // 클랜에 없는 소환사는 빈 결과가 아니라 404로 온다
   const isNotGuildMember = isApiError(userRecordError) && userRecordError.status === 404;
+  const { data: linkedRank, isLoading: isLoadingLinkedRank } = useLinkedRank(
+    riotNameString,
+    riotTagString,
+    isNotGuildMember
+  );
+  const guildName = guilds.find((guild) => guild.id === guildId)?.name;
   const isConfirmedEmpty =
     router.isReady &&
     !isLoadingGuilds &&
@@ -128,6 +136,21 @@ const RiotProfilePage = () => {
                   riotTag={riotTagString}
                   data={data}
                   onRefreshRecords={refetchUserRecords}
+                />
+              );
+            }
+
+            if (isNotGuildMember && isLoadingLinkedRank) {
+              return <SummonerPageSkeleton />;
+            }
+
+            if (isNotGuildMember && linkedRank) {
+              return (
+                <LinkedNoRecordPanel
+                  riotName={riotNameString}
+                  riotTag={riotTagString}
+                  guildName={guildName}
+                  rank={linkedRank}
                 />
               );
             }
