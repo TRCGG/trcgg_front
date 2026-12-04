@@ -73,6 +73,11 @@ module.exports = {
           "0%": { boxShadow: `0 0 2px 0 ${colors.surface.accent}80` },
           "60%, 100%": { boxShadow: `0 0 6px 10px ${colors.surface.accent}00` },
         },
+        // 원호를 -90deg(12시)에서 시작하게 둔 svg를 돌리므로 같은 각도에서 출발한다.
+        ptrSpin: {
+          "0%": { transform: "rotate(-90deg)" },
+          "100%": { transform: "rotate(270deg)" },
+        },
         accentPulse: {
           "0%": {
             boxShadow: `0 0 6px ${colors.surface.accentText}99, 0 0 0 0 ${colors.surface.accentText}80`,
@@ -88,6 +93,7 @@ module.exports = {
       animation: {
         livePulse: "livePulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         accentPulse: "accentPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        ptrSpin: "ptrSpin 0.8s linear infinite",
         chipWave: "chipWave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 3",
         chipWaveLate: "chipWave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 3",
         // 칩이 마이페이지로 날아오는 0.6초(global.css의 riot-link-pill)가 끝난 뒤에 말풍선을 띄운다.
