@@ -12,14 +12,11 @@ interface ModalProps {
 export const SURFACE_PANEL_CLASS =
   "relative cursor-default rounded-2xl border border-surface-cardBorder bg-surface-card p-6 text-left text-white shadow-[0_24px_48px_theme(colors.black/0.5)]";
 
-const DEFAULT_PANEL_CLASS =
-  "bg-darkBg1 text-white p-6 rounded-md shadow-xl min-w-[300px] relative cursor-default";
-
 const Modal = ({
   isOpen,
   onClose,
   children,
-  panelClassName = DEFAULT_PANEL_CLASS,
+  panelClassName = SURFACE_PANEL_CLASS,
   animated = false,
 }: ModalProps) => {
   const [isMounted, setIsMounted] = useState(isOpen);

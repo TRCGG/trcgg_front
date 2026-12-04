@@ -31,7 +31,7 @@ const Avatar = ({ src, name, size, className = "" }: Props) => {
     return (
       <span
         style={box}
-        className={`flex shrink-0 items-center justify-center rounded-full border border-border1 bg-rankBg2 text-primary1 ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-full border border-surface-chipBorder bg-surface-chip text-primary1 ${className}`}
       >
         {name.charAt(0) || "?"}
       </span>
@@ -43,7 +43,7 @@ const Avatar = ({ src, name, size, className = "" }: Props) => {
   return (
     <span
       style={box}
-      className={`relative block shrink-0 overflow-hidden rounded-full border border-border1 ${className}`}
+      className={`relative block shrink-0 overflow-hidden rounded-full border border-surface-chipBorder ${className}`}
     >
       <Image
         src={src}
