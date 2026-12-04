@@ -67,8 +67,15 @@ export interface MatchDashboardData {
   lines: LineStats[];
   mostPicks: MostPickStats[];
   synergy: SynergyStats[];
-  /** 롤 계정을 연동했고 연동 뒤 그 계정으로 리플이 올라왔을 때만 있다(같은 라이엇 ID를 남이 다시 쓰는 경우를 거른다). */
+  /** 이 기록이 리플 puuid로 연동 계정과 이어졌을 때만 있다. 같은 라이엇 ID를 남이 다시 써도 옛 기록엔 붙지 않는다. */
   rank: RiotRankView | null;
+}
+
+/** GET /api/riot-link/rank. 사이트에 연동된 라이엇 ID가 아니면 data가 null이다(404 아님). */
+export interface LinkedRankResponse {
+  status: string;
+  message: string;
+  data: RiotRankView | null;
 }
 
 /** 백엔드 src/types/riotLink.ts의 RiotRankView. 날짜는 JSON을 거치며 문자열이 된다. */

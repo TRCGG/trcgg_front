@@ -2,11 +2,13 @@ import { unwrap } from "@/services/apiService";
 import {
   GameParticipant,
   GameRecordResponse,
+  LinkedRankResponse,
   MatchDashboardData,
   MostPicksData,
   MostPicksResponse,
   MultiplePlayerInfo,
   RecentGameRecord,
+  RiotRankView,
   UserRecentRecordsResponse,
   UserRecordResponse,
 } from "@/data/types/record";
@@ -23,6 +25,13 @@ export const getAllRecords = async (
     api.get<UserRecordResponse>(`/api/matches/${guildId ?? ""}/${riotName}/dashboard${query}`)
   );
 };
+
+/** dashboard가 404(클랜 기록 없음)일 때, 연동된 계정이면 티어만이라도 보여 주려고 부른다. 비로그인 공개. */
+export const getLinkedRank = async (
+  riotName: string,
+  riotTag: string
+): Promise<RiotRankView | null> =>
+  unwrap(api.get<LinkedRankResponse>("/api/riot-link/rank", { riotName, riotTag }));
 
 export const getRecentRecords = async (
   riotName: string,
