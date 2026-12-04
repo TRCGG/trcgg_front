@@ -349,7 +349,7 @@ const AdminPostList = () => {
       {!router.isReady || isLoading || isPlaceholderData ? (
         <PostListSkeleton />
       ) : (
-        <div className="border-t border-border2">
+        <div className="border-t border-surface-chipBorder">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- 규칙이 Checkbox 컴포넌트 안의 input을 보지 못한다 */}
           <label
             htmlFor="admin-check-all-mobile"

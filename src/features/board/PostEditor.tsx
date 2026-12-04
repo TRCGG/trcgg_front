@@ -49,12 +49,13 @@ const snapshotOf = (post: AdminPostDetail): PostSnapshot => ({
   sortOrder: post.sortOrder,
 });
 
-const fieldBorder = (error?: string) => (error ? "border-board-dangerBorder" : "border-border2");
+const fieldBorder = (error?: string) =>
+  error ? "border-board-dangerBorder" : "border-surface-chipBorder";
 
 const labelClass = "mb-1.5 block text-[13px] text-landing-bodySecondary";
 const errorClass = "mt-1 text-[12.5px] text-board-dangerText";
 const inputClass =
-  "w-full rounded border bg-darkBg2 px-2.5 text-sm text-board-heading placeholder:text-board-faint";
+  "w-full rounded border bg-surface-field px-2.5 text-sm text-board-heading placeholder:text-board-faint";
 
 type ContentView = "edit" | "preview" | "split";
 
@@ -217,7 +218,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
         )}
       </div>
 
-      <div className="border-t border-border2">
+      <div className="border-t border-surface-chipBorder">
         <div className="flex flex-wrap gap-x-4 gap-y-3 border-b border-board-rowLine py-[18px]">
           <div className="flex-[0_1_200px]">
             <label htmlFor="post-category">
@@ -226,7 +227,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                 id="post-category"
                 value={form.category}
                 onChange={setField("category")}
-                className={`${inputClass} h-10 border-border2 [color-scheme:dark]`}
+                className={`${inputClass} h-10 border-surface-chipBorder [color-scheme:dark]`}
               >
                 {POST_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -272,7 +273,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
             <div
               role="tablist"
               aria-label="본문 보기"
-              className="inline-flex gap-0.5 rounded-md border border-border2 bg-darkBg2 p-[3px]"
+              className="inline-flex gap-0.5 rounded-md border border-surface-chipBorder bg-surface-field p-[3px]"
             >
               {CONTENT_VIEWS.map(({ key, label }) => (
                 <button
@@ -315,7 +316,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                   onChange={setField("content")}
                   onPaste={handleContentPaste}
                   onDrop={handleContentDrop}
-                  className={`block min-h-[380px] w-full resize-y rounded border bg-darkBg2 px-3.5 py-3 font-mono text-sm leading-[1.7] text-board-subheading ${fieldBorder(
+                  className={`block min-h-[380px] w-full resize-y rounded border bg-surface-field px-3.5 py-3 font-mono text-sm leading-[1.7] text-board-subheading ${fieldBorder(
                     errors.content
                   )}`}
                 />
@@ -323,7 +324,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
             )}
             {view !== "edit" && (
               <div
-                className={`min-h-[380px] overflow-y-auto rounded border border-border2 bg-darkBg2 px-[18px] py-3.5 ${
+                className={`min-h-[380px] overflow-y-auto rounded border border-surface-chipBorder bg-surface-field px-[18px] py-3.5 ${
                   // 높이는 본문 입력란이 정하고, 미리보기가 길면 그 안에서 스크롤한다.
                   view === "split" ? "md:h-0 md:min-h-full" : ""
                 }`}

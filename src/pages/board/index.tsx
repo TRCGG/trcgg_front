@@ -36,7 +36,7 @@ const BoardPage: NextPageWithLayout = () => {
     if (!router.isReady || isLoading || isPlaceholderData) return <PostListSkeleton />;
     if (isError) {
       return (
-        <div className="border-t border-border2 py-[60px] text-center text-sm text-board-meta">
+        <div className="border-t border-surface-chipBorder py-[60px] text-center text-sm text-board-meta">
           글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
         </div>
       );

@@ -20,7 +20,7 @@ const EditPost = () => {
 
   if (!post) {
     return (
-      <div className="mx-auto max-w-[900px] border-t border-border2 py-20 text-center text-sm text-board-meta">
+      <div className="mx-auto max-w-[900px] border-t border-surface-chipBorder py-20 text-center text-sm text-board-meta">
         <p className="mb-4">
           {isNotFound || postId === null || !isError
             ? "존재하지 않거나 삭제된 글입니다."

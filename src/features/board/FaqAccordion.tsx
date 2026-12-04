@@ -6,7 +6,7 @@ const FaqAccordion = ({ posts }: { posts: PostListItem[] }) => {
   const [openId, setOpenId] = useState<number | null>(null);
 
   return (
-    <div className="border-t border-border2">
+    <div className="border-t border-surface-chipBorder">
       {posts.map((post) => {
         const expanded = openId === post.id;
         const panelId = `faq-panel-${post.id}`;
