@@ -1,15 +1,18 @@
-import { SubAccountView } from "@/data/types/me";
+import { RiotLinkView, SubAccountView } from "@/data/types/me";
 import MyPageCard from "@/features/mypage/MyPageCard";
 
 interface Props {
   subAccounts: SubAccountView[];
-  isLinked: boolean;
+  riotLink: RiotLinkView | null;
 }
 
-const emptyText = (isLinked: boolean) =>
-  isLinked ? "이 클랜에 등록된 부계정이 없어요." : "롤 계정을 연동하면 부계정이 보여요.";
+const emptyText = (riotLink: RiotLinkView | null) => {
+  if (!riotLink) return "롤 계정을 연동하면 부계정이 보여요.";
+  if (!riotLink.playerCode) return "연동한 계정의 내전 기록이 확인되면 부계정이 보여요.";
+  return "이 클랜에 등록된 부계정이 없어요.";
+};
 
-const SubAccountCard = ({ subAccounts, isLinked }: Props) => (
+const SubAccountCard = ({ subAccounts, riotLink }: Props) => (
   <MyPageCard
     titleId="mypage-sub-accounts"
     title={
@@ -43,7 +46,7 @@ const SubAccountCard = ({ subAccounts, isLinked }: Props) => (
       </ul>
     ) : (
       <p className="border-t border-surface-rowLine py-7 text-center text-sm text-surface-muted">
-        {emptyText(isLinked)}
+        {emptyText(riotLink)}
       </p>
     )}
   </MyPageCard>

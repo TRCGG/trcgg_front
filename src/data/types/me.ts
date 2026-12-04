@@ -23,6 +23,8 @@ export interface RiotLinkView extends RiotLinkPositions, RiotIdInput {
   verifiedDate: string;
   /** 인증에 쓴 아이콘이 아니라 원래 프로필 아이콘. 예전 연동은 null일 수 있다. */
   profileIconId: number | null;
+  /** 이 계정의 내전 기록. 이 계정이 든 리플이 저장되고 잠시 뒤 채워지며, 그전엔 null이고 부계정도 없다. */
+  playerCode: string | null;
 }
 
 /** 연동 전 계정 확인 결과. 이름·태그는 Riot에 등록된 표기로 돌아온다. */

@@ -53,7 +53,7 @@ const MyPage = () => {
           className={`grid gap-4 md:grid-cols-2 ${editor.isEditing ? "items-start" : "items-stretch"}`}
         >
           <PositionCard saved={riotLink} editor={editor} />
-          <SubAccountCard subAccounts={guildSubAccounts} isLinked={!!riotLink} />
+          <SubAccountCard subAccounts={guildSubAccounts} riotLink={riotLink} />
         </div>
       </>
     );
