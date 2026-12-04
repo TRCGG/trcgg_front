@@ -1,6 +1,7 @@
 import UserStatsOverview from "@/features/matchHistory/UserStatsOverview";
 import SoloRankPanel from "@/features/matchHistory/SoloRankPanel";
-import { toSoloRankState } from "@/features/matchHistory/soloRankState";
+import { isOwnRiotId, toSoloRankState } from "@/features/matchHistory/soloRankState";
+import useLinkedRank from "@/hooks/record/useLinkedRank";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useMyProfile from "@/hooks/me/useMyProfile";
 import CardWithTitle from "@/components/ui/CardWithTitle";
@@ -62,12 +63,19 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   const { guildId: selectedGuildId } = useGuildContext();
   const { isLoggedIn } = usePageHeader();
   const { data: myProfile } = useMyProfile(isLoggedIn);
-  const soloRankState = toSoloRankState({
-    rank: data.rank ?? null,
-    riotName: data.member.riotName,
-    riotTag: data.member.riotNameTag,
-    viewerLink: myProfile?.riotLink,
-  });
+  const isOwnPage = isOwnRiotId(myProfile?.riotLink, data.member.riotName, data.member.riotNameTag);
+  // 기록이 연동 계정과 아직 이어지지 않아 rank가 없어도, 본인에게는 이름으로 찾은 자기 티어를 보여 준다.
+  const ownRank = useLinkedRank(
+    data.member.riotName,
+    data.member.riotNameTag,
+    isOwnPage && !data.rank
+  );
+  const soloRankState = ownRank.isLoading
+    ? ({ status: "loading" } as const)
+    : toSoloRankState({
+        rank: data.rank ?? (isOwnPage ? (ownRank.data ?? null) : null),
+        viewerLink: myProfile?.riotLink,
+      });
   const guildId = selectedGuildId || undefined;
 
   // 탭 상태를 URL 쿼리(?tab=)로 승격 — 딥링크/새로고침/뒤로가기 대응. 잘못된 값은 overview로 폴백.
