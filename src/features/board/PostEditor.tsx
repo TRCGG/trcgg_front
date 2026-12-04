@@ -136,7 +136,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
           toast(isPublished ? "등록되었습니다." : "임시 저장되었습니다.");
           router.push(`/board/admin?category=${created.category}`);
         },
-        onError: (error) => toast(failMessage(error, "저장")),
+        onError: (error) => toast(failMessage(error, "저장"), { tone: "error" }),
       }
     );
   };
@@ -150,7 +150,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
           setOriginal(snapshotOf(saved));
           toast("저장되었습니다.");
         },
-        onError: (error) => toast(failMessage(error, "저장")),
+        onError: (error) => toast(failMessage(error, "저장"), { tone: "error" }),
       }
     );
   };
@@ -164,7 +164,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
           onDone?.();
           toast(isPublished ? "공개했습니다." : "비공개로 전환했습니다.");
         },
-        onError: (error) => toast(failMessage(error, "처리")),
+        onError: (error) => toast(failMessage(error, "처리"), { tone: "error" }),
       }
     );
   };
@@ -176,7 +176,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
         toast("삭제되었습니다.");
         router.push(`/board/admin?category=${post.category}`);
       },
-      onError: (error) => toast(failMessage(error, "삭제")),
+      onError: (error) => toast(failMessage(error, "삭제"), { tone: "error" }),
     });
   };
 
