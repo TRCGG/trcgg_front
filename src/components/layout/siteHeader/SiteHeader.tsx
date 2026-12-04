@@ -93,8 +93,10 @@ const SiteHeader = () => {
         className={
           hasSubTabs
             ? "relative z-50"
-            : `sticky top-0 z-50 border-b border-nav-barLine transition-colors duration-150 ${
-                scrolled ? "bg-[theme(colors.nav.field/0.55)] backdrop-blur-[8px]" : ""
+            : `sticky top-0 z-50 border-b border-nav-barLine transition-[background-color,backdrop-filter] duration-300 ease-out motion-reduce:transition-none ${
+                scrolled
+                  ? "bg-[theme(colors.nav.bar/0.85)] backdrop-blur-[8px]"
+                  : "backdrop-blur-none"
               }`
         }
       >
