@@ -1,6 +1,5 @@
 import Link from "next/link";
 import RiotLogo from "@/components/ui/RiotLogo";
-import SkeletonBar from "@/components/ui/SkeletonBar";
 import { RIOT_LINK_PATH } from "@/features/mypage/riotLink/riotLinkPath";
 
 export type RankTier =
@@ -35,8 +34,7 @@ export type SoloRankState =
   | { status: "pending"; message: string }
   /** 보는 사람이 아직 연동 전이라 연동을 권한다 */
   | { status: "invite" }
-  | { status: "none" }
-  | { status: "loading" };
+  | { status: "none" };
 
 const TIER_LABEL: Record<RankTier, string> = {
   IRON: "아이언",
@@ -218,19 +216,7 @@ const SoloRankPanel = ({ state }: { state: SoloRankState }) => (
     {state.status === "invite" && <LinkCta />}
     {state.status === "pending" && <NoRank title="티어 준비 중" message={state.message} />}
     {state.status === "none" && (
-      <NoRank
-        title="솔로랭크 정보 없음"
-        message="라이엇 계정 연동과 최근 내전 기록이 확인된 소환사만 티어가 표시돼요."
-      />
-    )}
-    {state.status === "loading" && (
-      <div aria-busy="true" className="flex h-[124px] items-center gap-3 px-4 md:px-[22px]">
-        <SkeletonBar className="h-[57px] w-[72px] shrink-0 rounded-xl" />
-        <div className="flex flex-1 flex-col gap-2">
-          <SkeletonBar className="h-3 w-14" />
-          <SkeletonBar className="h-5 w-32" />
-        </div>
-      </div>
+      <NoRank title="솔로랭크 정보 없음" message="라이엇 계정을 연동한 소환사만 티어가 표시돼요." />
     )}
   </aside>
 );

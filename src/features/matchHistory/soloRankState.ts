@@ -39,15 +39,6 @@ const peakRank = (rank: RiotRankView): Pick<SoloRankInfo, "peak" | "peakSeason">
   return { peak: { tier }, peakSeason: Number.isNaN(year) ? undefined : `${year}년` };
 };
 
-export const isOwnRiotId = (
-  viewerLink: RiotLinkView | null | undefined,
-  riotName: string,
-  riotTag: string
-) =>
-  !!viewerLink &&
-  viewerLink.riotName.toLowerCase() === riotName.toLowerCase() &&
-  viewerLink.riotTag.toLowerCase() === riotTag.toLowerCase();
-
 interface Params {
   rank: RiotRankView | null;
   /** 로그인 안 했거나 아직 프로필을 못 받았으면 undefined */

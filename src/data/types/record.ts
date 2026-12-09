@@ -67,7 +67,7 @@ export interface MatchDashboardData {
   lines: LineStats[];
   mostPicks: MostPickStats[];
   synergy: SynergyStats[];
-  /** 이 기록이 리플 puuid로 연동 계정과 이어졌을 때만 있다. 같은 라이엇 ID를 남이 다시 써도 옛 기록엔 붙지 않는다. */
+  /** 리플 puuid 매핑으로 찾고, 매핑이 없으면 기록의 이름#태그와 같은 연동(다른 기록에 매핑된 연동 제외)으로 찾는다. */
   rank: RiotRankView | null;
 }
 
