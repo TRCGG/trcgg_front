@@ -174,6 +174,8 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
     if (cancel.isError) cancel.reset();
     setDialog(null);
   };
+  // 요청 중에 닫으면 취소한 줄 알지만 요청은 그대로 처리된다.
+  const closeWhenIdle = () => !isBusy && close();
   const showError = (error: unknown) => {
     close();
     toast.show(recruitErrorMessage(error), { tone: "error" });
@@ -288,7 +290,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             seat={dialog.seat}
             now={now}
             isPending={apply.isPending}
-            onClose={close}
+            onClose={closeWhenIdle}
             onConfirm={() =>
               apply.mutate(dialog.seat.lane, {
                 onSuccess: done("신청했어요."),
@@ -304,8 +306,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             target={dialog.target}
             isPending={cancel.isPending}
             error={cancel.isError ? recruitErrorMessage(cancel.error) : null}
-            // 실패 이유를 창 안에 보여 주므로, 응답이 올 때까지 닫지 못하게 한다.
-            onClose={() => !cancel.isPending && close()}
+            onClose={closeWhenIdle}
             onConfirm={(reason) =>
               cancel.mutate(
                 { reason, memberId: dialog.target?.memberId },
@@ -322,7 +323,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             conflicts={conflicts}
             now={now}
             isPending={move.isPending}
-            onClose={close}
+            onClose={closeWhenIdle}
             onMove={() =>
               move.mutate(
                 { fromIds: conflicts.map((item) => item.id), lane: dialog.lane },
@@ -336,7 +337,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
           <LaneMoveDialog
             lane={dialog.lane}
             isPending={changeLane.isPending}
-            onClose={close}
+            onClose={closeWhenIdle}
             onConfirm={() =>
               changeLane.mutate(dialog.lane, {
                 onSuccess: done("라인을 옮겼어요."),

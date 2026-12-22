@@ -24,6 +24,9 @@ export class RecruitMoveError extends Error {
   }
 }
 
+// 기본값이면 오프라인일 때 요청을 미뤄 두어, 창이 닫히지 않고 나중에 뒤늦게 실행된다.
+const NETWORK_MODE = "always";
+
 const useRecruitActions = (guildId: string, recruitId: number) => {
   const queryClient = useQueryClient();
 
@@ -43,6 +46,7 @@ const useRecruitActions = (guildId: string, recruitId: number) => {
 
   const apply = useMutation({
     mutationFn: (lane: LanePosition | null) => applyRecruit(guildId, recruitId, lane),
+    networkMode: NETWORK_MODE,
     onSuccess,
     onError,
   });
@@ -50,14 +54,14 @@ const useRecruitActions = (guildId: string, recruitId: number) => {
   const cancel = useMutation({
     mutationFn: (body: { reason: string; memberId?: string }) =>
       cancelRecruitEntry(guildId, recruitId, body),
-    // 기본값이면 오프라인일 때 요청을 미뤄 두어, 취소 창이 닫히지 않고 나중에 뒤늦게 취소된다.
-    networkMode: "always",
+    networkMode: NETWORK_MODE,
     onSuccess,
     onError,
   });
 
   const changeLane = useMutation({
     mutationFn: (lane: LanePosition) => changeRecruitLane(guildId, recruitId, lane),
+    networkMode: NETWORK_MODE,
     onSuccess,
     onError,
   });
@@ -76,6 +80,7 @@ const useRecruitActions = (guildId: string, recruitId: number) => {
         throw cancelled > 0 ? new RecruitMoveError(error) : error;
       }
     },
+    networkMode: NETWORK_MODE,
     onSuccess,
     onError,
     onSettled: (_data, _error, { fromIds }) =>
