@@ -1,4 +1,3 @@
-import { useRouter } from "next/router";
 import { PlayerInfo } from "@/data/types/user";
 import { SEARCH_PANEL_CLASS } from "./searchPanel";
 
@@ -8,11 +7,17 @@ interface Props {
   isError: boolean;
   enable: boolean;
   searchTerm: string;
+  onSelect: (riotName: string, riotTag: string) => void;
 }
 
-const SearchBarResultList = ({ users, isLoading, isError, enable, searchTerm }: Props) => {
-  const router = useRouter();
-
+const SearchBarResultList = ({
+  users,
+  isLoading,
+  isError,
+  enable,
+  searchTerm,
+  onSelect,
+}: Props) => {
   if (!enable || isLoading || searchTerm.length < 2) return null;
 
   // 요청 실패와 "결과 없음"은 다른 상황이다. 예전엔 둘 다 조용히 사라져서
@@ -38,13 +43,7 @@ const SearchBarResultList = ({ users, isLoading, isError, enable, searchTerm }: 
           <li key={user.playerCode}>
             <button
               type="button"
-              onClick={() =>
-                router.push(
-                  `/summoners/${encodeURIComponent(user.riotName)}/${encodeURIComponent(
-                    user.riotNameTag
-                  )}`
-                )
-              }
+              onClick={() => onSelect(user.riotName, user.riotNameTag)}
               className="flex h-10 w-full items-center gap-1.5 px-4 text-left transition-colors hover:bg-surface-hoverBg focus-visible:bg-surface-hoverBg focus-visible:outline-none"
             >
               <span className="truncate font-medium text-surface-heading">{user.riotName}</span>

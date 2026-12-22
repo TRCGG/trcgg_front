@@ -65,7 +65,7 @@ export const ChampionRowsSkeleton = ({ count = 6 }: { count?: number }) => (
 );
 
 const ProfileHeroSkeleton = () => (
-  <div className="flex flex-col gap-[18px] md:flex-row md:items-center md:gap-8">
+  <div className="flex flex-col gap-[18px] lg:flex-row lg:items-center lg:gap-8">
     <div className="flex min-w-0 flex-1 items-start gap-3.5 md:items-center md:gap-6">
       <SkeletonBar className="h-16 w-16 shrink-0 rounded-[24%] md:h-24 md:w-24" />
       <div className="flex min-w-0 flex-1 flex-col gap-2.5">
@@ -74,7 +74,7 @@ const ProfileHeroSkeleton = () => (
         <SkeletonBar className="mt-1 h-7 w-28 rounded-full" />
       </div>
     </div>
-    <div className="flex h-[124px] w-full items-center gap-3 rounded-2xl border border-surface-cardBorder bg-surface-card px-4 md:w-[420px] md:shrink-0 md:px-[22px]">
+    <div className="flex h-[124px] w-full items-center gap-3 rounded-2xl border border-surface-cardBorder bg-surface-card px-4 md:px-[22px] lg:w-[420px] lg:shrink-0">
       <SkeletonBar className="h-[57px] w-[72px] shrink-0 rounded-xl" />
       <div className="flex flex-1 flex-col gap-2">
         <SkeletonBar className="h-3 w-14" />

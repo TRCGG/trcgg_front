@@ -64,7 +64,7 @@ const ApplicationTable = ({
           <button
             type="button"
             onClick={onToggleAll}
-            disabled={applications.length === 0}
+            disabled={applications.length === 0 || pendingIds.size > 0}
             aria-label={allState === "off" ? "전체 선택" : "선택 해제"}
             className="flex h-[18px] w-[18px] rounded-[5px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText disabled:opacity-40"
           >

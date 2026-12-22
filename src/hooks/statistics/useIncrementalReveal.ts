@@ -9,27 +9,29 @@ const STEP = 10;
 const useIncrementalReveal = <T>(items: T[], resetKey: string) => {
   const [count, setCount] = useState(STEP);
   const observer = useRef<IntersectionObserver | null>(null);
-  const hasMoreRef = useRef(false);
 
   useEffect(() => {
     setCount(STEP);
   }, [resetKey]);
 
   const hasMore = items.length > count;
-  hasMoreRef.current = hasMore;
 
-  const sentinelRef = useCallback((node: HTMLElement | null) => {
-    observer.current?.disconnect();
-    observer.current = null;
-    if (!node) return;
-    observer.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMoreRef.current) setCount((prev) => prev + STEP);
-      },
-      { threshold: 1.0 }
-    );
-    observer.current.observe(node);
-  }, []);
+  // 더 그린 뒤에도 끝 요소가 화면 안에 있으면 콜백이 다시 오지 않으므로, count가 바뀔 때마다 다시 관찰한다.
+  const sentinelRef = useCallback(
+    (node: HTMLElement | null) => {
+      observer.current?.disconnect();
+      observer.current = null;
+      if (!node) return;
+      observer.current = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting && hasMore) setCount(count + STEP);
+        },
+        { threshold: 1.0 }
+      );
+      observer.current.observe(node);
+    },
+    [count, hasMore]
+  );
 
   return { visible: items.slice(0, count), hasMore, sentinelRef };
 };

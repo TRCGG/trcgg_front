@@ -339,6 +339,7 @@ const BoardStatsTab = ({
           <PositionFilter
             selectedPosition={championPosition}
             onSelectPosition={onChangeChampionPosition}
+            iconOnlyOnMobile
             className="ml-auto"
           />
         </div>

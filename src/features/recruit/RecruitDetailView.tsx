@@ -168,7 +168,10 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
   const condition = conditionLabel(detail.condition);
   const emblemTier = detail.condition.minTier ?? detail.condition.maxTier;
 
-  const close = () => setDialog(null);
+  const close = () => {
+    if (cancel.isError) cancel.reset();
+    setDialog(null);
+  };
   const showError = (error: unknown) => {
     close();
     toast.show(recruitErrorMessage(error), { tone: "error" });
@@ -281,11 +284,12 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             detail={detail}
             target={dialog.target}
             isPending={cancel.isPending}
+            error={cancel.isError ? recruitErrorMessage(cancel.error) : null}
             onClose={close}
             onConfirm={(reason) =>
               cancel.mutate(
                 { reason, memberId: dialog.target?.memberId },
-                { onSuccess: done("신청을 취소했어요."), onError: showError }
+                { onSuccess: done("신청을 취소했어요.") }
               )
             }
           />

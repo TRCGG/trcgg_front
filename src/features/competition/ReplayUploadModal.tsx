@@ -135,7 +135,13 @@ const ReplayUploadModal = ({
   const canUpload = isInProgress && !!gameType && files.length > 0 && !isUploading;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} panelClassName={SURFACE_PANEL_CLASS} animated>
+    <Modal
+      label="리플레이 업로드"
+      isOpen={isOpen}
+      onClose={handleClose}
+      panelClassName={SURFACE_PANEL_CLASS}
+      animated
+    >
       <div className="flex w-[300px] flex-col gap-4 text-left sm:w-[460px]">
         <div>
           <h2 className="text-base font-semibold text-primary1">

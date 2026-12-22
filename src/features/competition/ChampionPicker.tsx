@@ -130,7 +130,7 @@ const ChampionPicker = ({ champions, value, onChange, disabled = false }: Props)
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="챔피언 이름 검색"
-            className="w-full border-b border-surface-cardBorder bg-transparent px-3 py-2 text-sm text-primary1 outline-none"
+            className="w-full border-b border-surface-cardBorder bg-transparent px-3 py-2 text-base text-primary1 outline-none md:text-sm"
           />
           <div className="max-h-[240px] overflow-y-auto">
             {candidates.length === 0 ? (

@@ -16,6 +16,7 @@ import {
   getRoleMeta,
   hasMinRole,
 } from "@/data/types/guildMember";
+import LoadError from "@/components/ui/LoadError";
 import ClanManageLayout from "@/features/clanManage/ClanManageLayout";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { NextPageWithLayout } from "@/data/types/next";
@@ -163,9 +164,37 @@ const UploadPermissionContent = () => {
     allowAllMutation.mutate(!allowAll);
   };
 
+  const renderAllowAll = () => {
+    if (allowAll !== null) {
+      return (
+        <ToggleSwitch
+          checked={allowAll}
+          onChange={handleToggleAll}
+          disabled={allowAllMutation.isPending}
+          ariaLabel="전체 업로드 허용"
+        />
+      );
+    }
+    if (guildQuery.isLoadingError) {
+      return (
+        <button
+          type="button"
+          onClick={() => guildQuery.refetch()}
+          className="shrink-0 text-[13px] text-redText underline underline-offset-2"
+        >
+          설정을 불러오지 못했습니다. 다시 시도
+        </button>
+      );
+    }
+    return <SkeletonBar className="h-6 w-[42px] shrink-0 rounded-full" />;
+  };
+
   const renderTableBody = () => {
     if (membersQuery.isLoading) {
       return <ClanListSkeleton rows={PAGE_SIZE} withAvatar label="멤버 불러오는 중" />;
+    }
+    if (membersQuery.isLoadingError) {
+      return <LoadError message="멤버를 불러오지 못했습니다." onRetry={membersQuery.refetch} />;
     }
     if (filteredMembers.length === 0) {
       return (
@@ -276,16 +305,7 @@ const UploadPermissionContent = () => {
             )}
           </p>
         </div>
-        {allowAll === null ? (
-          <SkeletonBar className="h-6 w-[42px] shrink-0 rounded-full" />
-        ) : (
-          <ToggleSwitch
-            checked={allowAll}
-            onChange={handleToggleAll}
-            disabled={allowAllMutation.isPending}
-            ariaLabel="전체 업로드 허용"
-          />
-        )}
+        {renderAllowAll()}
       </ClanCard>
 
       <ClanCard className="overflow-hidden">

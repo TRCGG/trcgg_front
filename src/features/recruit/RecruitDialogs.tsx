@@ -80,6 +80,7 @@ interface CancelDialogProps {
   /** 취소할 사람. 본인이면 null */
   target: RecruitEntry | null;
   isPending: boolean;
+  error: string | null;
   onClose: () => void;
   onConfirm: (reason: string) => void;
 }
@@ -88,6 +89,7 @@ export const CancelDialog = ({
   detail,
   target,
   isPending,
+  error,
   onClose,
   onConfirm,
 }: CancelDialogProps) => {
@@ -98,7 +100,7 @@ export const CancelDialog = ({
   const isConfirmed = detail.status === "CONFIRMED";
 
   return (
-    <Modal isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+    <Modal label="신청 취소" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
       <Title>{target ? "운영진으로 신청을 취소해요" : "신청을 취소할까요?"}</Title>
       {target ? (
         <div className="mt-3.5 flex items-center gap-2.5 rounded-[10px] border border-surface-rowLine bg-surface-field px-3 py-2.5 text-[13px]">
@@ -150,6 +152,7 @@ export const CancelDialog = ({
           {length} / {RECRUIT_CANCEL_REASON_MAX}자
         </span>
       </div>
+      <ErrorText message={error} />
       <Actions>
         <button type="button" onClick={onClose} className={buttonClass("ghost")}>
           돌아가기
@@ -193,7 +196,7 @@ export const ConflictDialog = ({
   );
 
   return (
-    <Modal isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+    <Modal label="시간이 겹치는 신청" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
       <Title>
         {isLocked ? "시간이 겹쳐서 신청할 수 없어요" : "시간이 겹쳐요. 이 모집으로 옮길까요?"}
       </Title>
@@ -259,7 +262,7 @@ interface LaneMoveDialogProps {
 }
 
 export const LaneMoveDialog = ({ lane, isPending, onClose, onConfirm }: LaneMoveDialogProps) => (
-  <Modal isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+  <Modal label="라인 옮기기" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
     <div className="flex items-center gap-3">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-surface-chipBorder bg-surface-chip">
         <Lane lane={lane} size={20} />
@@ -299,7 +302,7 @@ export const DeleteDialog = ({
   onClose,
   onConfirm,
 }: DeleteDialogProps) => (
-  <Modal isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+  <Modal label={title} isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
     <Title>{title}</Title>
     <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-surface-subtle">
       {description}
@@ -339,7 +342,7 @@ export const StartChangeDialog = ({
   onClose,
   onConfirm,
 }: StartChangeDialogProps) => (
-  <Modal isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+  <Modal label="시작 시간 변경" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
     <Title>시작 시간을 바꿀까요?</Title>
     <div className="mt-3.5 flex flex-col gap-1">
       <TimeBox time={from.time} title="지금" caption={from.date} />
@@ -437,7 +440,12 @@ export const EntryDialog = ({
   };
 
   return (
-    <Modal isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+    <Modal
+      label={`${entry.displayName} 신청 정보`}
+      isOpen
+      onClose={onClose}
+      panelClassName={MODAL_CLASS}
+    >
       <div className="mb-3.5 flex items-center gap-3 pr-8">
         <Avatar src={entry.avatarUrl} name={entry.displayName} size={44} />
         <div className="min-w-0">

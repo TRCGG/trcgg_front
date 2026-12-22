@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SkeletonBar from "@/components/ui/SkeletonBar";
 import RiotLogo from "@/components/ui/RiotLogo";
 import { RIOT_LINK_PATH } from "@/features/mypage/riotLink/riotLinkPath";
 
@@ -29,6 +30,7 @@ export interface SoloRankInfo {
 }
 
 export type SoloRankState =
+  | { status: "loading" }
   | { status: "linked"; rank: SoloRankInfo }
   /** 연동은 됐지만 아직 보여 줄 티어가 없다 */
   | { status: "pending"; message: string }
@@ -206,6 +208,16 @@ const NoRank = ({ title, message }: { title: string; message: string }) => (
   </>
 );
 
+const RankSkeleton = () => (
+  <div aria-busy="true" className="flex min-h-[124px] items-center gap-3 px-4 md:px-[22px]">
+    <SkeletonBar className="h-[57px] w-[72px] shrink-0 rounded-xl" />
+    <div className="flex flex-1 flex-col gap-2">
+      <SkeletonBar className="h-3 w-14" />
+      <SkeletonBar className="h-5 w-32" />
+    </div>
+  </div>
+);
+
 /** 프로필 오른쪽 솔로랭크 상자. 티어가 없으면 상태에 맞는 안내로 바뀐다. */
 const SoloRankPanel = ({ state }: { state: SoloRankState }) => (
   <aside
@@ -218,6 +230,7 @@ const SoloRankPanel = ({ state }: { state: SoloRankState }) => (
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_100%_at_0%_0%,theme(colors.surface.riotRed/0.1),transparent_55%)]"
       />
     )}
+    {state.status === "loading" && <RankSkeleton />}
     {state.status === "linked" && <LinkedRank rank={state.rank} />}
     {state.status === "invite" && <LinkCta />}
     {state.status === "pending" && <NoRank title="티어 준비 중" message={state.message} />}

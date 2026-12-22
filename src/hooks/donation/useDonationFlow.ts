@@ -10,8 +10,7 @@ import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import useDemo from "@/hooks/demo/useDemo";
 import useCreateDonation from "@/hooks/donation/useCreateDonation";
 import { isApiError } from "@/services/apiError";
-import startDiscordLogin from "@/utils/discordLogin";
-import { saveLoginReturnPath } from "@/utils/loginReturnPath";
+import { startDiscordLoginFrom } from "@/utils/discordLogin";
 
 export type DonationStep = "form" | "pay" | "done";
 
@@ -192,8 +191,7 @@ const useDonationFlow = () => {
 
   const login = () => {
     saveDraft({ step, values });
-    saveLoginReturnPath("/donation");
-    startDiscordLogin();
+    startDiscordLoginFrom("/donation");
   };
 
   return {

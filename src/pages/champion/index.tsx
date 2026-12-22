@@ -120,6 +120,7 @@ const Champion: NextPage = () => {
           <PositionFilter
             selectedPosition={selectedPosition}
             onSelectPosition={setSelectedPosition}
+            iconOnlyOnMobile
           />
         </div>
 

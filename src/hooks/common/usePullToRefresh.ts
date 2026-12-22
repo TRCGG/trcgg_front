@@ -6,6 +6,19 @@ const MAX_PULL = 112;
 // 손가락이 움직인 거리보다 덜 내려오게 해 당기는 저항감을 준다.
 const RESISTANCE = 0.5;
 
+/** 따로 스크롤되는 목록 안에서 시작한 터치는 그 목록을 움직이려는 것이다. */
+const isInsideScroller = (target: EventTarget | null) => {
+  let node = target instanceof Element ? target : null;
+  while (node && node !== document.body) {
+    const { overflowY } = getComputedStyle(node);
+    if ((overflowY === "auto" || overflowY === "scroll") && node.scrollHeight > node.clientHeight) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+};
+
 /**
  * 페이지 맨 위에서 아래로 당겼다 놓으면 onRefresh를 부른다. 터치 기기에서만 동작한다.
  * 당기는 동안에는 브라우저 기본 '당겨서 새로고침'(페이지 전체 리로드)을 막는다.
@@ -31,9 +44,17 @@ const usePullToRefresh = (onRefresh: () => Promise<unknown>, enabled = true) => 
     };
 
     const onStart = (e: TouchEvent) => {
+      const wasPulling = start.current !== null;
       start.current = null;
       direction.current = null;
-      if (refreshingRef.current || window.scrollY > 0 || e.touches.length !== 1) return;
+      if (refreshingRef.current) return;
+      // 당기는 중에 두 번째 손가락이 닿으면 당기기를 취소한다.
+      if (wasPulling) {
+        setIsDragging(false);
+        setPullValue(0);
+      }
+      if (window.scrollY > 0 || e.touches.length !== 1) return;
+      if (document.body.style.overflow === "hidden" || isInsideScroller(e.target)) return;
       start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     };
 

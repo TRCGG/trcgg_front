@@ -1,4 +1,4 @@
-import { FormEvent, ReactNode, useEffect } from "react";
+import { FormEvent, ReactNode, useEffect, useRef } from "react";
 import { RiotAccountLookup, RiotLinkChallenge, RiotLinkView } from "@/data/types/me";
 import useRemainingSeconds, { formatMinutesSeconds } from "@/hooks/common/useRemainingSeconds";
 import { RiotLinkFlow, RiotLinkStep } from "@/hooks/me/useRiotLinkFlow";
@@ -46,6 +46,9 @@ const FindStep = ({ flow, step, onExit }: ClosableStepProps<"find">) => {
           aria-label="라이엇 이름"
           value={flow.riotName}
           onChange={(e) => flow.editName(e.target.value)}
+          onPaste={(e) => {
+            if (flow.fillRiotId(e.clipboardData.getData("text"))) e.preventDefault();
+          }}
           placeholder="이름"
           autoComplete="off"
           maxLength={32}
@@ -146,7 +149,12 @@ const PositionStep = ({ flow, step }: StepProps<"position">) => (
     />
     {step.error && <Notice tone="error">{step.error}</Notice>}
     <DialogFoot>
-      <button type="button" onClick={flow.backToFind} className={BTN_GHOST}>
+      <button
+        type="button"
+        onClick={flow.backToFind}
+        disabled={flow.isStarting}
+        className={BTN_GHOST}
+      >
         이전
       </button>
       <button
@@ -302,13 +310,22 @@ const VerifyStep = ({ flow, step, onExit }: ClosableStepProps<"verify">) => {
           <p className="text-[12.5px] leading-[1.5] text-surface-muted">
             창을 닫아도 괜찮아요. 끝나면 디스코드 DM으로 알려 드려요.
           </p>
-          <button
-            type="button"
-            onClick={onExit}
-            className={`${BTN_GHOST} w-full shrink-0 sm:w-auto`}
-          >
-            닫기
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={flow.backToFind}
+              className={`${BTN_GHOST} flex-1 whitespace-nowrap sm:flex-none`}
+            >
+              다른 계정으로
+            </button>
+            <button
+              type="button"
+              onClick={onExit}
+              className={`${BTN_GHOST} flex-1 whitespace-nowrap sm:flex-none`}
+            >
+              닫기
+            </button>
+          </div>
         </div>
       </DialogFoot>
     </>
@@ -383,7 +400,7 @@ const ExpiredStep = ({ flow, step, onExit }: ClosableStepProps<"expired">) => (
       </button>
       <button
         type="button"
-        onClick={() => flow.startChallenge(step.account)}
+        onClick={() => flow.restart(step.account)}
         disabled={flow.isStarting}
         className={BTN_PRIMARY}
       >
@@ -393,8 +410,7 @@ const ExpiredStep = ({ flow, step, onExit }: ClosableStepProps<"expired">) => (
   </div>
 );
 
-/** 라이엇 계정 연동 단계별 화면: 계정 찾기 → 포지션 → 아이콘 인증. onExit는 마이페이지로 돌아간다. */
-const RiotLinkSteps = ({ flow, onExit }: { flow: RiotLinkFlow; onExit: () => void }) => {
+const StepBody = ({ flow, onExit }: { flow: RiotLinkFlow; onExit: () => void }) => {
   const { step } = flow;
   switch (step.kind) {
     case "find":
@@ -414,6 +430,26 @@ const RiotLinkSteps = ({ flow, onExit }: { flow: RiotLinkFlow; onExit: () => voi
     default:
       return null;
   }
+};
+
+/** 라이엇 계정 연동 단계별 화면: 계정 찾기 → 포지션 → 아이콘 인증. onExit는 마이페이지로 돌아간다. */
+const RiotLinkSteps = ({ flow, onExit }: { flow: RiotLinkFlow; onExit: () => void }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { kind } = flow.step;
+  const shownKind = useRef(kind);
+
+  // 단계가 바뀌면 누른 버튼이 사라져 포커스를 잃으므로, 새 단계의 제목으로 옮겨 읽히게 한다.
+  useEffect(() => {
+    if (shownKind.current === kind) return;
+    shownKind.current = kind;
+    containerRef.current?.querySelector("h1")?.focus();
+  }, [kind]);
+
+  return (
+    <div ref={containerRef}>
+      <StepBody flow={flow} onExit={onExit} />
+    </div>
+  );
 };
 
 export default RiotLinkSteps;

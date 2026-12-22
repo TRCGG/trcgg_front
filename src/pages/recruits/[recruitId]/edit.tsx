@@ -9,10 +9,11 @@ import useRecruitDetail from "@/hooks/recruit/useRecruitDetail";
 import useRecruitRoute from "@/hooks/recruit/useRecruitRoute";
 
 const EditRecruitPage: NextPage = () => {
-  const { guildId, recruitId } = useRecruitRoute();
+  const { guildId, recruitId, isInvalidId } = useRecruitRoute();
   const { data: detail, isError, error } = useRecruitDetail(guildId, recruitId);
 
   const renderBody = () => {
+    if (isInvalidId) return <TextCard text="잘못된 모집 주소입니다" />;
     if (!detail) {
       return isError ? <TextCard text={recruitErrorMessage(error)} /> : <RecruitSkeleton />;
     }

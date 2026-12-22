@@ -107,6 +107,12 @@ const ApplicationApprovalPage: NextPage = () => {
     [applications, tab]
   );
 
+  // 처리됐거나 다른 운영진이 먼저 옮긴 신청은 이 탭에 없으므로 선택에서도 뺀다.
+  const selectedIds = useMemo(
+    () => tabRows.filter(({ id }) => checkedIds.has(id)).map(({ id }) => id),
+    [tabRows, checkedIds]
+  );
+
   // 탭을 옮기면 다른 상태의 선택이 남아 잘못 처리되는 것을 막는다.
   const changeTab = (next: CompetitionApplicationStatus) => {
     setTab(next);
@@ -123,8 +129,8 @@ const ApplicationApprovalPage: NextPage = () => {
     });
 
   const toggleAll = () =>
-    setCheckedIds((prev) =>
-      prev.size > 0 ? new Set() : new Set(tabRows.map((application) => application.id))
+    setCheckedIds(
+      selectedIds.length > 0 ? new Set() : new Set(tabRows.map((application) => application.id))
     );
 
   const decideMutation = useMutation({
@@ -159,6 +165,8 @@ const ApplicationApprovalPage: NextPage = () => {
   });
   const decide = (vars: DecideVars) => {
     if (decideMutation.isPending) return;
+    // 이전 처리의 "되돌리기"가 남아 있으면 두 요청이 겹칠 수 있다.
+    toast.hide();
     decideMutation.mutate(vars);
   };
 
@@ -175,8 +183,8 @@ const ApplicationApprovalPage: NextPage = () => {
   });
 
   const runBulk = (action: BulkAction) => {
-    if (checkedIds.size === 0) return;
-    decide({ ids: Array.from(checkedIds), from: tab, to: action.to });
+    if (selectedIds.length === 0) return;
+    decide({ ids: selectedIds, from: tab, to: action.to });
   };
 
   const pendingVars = decideMutation.isPending ? decideMutation.variables : undefined;
@@ -185,7 +193,7 @@ const ApplicationApprovalPage: NextPage = () => {
     pendingVars !== undefined && !pendingVars.isUndo && pendingVars.to === action.to;
 
   const actions = BULK_ACTIONS[tab];
-  const anyChecked = checkedIds.size > 0;
+  const anyChecked = selectedIds.length > 0;
 
   const renderBody = () => {
     if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
@@ -241,7 +249,7 @@ const ApplicationApprovalPage: NextPage = () => {
               {anyChecked ? (
                 <>
                   <b className="font-semibold tabular-nums text-surface-accentText">
-                    {checkedIds.size}건
+                    {selectedIds.length}건
                   </b>{" "}
                   선택됨
                 </>

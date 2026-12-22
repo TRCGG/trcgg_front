@@ -110,11 +110,11 @@ const SiteHeader = () => {
                 <Wordmark className="h-5 text-surface-heading min-[761px]:h-[22px]" />
               </a>
             </Link>
-            <div className="hidden h-full min-[761px]:block">
+            <div className="hidden h-full shrink-0 min-[761px]:block">
               <MainTabs pathname={activePath} />
             </div>
 
-            <div className="ml-auto flex items-center gap-2.5">
+            <div className="ml-auto flex min-w-0 items-center gap-2.5">
               {isHome && <SiteLiveTag className="hidden lg:inline-flex" />}
               {showSearch && (
                 <>
@@ -124,7 +124,7 @@ const SiteHeader = () => {
                     onClick={() => setMobileSearchOpen((open) => !open)}
                     aria-label="소환사 검색"
                     aria-expanded={mobileSearchOpen}
-                    className={`grid h-10 w-10 place-items-center rounded-lg text-surface-muted transition-colors hover:bg-nav-tabHover hover:text-surface-heading lg:hidden ${FOCUS_RING} ${
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg text-surface-muted transition-colors hover:bg-nav-tabHover hover:text-surface-heading lg:hidden ${FOCUS_RING} ${
                       mobileSearchOpen ? "bg-nav-tabHover text-surface-heading" : ""
                     }`}
                   >
@@ -138,7 +138,7 @@ const SiteHeader = () => {
                     aria-current={replayActive ? "page" : undefined}
                     aria-label="리플레이 업로드"
                     title="리플레이 업로드"
-                    className={`hidden h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] lg:px-3 font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg min-[761px]:inline-flex ${FOCUS_RING} ${
+                    className={`hidden h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] lg:px-3 font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg min-[761px]:inline-flex ${FOCUS_RING} ${
                       replayActive
                         ? "border-surface-hoverBorder bg-surface-hoverBg"
                         : "border-nav-buttonBorder"
@@ -153,10 +153,10 @@ const SiteHeader = () => {
               {(showSearch || canUploadReplay) && (
                 <span
                   aria-hidden="true"
-                  className="hidden h-[18px] w-px bg-nav-fieldBorder min-[761px]:block"
+                  className="hidden h-[18px] w-px shrink-0 bg-nav-fieldBorder min-[761px]:block"
                 />
               )}
-              <div className="relative shrink-0">
+              <div className="relative min-w-0">
                 <DiscordLoginButton onClick={startDiscordLogin} username={username} />
                 {!isAuthPending && !username && <LoginHintBubble />}
               </div>

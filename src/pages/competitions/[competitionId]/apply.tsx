@@ -292,7 +292,7 @@ const CompetitionApplyPage: NextPage = () => {
             onChange={(e) => setAvailableTime(e.target.value.slice(0, TIME_MAX))}
             placeholder="예: 평일 8~12시, 주말 프리 / 화요일만 불가"
             disabled={inputsLocked}
-            className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-[13px] text-primary1 outline-none focus:border-blueText2"
+            className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-base text-primary1 outline-none md:text-[13px] focus:border-blueText2"
           />
         </Field>
 
@@ -348,7 +348,7 @@ const CompetitionApplyPage: NextPage = () => {
             onChange={(e) => setComment(e.target.value.slice(0, COMMENT_MAX))}
             placeholder="현황판과 팀 편성 화면에 함께 표시됩니다 (최대 100자)"
             disabled={inputsLocked}
-            className="resize-none rounded-lg border border-surface-chipBorder bg-surface-field px-3 py-2.5 text-[13px] text-primary1 outline-none focus:border-blueText2"
+            className="resize-none rounded-lg border border-surface-chipBorder bg-surface-field px-3 py-2.5 text-base text-primary1 outline-none md:text-[13px] focus:border-blueText2"
           />
         </div>
 

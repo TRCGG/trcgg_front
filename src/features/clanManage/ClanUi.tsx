@@ -52,7 +52,7 @@ export const ClanSearchField = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="min-w-0 flex-1 border-none bg-transparent text-[13px] text-surface-heading outline-none placeholder:text-surface-muted"
+        className="min-w-0 flex-1 border-none bg-transparent text-base text-surface-heading outline-none md:text-[13px] placeholder:text-surface-muted"
       />
     </label>
   );

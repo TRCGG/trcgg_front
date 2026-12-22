@@ -94,7 +94,12 @@ const PositionCard = ({ saved, editor }: Props) => {
     }
     return (
       <>
-        <button type="button" onClick={editor.cancelEdit} className={`${GHOST_BUTTON} flex-1`}>
+        <button
+          type="button"
+          onClick={editor.cancelEdit}
+          disabled={editor.isSaving}
+          className={`${GHOST_BUTTON} flex-1 disabled:cursor-not-allowed disabled:opacity-40`}
+        >
           취소
         </button>
         <button

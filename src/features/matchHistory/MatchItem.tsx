@@ -321,6 +321,7 @@ const MatchItem = ({ matchData }: Props) => {
                 participantData={detailData}
                 meName={matchData.riotName}
                 meTag={matchData.riotNameTag}
+                besideSidebar
               />
             </div>
           )}

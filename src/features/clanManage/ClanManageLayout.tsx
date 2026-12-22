@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import NoIndex from "@/components/layout/NoIndex";
 import SkeletonBar from "@/components/ui/SkeletonBar";
@@ -90,6 +91,9 @@ const ClanManageLayout = ({ title, description, children }: Props) => {
   return (
     <div className="mx-auto w-full pb-16 md:max-w-[1080px]">
       <NoIndex />
+      <Head>
+        <title>{`${title} - GMOK`}</title>
+      </Head>
       <div className="mt-10 px-4 md:px-0.5">{renderBody()}</div>
     </div>
   );

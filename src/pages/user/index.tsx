@@ -94,6 +94,7 @@ const User: NextPage = () => {
           <PositionFilter
             selectedPosition={selectedPosition}
             onSelectPosition={setSelectedPosition}
+            iconOnlyOnMobile
           />
         </div>
 

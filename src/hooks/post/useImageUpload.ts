@@ -1,5 +1,6 @@
 import { RefObject, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import type { ShowToast } from "@/hooks/common/useToastMessage";
 import { isApiError } from "@/services/apiError";
 import { requestImageUpload, STORAGE_UPLOAD_FAILED, uploadToStorage } from "@/services/imageUpload";
 import { compressImage } from "@/utils/compressImage";
@@ -27,6 +28,8 @@ const uploadFailMessage = (error: unknown): string => {
     return "이미지를 올리지 못했습니다. 10MB 이하인지 확인하고 다시 붙여넣어 주세요.";
   if (error.status === 401) return "로그인이 필요합니다.";
   if (error.status === 403) return "관리 권한이 없습니다.";
+  if (error.status === 408)
+    return "업로드가 너무 오래 걸려 멈췄습니다. 연결을 확인하고 다시 붙여넣어 주세요.";
   if (error.status === 503) return "이 서버에서는 이미지 업로드를 사용할 수 없습니다.";
   return "이미지를 올리지 못했습니다. 잠시 후 다시 시도해 주세요.";
 };
@@ -46,7 +49,7 @@ const uploadImage = async (file: File): Promise<string> => {
 const useImageUpload = (
   textareaRef: RefObject<HTMLTextAreaElement>,
   updateContent: ContentUpdater,
-  notify: (message: string) => void
+  notify: ShowToast
 ) => {
   const [uploadingCount, setUploadingCount] = useState(0);
   const isComposingRef = useRef(false);
@@ -102,7 +105,7 @@ const useImageUpload = (
   const insertImages = (textarea: HTMLTextAreaElement, files: File[]) => {
     // 압축하면 첫 장면만 남으므로 GIF는 받지 않는다.
     const uploadable = files.filter((file) => file.type !== "image/gif");
-    if (uploadable.length < files.length) notify("GIF는 올릴 수 없습니다.");
+    if (uploadable.length < files.length) notify("GIF는 올릴 수 없습니다.", { tone: "error" });
     if (uploadable.length === 0) return;
 
     const uploads = uploadable.map((file) => ({ file, token: nextToken() }));
@@ -125,7 +128,7 @@ const useImageUpload = (
         .catch(async (error: unknown) => {
           await waitForComposition();
           replacePlaceholder(token, "");
-          notify(uploadFailMessage(error));
+          notify(uploadFailMessage(error), { tone: "error" });
         })
         .finally(() => setUploadingCount((count) => count - 1));
     });

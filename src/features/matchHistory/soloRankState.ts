@@ -43,9 +43,15 @@ interface Params {
   rank: RiotRankView | null;
   /** 로그인 안 했거나 아직 프로필을 못 받았으면 undefined */
   viewerLink: RiotLinkView | null | undefined;
+  /** 보는 사람의 연동 여부를 아직 모르면 안내를 고르지 않고 기다린다 */
+  isViewerLoading?: boolean;
 }
 
-export const toSoloRankState = ({ rank, viewerLink }: Params): SoloRankState => {
+export const toSoloRankState = ({
+  rank,
+  viewerLink,
+  isViewerLoading = false,
+}: Params): SoloRankState => {
   if (rank) {
     if (!rank.rankUpdateDate) {
       return {
@@ -55,6 +61,7 @@ export const toSoloRankState = ({ rank, viewerLink }: Params): SoloRankState => 
     }
     return { status: "linked", rank: { current: currentRank(rank), ...peakRank(rank) } };
   }
+  if (isViewerLoading) return { status: "loading" };
   if (viewerLink === null) return { status: "invite" };
   return { status: "none" };
 };

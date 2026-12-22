@@ -9,6 +9,9 @@ const FOCUS_RING =
 const NotFound: NextPage = () => {
   const router = useRouter();
 
+  // 새 탭으로 바로 열었으면 돌아갈 기록이 없다.
+  const goBack = () => (window.history.length > 1 ? router.back() : router.push("/"));
+
   return (
     <>
       <Head>
@@ -38,7 +41,7 @@ const NotFound: NextPage = () => {
           </Link>
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={goBack}
             className={`inline-flex h-11 items-center rounded-xl border border-surface-chipBorder bg-surface-card px-5 text-sm text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg hover:text-surface-heading ${FOCUS_RING}`}
           >
             이전 페이지

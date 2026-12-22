@@ -1,5 +1,6 @@
 import { ReplayLog } from "@/data/types/replay";
 import { formatTimeAgo } from "@/utils/parseTime";
+import LoadError from "@/components/ui/LoadError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import { formatAbsoluteTime } from "@/features/donation/donationFormat";
 import { REPLAY_CARD } from "./replayStyles";
@@ -8,6 +9,8 @@ import ReplayIcon from "./ReplayIcon";
 interface Props {
   replays: ReplayLog[];
   isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   canDelete: boolean;
   onCopy: (replayCode: string) => void;
   onDelete: (replayCode: string) => void;
@@ -21,7 +24,15 @@ const ICON_BUTTON =
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
-const RecentReplayCard = ({ replays, isLoading, canDelete, onCopy, onDelete }: Props) => {
+const RecentReplayCard = ({
+  replays,
+  isLoading,
+  isError,
+  onRetry,
+  canDelete,
+  onCopy,
+  onDelete,
+}: Props) => {
   const body = (() => {
     if (isLoading) {
       return (
@@ -37,6 +48,8 @@ const RecentReplayCard = ({ replays, isLoading, canDelete, onCopy, onDelete }: P
         </ul>
       );
     }
+    if (isError)
+      return <LoadError message="최근 업로드를 불러오지 못했습니다." onRetry={onRetry} />;
     if (replays.length === 0) {
       return (
         <div className="flex flex-col items-center gap-2 py-10 text-center">

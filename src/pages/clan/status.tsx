@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getGuildMembers, updateMemberStatus } from "@/services/guildMember";
 import { GuildMemberRow, MemberStatus } from "@/data/types/guildMember";
+import LoadError from "@/components/ui/LoadError";
 import ClanManageLayout from "@/features/clanManage/ClanManageLayout";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { withHash } from "@/features/clanManage/riot";
@@ -218,6 +219,9 @@ const MemberStatusContent = () => {
   const renderRows = () => {
     if (membersQuery.isLoading) {
       return <ClanListSkeleton rows={PAGE_SIZE} label="클랜원 불러오는 중" />;
+    }
+    if (membersQuery.isLoadingError) {
+      return <LoadError message="클랜원을 불러오지 못했습니다." onRetry={membersQuery.refetch} />;
     }
     if (visible.length === 0) {
       return (
