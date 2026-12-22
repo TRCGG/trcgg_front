@@ -53,8 +53,8 @@ interface MatchDetailProps {
 }
 
 // 챔피언·빌드 / 소환사·아이템 / KDA / 피해량 / 시야
-// 소환사 열(1fr)이 아이템 6개를 한 줄로 담아야 해서 나머지는 좁게 잡는다.
-const GRID_COLUMNS = "48px minmax(0,1fr) 62px 62px 26px";
+// 소환사 열(1fr)이 아이템 6개를 한 줄로 담아야 해서 나머지는 좁게 잡는다. 폭 360px 기기에서 여유가 1px뿐이다.
+const GRID_COLUMNS = "48px minmax(0,1fr) 62px 56px 26px";
 
 const MatchDetailTableMobile = ({
   players,
@@ -102,7 +102,7 @@ const MatchDetailTableMobile = ({
 
       {/* 열 제목 */}
       <div
-        className="grid items-center gap-1.5 px-2 py-1 text-[11px] text-surface-muted text-center"
+        className="grid items-center gap-[5px] px-2 py-1 text-[11px] text-surface-muted text-center"
         style={{ gridTemplateColumns: GRID_COLUMNS }}
       >
         <div />
@@ -116,7 +116,7 @@ const MatchDetailTableMobile = ({
       {players.map((player) => (
         <div
           key={`${player.name}-${player.tag}`}
-          className={`grid items-center gap-1.5 px-2 py-1.5 border-b border-surface-rowLine last:border-b-0 ${rowTintClass}`}
+          className={`grid items-center gap-[5px] px-2 py-1.5 border-b border-surface-rowLine last:border-b-0 ${rowTintClass}`}
           style={{ gridTemplateColumns: GRID_COLUMNS }}
         >
           {/* 1. 챔피언(+레벨) · 스펠 · 룬 */}

@@ -3,6 +3,7 @@ import SoloRankPanel from "@/features/matchHistory/SoloRankPanel";
 import { toSoloRankState } from "@/features/matchHistory/soloRankState";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useMyProfile from "@/hooks/me/useMyProfile";
+import LoadError from "@/components/ui/LoadError";
 import CardWithTitle from "@/components/ui/CardWithTitle";
 import SortToggle from "@/features/matchHistory/SortToggle";
 import { MORE_BUTTON_CLASS } from "@/features/matchHistory/recordStyles";
@@ -60,9 +61,13 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   const RECORD_DISPLAY_COUNT = 10;
   const MOST_PICK_DISTPLAY_COUNT = 10;
   const { guildId: selectedGuildId } = useGuildContext();
-  const { isLoggedIn } = usePageHeader();
-  const { data: myProfile } = useMyProfile(isLoggedIn);
-  const soloRankState = toSoloRankState({ rank: data.rank, viewerLink: myProfile?.riotLink });
+  const { isLoggedIn, isAuthPending } = usePageHeader();
+  const { data: myProfile, isLoading: isLoadingProfile } = useMyProfile(isLoggedIn);
+  const soloRankState = toSoloRankState({
+    rank: data.rank,
+    viewerLink: myProfile?.riotLink,
+    isViewerLoading: isAuthPending || isLoadingProfile,
+  });
   const guildId = selectedGuildId || undefined;
 
   // 탭 상태를 URL 쿼리(?tab=)로 승격 — 딥링크/새로고침/뒤로가기 대응. 잘못된 값은 overview로 폴백.
@@ -83,6 +88,7 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   const {
     data: recentRecordsData,
     isLoading: isLoadingRecentRecords,
+    isLoadingError: isRecentRecordsError,
     refetch: refetchRecentRecords,
   } = useQuery<RecentGameRecord[]>({
     queryKey: ["userRecentRecords", riotName, riotTag, guildId],
@@ -107,6 +113,8 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
     data: mostPicksData,
     isLoading: isLoadingMostPicks,
     isFetching: isFetchingMostPicks,
+    isLoadingError: isMostPicksError,
+    refetch: refetchMostPicks,
   } = useQuery<MostPicksResponse["data"]>({
     queryKey: ["mostPicks", riotName, guildId, championDateRange, championPosition],
     queryFn: () =>
@@ -154,7 +162,8 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [hasMoreData, displayCount]);
+    // 다른 탭에 다녀오면 감시하던 요소가 새로 생기므로 activeTab이 바뀔 때도 다시 단다.
+  }, [hasMoreData, displayCount, activeTab]);
 
   const mostLane = data.lines.reduce((prev, curr) =>
     curr.totalCount > prev.totalCount ? curr : prev
@@ -281,7 +290,15 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
                 <MatchListSkeleton />
               </CardWithTitle>
             )}
-            {!isLoadingRecentRecords && allRecords.length === 0 && (
+            {isRecentRecordsError && (
+              <CardWithTitle title="최근 전적" className="order-first w-full min-w-0 md:order-none">
+                <LoadError
+                  message="최근 전적을 불러오지 못했습니다."
+                  onRetry={refetchRecentRecords}
+                />
+              </CardWithTitle>
+            )}
+            {!isLoadingRecentRecords && !isRecentRecordsError && allRecords.length === 0 && (
               <CardWithTitle title="최근 전적" className="order-first w-full min-w-0 md:order-none">
                 <p className="py-12 text-center text-sm text-surface-muted">
                   이 클랜에서 치른 최근 경기가 없어요.
@@ -296,7 +313,7 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   {displayedRecords.map((datum: RecentGameRecord) => (
-                    <MatchItem matchData={datum} key={datum.gameId} />
+                    <MatchItem matchData={datum} key={datum.gameId} besideSidebar />
                   ))}
 
                   {hasMoreData && (
@@ -368,11 +385,19 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
               </div>
 
               {(isLoadingMostPicks || isFetchingMostPicks) && <ChampionRowsSkeleton />}
-              {!(isLoadingMostPicks || isFetchingMostPicks) && sortedChampions.length === 0 && (
-                <p className="py-12 text-center text-sm text-surface-muted">
-                  챔피언 전적 데이터가 없습니다
-                </p>
+              {isMostPicksError && !isFetchingMostPicks && (
+                <LoadError
+                  message="챔피언 전적을 불러오지 못했습니다."
+                  onRetry={refetchMostPicks}
+                />
               )}
+              {!(isLoadingMostPicks || isFetchingMostPicks) &&
+                !isMostPicksError &&
+                sortedChampions.length === 0 && (
+                  <p className="py-12 text-center text-sm text-surface-muted">
+                    챔피언 전적 데이터가 없습니다
+                  </p>
+                )}
               {!(isLoadingMostPicks || isFetchingMostPicks) && sortedChampions.length > 0 && (
                 <div className="flex flex-col gap-1">
                   <div

@@ -16,17 +16,28 @@ export const requestImageUpload = async (
 ): Promise<ImageUploadTicket> =>
   unwrap(api.post<ImageUploadTicketResponse>("/api/admin/uploads/images", { contentType }));
 
+const STORAGE_UPLOAD_TIMEOUT_MS = 60_000;
+
 export const uploadToStorage = async ({ url, fields }: ImageUploadTicket, file: Blob) => {
   const form = new FormData();
   Object.entries(fields).forEach(([key, value]) => form.append(key, value));
   // S3는 file 뒤에 오는 필드를 무시하고 서명 검증에 실패하므로 반드시 마지막에 넣는다.
   form.append("file", file);
 
-  const response = await fetch(url, { method: "POST", body: form, credentials: "omit" }).catch(
-    (error: unknown) => {
+  // fetch는 제한 시간이 없어, 연결이 멈추면 업로드가 끝나지 않고 저장 버튼도 계속 막힌다.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), STORAGE_UPLOAD_TIMEOUT_MS);
+  const response = await fetch(url, {
+    method: "POST",
+    body: form,
+    credentials: "omit",
+    signal: controller.signal,
+  })
+    .catch((error: unknown) => {
+      if (controller.signal.aborted) throw new ApiError(408, null, "Image upload timed out");
       throw new ApiError(0, null, error instanceof Error ? error.message : "Network error");
-    }
-  );
+    })
+    .finally(() => clearTimeout(timer));
   if (response.status !== 204) {
     throw new ApiError(response.status, STORAGE_UPLOAD_FAILED, "Image upload to storage failed");
   }

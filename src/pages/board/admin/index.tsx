@@ -37,6 +37,8 @@ const bulkMessage = ({ succeeded, failed }: BulkResult, done: string) =>
     ? `${succeeded}건을 ${done}`
     : `${succeeded + failed}건 중 ${failed}건을 처리하지 못했습니다.`;
 
+const bulkTone = ({ failed }: BulkResult) => (failed === 0 ? "success" : "error");
+
 const AdminPostList = () => {
   const router = useRouter();
   const toast = useBoardToast();
@@ -99,7 +101,9 @@ const AdminPostList = () => {
         onSuccess: (result) => {
           setChecked(new Set());
           setBulkDeleteOpen(false);
-          toast(bulkMessage({ ...result, succeeded: result.succeeded + skipped }, done));
+          toast(bulkMessage({ ...result, succeeded: result.succeeded + skipped }, done), {
+            tone: bulkTone(result),
+          });
         },
         onError: (error) => toast(failMessage(error, "처리"), { tone: "error" }),
       }
@@ -116,7 +120,8 @@ const AdminPostList = () => {
           toast(
             result.failed === 0
               ? `${result.succeeded}건이 삭제되었습니다.`
-              : bulkMessage(result, "삭제했습니다.")
+              : bulkMessage(result, "삭제했습니다."),
+            { tone: bulkTone(result) }
           );
         },
         onError: (error) => toast(failMessage(error, "삭제"), { tone: "error" }),

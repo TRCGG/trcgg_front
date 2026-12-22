@@ -218,7 +218,7 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
         aria-expanded={username ? isDropdownOpen : undefined}
         className={`flex h-10 items-center whitespace-nowrap rounded-lg text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText ${
           username
-            ? `max-w-[200px] gap-2 border pl-1.5 pr-3 ${
+            ? `w-full max-w-[200px] gap-2 border pl-1.5 pr-3 ${
                 isDropdownOpen
                   ? "border-surface-hoverBorder bg-surface-hoverBg text-surface-heading"
                   : "border-surface-chipBorder bg-surface-card text-primary1 hover:border-surface-hoverBorder hover:bg-surface-hoverBg hover:text-surface-heading"

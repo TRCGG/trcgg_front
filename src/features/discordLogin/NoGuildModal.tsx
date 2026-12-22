@@ -27,7 +27,13 @@ const NoGuildModal = ({ isOpen, onClose }: NoGuildModalProps) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} panelClassName={PANEL_CLASS} animated>
+    <Modal
+      label="서비스에 등록된 길드를 찾을 수 없습니다"
+      isOpen={isOpen}
+      onClose={handleClose}
+      panelClassName={PANEL_CLASS}
+      animated
+    >
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-3 pr-6">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-accentBg text-surface-accentText">

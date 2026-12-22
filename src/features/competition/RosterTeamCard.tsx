@@ -63,7 +63,7 @@ const RosterTeamCard = ({
         onChange={(e) => onRename(e.target.value.slice(0, 64))}
         placeholder="팀명 입력"
         disabled={disabled}
-        className="h-[30px] min-w-0 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card px-2 text-[13px] text-primary1 outline-none focus:border-blueText2"
+        className="h-[30px] min-w-0 flex-1 rounded-xl border border-surface-cardBorder bg-surface-card px-2 text-base text-primary1 outline-none md:text-[13px] focus:border-blueText2"
       />
       <span className="whitespace-nowrap text-[11px] text-primary2">{team.members.length}명</span>
       {!disabled && (

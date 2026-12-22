@@ -2,6 +2,7 @@ import type { NextPage } from "next";
 import React, { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import NoIndex from "@/components/layout/NoIndex";
+import SkeletonBar from "@/components/ui/SkeletonBar";
 import Toast from "@/components/ui/Toast";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useToastMessage from "@/hooks/common/useToastMessage";
@@ -52,7 +53,17 @@ const Replay: NextPage = () => {
   );
   const toast = useToastMessage();
 
-  const { guildId, isLoggedIn, isMember, hasOwnGuild, uploadNick, currentRole } = usePageHeader();
+  const {
+    guildId,
+    isLoggedIn,
+    isAuthPending,
+    isLoadingGuilds,
+    isMember,
+    hasOwnGuild,
+    uploadNick,
+    currentRole,
+  } = usePageHeader();
+  const isGatePending = isAuthPending || (isLoggedIn && isLoadingGuilds);
   const canDeleteReplay = hasMinRole(currentRole, "userUploader");
   const [confirmingCode, setConfirmingCode] = useState<string | null>(null);
   const [deletingCode, setDeletingCode] = useState<string | null>(null);
@@ -61,6 +72,7 @@ const Replay: NextPage = () => {
   const {
     data: replayListData,
     isLoading: isLoadingList,
+    isLoadingError: isListError,
     refetch: refetchList,
   } = useQuery<ReplayLog[]>({
     queryKey: ["replayList", guildId],
@@ -189,6 +201,13 @@ const Replay: NextPage = () => {
     : 0;
 
   const uploadPanel = (() => {
+    if (isGatePending) {
+      return (
+        <div aria-busy="true" aria-label="불러오는 중" className={`${REPLAY_CARD} p-5`}>
+          <SkeletonBar className="h-48 w-full rounded-xl" />
+        </div>
+      );
+    }
     if (!isLoggedIn) {
       return (
         <GateCard message="로그인 후 이용해 주세요.">
@@ -295,7 +314,9 @@ const Replay: NextPage = () => {
           {uploadPanel}
           <RecentReplayCard
             replays={replayList}
-            isLoading={isLoggedIn && isMember && isLoadingList}
+            isLoading={isGatePending || (isLoggedIn && isMember && isLoadingList)}
+            isError={isListError}
+            onRetry={refetchList}
             canDelete={canDeleteReplay}
             onCopy={handleCopy}
             onDelete={(code) => {

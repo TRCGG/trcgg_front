@@ -30,7 +30,7 @@ const MyPage = () => {
   const content = (() => {
     if (isAuthPending) return <MyPageSkeleton />;
     if (!isLoggedIn) return <MyPageLoginPrompt />;
-    if (isError) {
+    if (isError && !profile) {
       return (
         <p role="alert" className="py-16 text-center text-sm text-surface-muted">
           내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.

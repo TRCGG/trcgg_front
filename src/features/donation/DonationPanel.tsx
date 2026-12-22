@@ -12,7 +12,7 @@ const DonationPanel = () => {
     <>
       <section
         aria-label="후원하기"
-        className="min-w-0 flex-[1_1_480px] rounded-[14px] border border-donation-cardBorder bg-donation-card px-5 py-6 sm:px-[26px] lg:sticky lg:top-6"
+        className="min-w-0 flex-[1_1_480px] rounded-[14px] border border-donation-cardBorder bg-donation-card px-5 py-6 sm:px-[26px] lg:sticky lg:top-[84px]"
       >
         <DonationSteps current={flow.step} />
         {flow.step === "form" && <DonationInfoStep flow={flow} />}

@@ -18,7 +18,7 @@ export const DIALOG_BTN_NEUTRAL = `${DIALOG_BTN} border border-surface-chipBorde
 export const DIALOG_BTN_DANGER = `${DIALOG_BTN} bg-redText font-semibold text-white hover:enabled:opacity-90`;
 
 const ConfirmDialog = ({ isOpen, title, onCancel, children, actions }: ConfirmDialogProps) => (
-  <Modal isOpen={isOpen} onClose={onCancel} panelClassName={PANEL_CLASS} animated>
+  <Modal label={title} isOpen={isOpen} onClose={onCancel} panelClassName={PANEL_CLASS} animated>
     <h2 className="mb-3 pr-6 text-[17px] font-semibold text-surface-heading">{title}</h2>
     {children}
     <div className="mt-1 flex flex-wrap justify-end gap-2">

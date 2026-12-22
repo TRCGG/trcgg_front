@@ -15,6 +15,7 @@ const PANEL_CLASS =
 
 const DeleteReplayModal = ({ replayCode, isDeleting, error, onCancel, onConfirm }: Props) => (
   <Modal
+    label="리플레이 삭제"
     isOpen={replayCode !== null}
     onClose={() => !isDeleting && onCancel()}
     panelClassName={PANEL_CLASS}

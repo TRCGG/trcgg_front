@@ -10,6 +10,7 @@ import { GuildMemberRow, SubAccountLink } from "@/data/types/guildMember";
 import useClickOutside from "@/hooks/common/useClickOutside";
 import useDebouncedRiotNameTag from "@/hooks/searchUserList/useDebouncedRiotNameTag";
 import useUserSearchQuery from "@/hooks/searchUserList/useUserSearchQuery";
+import LoadError from "@/components/ui/LoadError";
 import ClanManageLayout from "@/features/clanManage/ClanManageLayout";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { withHash, parseRiotId } from "@/features/clanManage/riot";
@@ -234,6 +235,9 @@ const SubAccountContent = () => {
     if (membersQuery.isLoading) {
       return <ClanListSkeleton rows={8} rowClass="h-[52px]" label="본계정 불러오는 중" />;
     }
+    if (membersQuery.isLoadingError) {
+      return <LoadError message="본계정을 불러오지 못했습니다." onRetry={membersQuery.refetch} />;
+    }
     if (filteredMains.length === 0) {
       const term = mainSearch.trim();
       return (
@@ -280,6 +284,13 @@ const SubAccountContent = () => {
 
   const renderDetail = () => {
     if (membersQuery.isLoading || subAccountsQuery.isLoading) return <DetailSkeleton />;
+    // 본계정 목록이 실패했으면 왼쪽 목록이 이미 알리고 있다.
+    if (membersQuery.isLoadingError) return null;
+    if (subAccountsQuery.isLoadingError) {
+      return (
+        <LoadError message="부계정을 불러오지 못했습니다." onRetry={subAccountsQuery.refetch} />
+      );
+    }
     if (!selected) return <ClanEmpty>왼쪽에서 본계정을 선택하세요.</ClanEmpty>;
     return (
       <>
@@ -324,7 +335,7 @@ const SubAccountContent = () => {
                   onFocusCapture={() => setDraftFocused(true)}
                   onKeyDown={(e) => e.key === "Enter" && handleAdd()}
                   placeholder="부계정 라이엇 ID 입력 (예: 부계정닉#KR2)"
-                  className="min-w-0 flex-1 border-none bg-transparent text-sm text-surface-heading outline-none placeholder:text-surface-muted"
+                  className="min-w-0 flex-1 border-none bg-transparent text-base text-surface-heading outline-none md:text-sm placeholder:text-surface-muted"
                 />
               </label>
 

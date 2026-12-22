@@ -85,6 +85,7 @@ const useRiotLinkFlow = (
   const [riotTag, setRiotTag] = useState("");
   const [draft, setDraft] = useState<PositionDraft>(() => toDraft(current));
   const [step, setStep] = useState<RiotLinkStep>(() => initialStep(pendingChallenge));
+  const [hasPickedPositions, setHasPickedPositions] = useState(false);
   const [verifiedDateBefore] = useState(current?.verifiedDate ?? null);
   const { data: polledProfile } = useMyProfile(
     true,
@@ -125,6 +126,15 @@ const useRiotLinkFlow = (
     if (step.kind === "find" && step.fieldError) setStep(FIND);
   };
 
+  /** "이름#태그"면 두 칸으로 나눠 채우고 true를 돌려준다. */
+  const fillRiotId = (text: string) => {
+    const [name, tag, ...rest] = text.split("#").map((part) => part.trim());
+    if (!name || !tag || rest.length > 0) return false;
+    editName(name);
+    editTag(tag);
+    return true;
+  };
+
   const startChallenge = (account: RiotLinkAccount) => {
     const { mainPosition, subPositions } = draft;
     if (!mainPosition || challenge.isPending) return;
@@ -152,6 +162,15 @@ const useRiotLinkFlow = (
       }
     );
   };
+
+  const toPosition = (account: RiotLinkAccount) => {
+    setHasPickedPositions(true);
+    setStep({ kind: "position", account, error: null });
+  };
+
+  // 이어 하기로 들어오면 서버에 보냈던 포지션을 알 수 없어 다시 고르게 한다.
+  const restart = (account: RiotLinkAccount) =>
+    hasPickedPositions ? startChallenge(account) : toPosition(account);
 
   useEffect(() => {
     if (step.kind !== "verify" || !polledProfile) return;
@@ -189,14 +208,16 @@ const useRiotLinkFlow = (
     isCurrentAccount: (account: RiotIdInput) => current !== null && sameRiotId(current, account),
     editName,
     editTag,
+    fillRiotId,
     find,
     backToFind: () => setStep(FIND),
-    toPosition: (account: RiotLinkAccount) => setStep({ kind: "position", account, error: null }),
+    toPosition,
     pickMain: (position: CompetitionPosition) =>
       setDraft((prev) => pickMainPosition(prev, position)),
     toggleSub: (position: CompetitionSubPosition) =>
       setDraft((prev) => toggleSubPosition(prev, position)),
     startChallenge,
+    restart,
     expire,
   };
 };

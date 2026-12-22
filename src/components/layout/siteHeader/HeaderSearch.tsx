@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { FocusEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import SearchBarResultList from "@/features/search/SearchBarResultList";
 import RecentSearchList from "@/features/search/RecentSearchList";
@@ -32,11 +32,28 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
     setIsFocused(false);
   }, [router.asPath]);
 
-  const openSummoner = (riotName: string, riotTag: string) =>
+  useEffect(() => {
+    if (!isFocused) return undefined;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsFocused(false);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [isFocused]);
+
+  // Safari는 버튼을 눌러도 포커스를 주지 않아 relatedTarget이 비므로, 다른 요소로 옮겨 간 게 확실할 때만 닫는다.
+  const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setIsFocused(false);
+  };
+
+  const openSummoner = (riotName: string, riotTag: string) => {
+    // 지금 보고 있는 소환사를 고르면 주소가 그대로라 목록을 직접 닫아야 한다.
+    setIsFocused(false);
     router.push(`/summoners/${encodeURIComponent(riotName)}/${encodeURIComponent(riotTag)}`);
+  };
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    <div ref={containerRef} onBlur={handleBlur} className={`relative ${className}`}>
       <label
         htmlFor={inputId}
         className="flex h-10 w-full cursor-text items-center gap-2 rounded-[10px] border border-nav-fieldBorder bg-nav-field px-3 transition-colors focus-within:border-blueText"
@@ -45,8 +62,13 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
         <input
           id={inputId}
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setIsFocused(true);
+          }}
           onFocus={() => setIsFocused(true)}
+          // Esc로 닫으면 포커스는 그대로라, 다시 눌렀을 때 onFocus가 오지 않는다.
+          onClick={() => setIsFocused(true)}
           onKeyDown={(e) => e.key === "Enter" && handleSearchButtonClick()}
           // 모바일에서 검색 아이콘을 눌러 연 경우에만 바로 입력하게 한다.
           // eslint-disable-next-line jsx-a11y/no-autofocus
@@ -64,6 +86,7 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
           users={users}
           enable={isFocused}
           searchTerm={searchTerm}
+          onSelect={openSummoner}
         />
       ) : (
         <RecentSearchList enable={isFocused} onSearchClick={openSummoner} />

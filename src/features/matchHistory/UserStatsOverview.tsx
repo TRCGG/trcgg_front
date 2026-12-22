@@ -59,7 +59,7 @@ const UserStatsOverview = ({
   const lane = mostLane ? (LANES[mostLane] ?? LANES.MID) : null;
 
   return (
-    <section className="flex flex-col gap-[18px] md:flex-row md:items-center md:gap-8">
+    <section className="flex flex-col gap-[18px] lg:flex-row lg:items-center lg:gap-8">
       <div className="flex min-w-0 flex-1 items-start gap-3.5 md:items-center md:gap-6">
         <span
           aria-hidden="true"
@@ -112,7 +112,7 @@ const UserStatsOverview = ({
           )}
         </div>
       </div>
-      {rankSlot && <div className="w-full md:w-[420px] md:shrink-0">{rankSlot}</div>}
+      {rankSlot && <div className="w-full lg:w-[420px] lg:shrink-0">{rankSlot}</div>}
     </section>
   );
 };

@@ -98,7 +98,7 @@ const CompetitionCreatePage: NextPage = () => {
           onChange={(e) => setName(e.target.value.slice(0, NAME_MAX))}
           onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           placeholder="예) GMOK 윈터 오픈"
-          className="h-10 rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-[15px] text-primary1 outline-none focus:border-blueText2"
+          className="h-10 rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-base text-primary1 outline-none md:text-[15px] focus:border-blueText2"
         />
         <span className="text-[11px] text-primary3">
           {trimmedName.length}/{NAME_MAX}자

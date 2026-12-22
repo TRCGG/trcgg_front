@@ -36,6 +36,7 @@ import BoardMatchesTab, { GameTypeChangeResult } from "@/features/competition/Bo
 import BoardStandingsTab from "@/features/competition/BoardStandingsTab";
 import BoardStatsTab from "@/features/competition/BoardStatsTab";
 import { competitionErrorMessage } from "@/features/competition/competitionErrors";
+import useLastNonNull from "@/hooks/common/useLastNonNull";
 import useInvalidateCompetitions from "@/hooks/competition/useInvalidateCompetitions";
 import useCompetitionChampionStats from "@/hooks/competition/useCompetitionChampionStats";
 import {
@@ -85,6 +86,8 @@ const CompetitionBoardPage: NextPage = () => {
   const [deletingMatchId, setDeletingMatchId] = useState<string | null>(null);
   const [assignTarget, setAssignTarget] = useState<CompetitionMatchTeamItem | null>(null);
   const [deleteMatchTarget, setDeleteMatchTarget] = useState<CompetitionMatchTeamItem | null>(null);
+  const shownAssignTarget = useLastNonNull(assignTarget);
+  const shownDeleteMatch = useLastNonNull(deleteMatchTarget);
   const [assignBlue, setAssignBlue] = useState<number | null>(null);
   const [assignRed, setAssignRed] = useState<number | null>(null);
   const [championPosition, setChampionPosition] = useState<Position>("ALL");
@@ -339,7 +342,7 @@ const CompetitionBoardPage: NextPage = () => {
         value={winnerTeamId ?? ""}
         onChange={(e) => setWinnerTeamId(e.target.value === "" ? null : Number(e.target.value))}
         disabled={teams.length === 0}
-        className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-blueText2 disabled:opacity-40"
+        className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-base text-primary1 outline-none md:text-sm focus:border-blueText2 disabled:opacity-40"
       >
         <option value="">{teams.length === 0 ? "편성된 팀이 없습니다" : "선택 안 함"}</option>
         {teams.map((team) => (
@@ -489,6 +492,7 @@ const CompetitionBoardPage: NextPage = () => {
       </div>
 
       <Modal
+        label="경기 삭제"
         isOpen={deleteMatchTarget !== null}
         onClose={() => setDeleteMatchTarget(null)}
         panelClassName={SURFACE_PANEL_CLASS}
@@ -498,8 +502,8 @@ const CompetitionBoardPage: NextPage = () => {
           <h2 className="text-base font-semibold text-redText">이 경기를 삭제할까요?</h2>
           <p className="text-[13px] leading-relaxed text-primary2">
             <span className="text-primary1">
-              {deleteMatchTarget?.blueTeamName ?? "미배정"} vs{" "}
-              {deleteMatchTarget?.redTeamName ?? "미배정"}
+              {shownDeleteMatch?.blueTeamName ?? "미배정"} vs{" "}
+              {shownDeleteMatch?.redTeamName ?? "미배정"}
             </span>
             <br />
             경기 기록이 전적·순위표·통계에서 함께 사라집니다. 되돌릴 수 없습니다.
@@ -530,6 +534,7 @@ const CompetitionBoardPage: NextPage = () => {
       </Modal>
 
       <Modal
+        label="경기 팀 배정"
         isOpen={assignTarget !== null}
         onClose={() => setAssignTarget(null)}
         panelClassName={SURFACE_PANEL_CLASS}
@@ -553,16 +558,16 @@ const CompetitionBoardPage: NextPage = () => {
             >
               <span className="text-xs text-primary2">
                 {item.label} 진영
-                {item.side === "blue" && assignTarget?.blue.length ? (
+                {item.side === "blue" && shownAssignTarget?.blue.length ? (
                   <span className="text-primary3">
                     {" "}
-                    · {assignTarget.blue.map((player) => player.riotName).join(", ")}
+                    · {shownAssignTarget.blue.map((player) => player.riotName).join(", ")}
                   </span>
                 ) : null}
-                {item.side === "red" && assignTarget?.red.length ? (
+                {item.side === "red" && shownAssignTarget?.red.length ? (
                   <span className="text-primary3">
                     {" "}
-                    · {assignTarget.red.map((player) => player.riotName).join(", ")}
+                    · {shownAssignTarget.red.map((player) => player.riotName).join(", ")}
                   </span>
                 ) : null}
               </span>
@@ -570,7 +575,7 @@ const CompetitionBoardPage: NextPage = () => {
                 id={`assign-${item.side}`}
                 value={item.value ?? ""}
                 onChange={(e) => item.set(e.target.value === "" ? null : Number(e.target.value))}
-                className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-blueText2"
+                className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-base text-primary1 outline-none md:text-sm focus:border-blueText2"
               >
                 <option value="">배정 없음 (용병전)</option>
                 {teams.map((team) => (
@@ -611,6 +616,7 @@ const CompetitionBoardPage: NextPage = () => {
       </Modal>
 
       <Modal
+        label="대회 수정"
         isOpen={editModalOpen}
         onClose={() => setEditModalOpen(false)}
         panelClassName={SURFACE_PANEL_CLASS}
@@ -624,7 +630,7 @@ const CompetitionBoardPage: NextPage = () => {
               id="edit-competition-name"
               value={editName}
               onChange={(e) => setEditName(e.target.value.slice(0, 64))}
-              className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-blueText2"
+              className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-base text-primary1 outline-none md:text-sm focus:border-blueText2"
             />
           </label>
           <div className="flex flex-wrap items-center gap-3">
@@ -705,6 +711,7 @@ const CompetitionBoardPage: NextPage = () => {
       )}
 
       <Modal
+        label="대회 종료"
         isOpen={endModalOpen}
         onClose={() => setEndModalOpen(false)}
         panelClassName={SURFACE_PANEL_CLASS}
@@ -738,6 +745,7 @@ const CompetitionBoardPage: NextPage = () => {
       </Modal>
 
       <Modal
+        label="대회 삭제"
         isOpen={deleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}
         panelClassName={SURFACE_PANEL_CLASS}
@@ -753,7 +761,7 @@ const CompetitionBoardPage: NextPage = () => {
             value={confirmName}
             onChange={(e) => setConfirmName(e.target.value)}
             placeholder={competition?.name ?? ""}
-            className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-sm text-primary1 outline-none focus:border-redLighten"
+            className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-base text-primary1 outline-none md:text-sm focus:border-redLighten"
           />
           <div className="mt-1 flex items-center gap-2">
             <button

@@ -5,7 +5,7 @@ import usePageHeader from "@/hooks/common/usePageHeader";
 
 /** 주소의 모집 번호를 읽고, 공유 링크에 실린 클랜이 내 클랜이면 그 클랜으로 바꾼다. */
 const useRecruitRoute = () => {
-  const { query } = useRouter();
+  const { query, isReady } = useRouter();
   const { resolveGuildId } = useGuildContext();
   const { memberGuildId, guilds, isLoadingGuilds } = usePageHeader();
   const applied = useRef(false);
@@ -21,7 +21,8 @@ const useRecruitRoute = () => {
   }, [linkedGuild, isLoadingGuilds, isMyGuild, resolveGuildId]);
 
   const id = Number(query.recruitId);
-  return { guildId: memberGuildId, recruitId: Number.isInteger(id) && id > 0 ? id : null };
+  const recruitId = Number.isInteger(id) && id > 0 ? id : null;
+  return { guildId: memberGuildId, recruitId, isInvalidId: isReady && recruitId === null };
 };
 
 export default useRecruitRoute;

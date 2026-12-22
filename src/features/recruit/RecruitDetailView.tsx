@@ -168,7 +168,10 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
   const condition = conditionLabel(detail.condition);
   const emblemTier = detail.condition.minTier ?? detail.condition.maxTier;
 
-  const close = () => setDialog(null);
+  const close = () => {
+    if (cancel.isError) cancel.reset();
+    setDialog(null);
+  };
   const showError = (error: unknown) => {
     close();
     toast.show(recruitErrorMessage(error), { tone: "error" });
@@ -281,11 +284,13 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             detail={detail}
             target={dialog.target}
             isPending={cancel.isPending}
-            onClose={close}
+            error={cancel.isError ? recruitErrorMessage(cancel.error) : null}
+            // 실패 이유를 창 안에 보여 주므로, 응답이 올 때까지 닫지 못하게 한다.
+            onClose={() => !cancel.isPending && close()}
             onConfirm={(reason) =>
               cancel.mutate(
                 { reason, memberId: dialog.target?.memberId },
-                { onSuccess: done("신청을 취소했어요."), onError: showError }
+                { onSuccess: done("신청을 취소했어요.") }
               )
             }
           />

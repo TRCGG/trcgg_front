@@ -101,9 +101,26 @@ export const newRecruitForm = (now: number): RecruitFormState => ({
   closeTime: DEFAULT_CLOSE_TIME,
 });
 
+export const autoTitle = (form: RecruitFormState) =>
+  form.startMode === "MOBASI"
+    ? `모바시 ${TYPE_LABEL[form.recruitType]}`
+    : `${weekdayOf(form.startDay)}요일 ${form.startTime} ${TYPE_LABEL[form.recruitType]}`;
+
+export const autoScheduleTitle = (days: RecruitDay[]) => {
+  if (days.length === 0) return "정기 내전";
+  if (days.length === 7) return "매일 정기 내전";
+  return `${sortDays(days)
+    .map((day) => DAY_LABEL[day])
+    .join("·")}요일 정기 내전`;
+};
+
+// 자동으로 붙은 제목이면 비워 둬야 시간·요일을 바꿀 때 제목도 따라 바뀐다.
+const withoutAutoTitle = <T extends RuleForm>(form: T, auto: string): T =>
+  form.title === auto ? { ...form, title: "" } : form;
+
 export const editRecruitForm = (detail: RecruitDetail, now: number): RecruitFormState => {
   const isMobasi = detail.startMode === "MOBASI";
-  return {
+  const form: RecruitFormState = {
     ...newRecruitForm(now),
     ...rulesOf(detail),
     recruitType: detail.recruitType,
@@ -118,25 +135,16 @@ export const editRecruitForm = (detail: RecruitDetail, now: number): RecruitForm
       closeTime: timeOf(detail.closeDate),
     }),
   };
+  return withoutAutoTitle(form, autoTitle(form));
 };
 
 export const scheduleForm = (schedule: RecruitSchedule | null): ScheduleFormState =>
   schedule
-    ? { ...rulesOf(schedule), days: schedule.days, startTime: schedule.startTime }
+    ? withoutAutoTitle(
+        { ...rulesOf(schedule), days: schedule.days, startTime: schedule.startTime },
+        autoScheduleTitle(schedule.days)
+      )
     : { ...EMPTY_RULES, days: [], startTime: DEFAULT_TIME };
-
-export const autoTitle = (form: RecruitFormState) =>
-  form.startMode === "MOBASI"
-    ? `모바시 ${TYPE_LABEL[form.recruitType]}`
-    : `${weekdayOf(form.startDay)}요일 ${form.startTime} ${TYPE_LABEL[form.recruitType]}`;
-
-export const autoScheduleTitle = (days: RecruitDay[]) => {
-  if (days.length === 0) return "정기 내전";
-  if (days.length === 7) return "매일 정기 내전";
-  return `${sortDays(days)
-    .map((day) => DAY_LABEL[day])
-    .join("·")}요일 정기 내전`;
-};
 
 // 화면은 분 단위라, 고치지 않은 시각은 원래 값을 그대로 보내야 초 차이로 "바뀐 것"이 되지 않는다.
 const keepOriginal = (original: string | null | undefined, day: number, time: string) =>

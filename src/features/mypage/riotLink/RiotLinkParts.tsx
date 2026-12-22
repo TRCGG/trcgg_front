@@ -7,7 +7,7 @@ export const BTN_PRIMARY =
 export const BTN_GHOST =
   "inline-flex h-10 items-center justify-center rounded-lg border border-surface-chipBorder px-4 text-[13px] font-semibold text-primary1 transition-colors hover:enabled:border-surface-hoverBorder hover:enabled:bg-surface-hoverBg disabled:opacity-40";
 export const INPUT =
-  "h-11 min-w-0 rounded-[10px] border bg-surface-field px-3.5 text-sm text-surface-heading outline-none transition-colors placeholder:text-surface-muted focus:border-blueText2 focus:shadow-[0_0_0_3px_theme(colors.blueText/0.12)]";
+  "h-11 min-w-0 rounded-[10px] border bg-surface-field px-3.5 text-base text-surface-heading outline-none md:text-sm transition-colors placeholder:text-surface-muted focus:border-blueText2 focus:shadow-[0_0_0_3px_theme(colors.blueText/0.12)]";
 
 const STEPS = ["계정 찾기", "포지션", "아이콘 인증"] as const;
 
@@ -61,7 +61,9 @@ export const StepIndicator = ({ current }: { current: number }) => (
 );
 
 export const DialogTitle = ({ children }: { children: ReactNode }) => (
-  <h1 className="text-lg font-semibold text-surface-heading">{children}</h1>
+  <h1 tabIndex={-1} className="text-lg font-semibold text-surface-heading outline-none">
+    {children}
+  </h1>
 );
 
 export const DialogSub = ({ children }: { children: ReactNode }) => (
