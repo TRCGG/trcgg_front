@@ -1,4 +1,12 @@
-import { FocusEvent, KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import {
+  ClipboardEvent,
+  FocusEvent,
+  KeyboardEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import {
   dateLabel,
   dayOfMonth,
@@ -95,11 +103,21 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
     if (list && option) list.scrollTop = option.offsetTop - list.clientHeight / 2 + 18;
   }, [showsList, near]);
 
+  /** 꽉 찬 칸에는 더 칠 수 없으므로, 값이 바뀐 뒤에도 바로 덮어쓰게 선택해 둔다. */
+  const reselect = () =>
+    requestAnimationFrame(() => {
+      const input = [hourRef.current, minuteRef.current].find(
+        (part) => part && part === document.activeElement
+      );
+      input?.select();
+    });
+
   const commit = (time: string) => {
     const [nextHour, nextMinute] = time.split(":");
     setHour(nextHour);
     setMinute(nextMinute);
     if (time !== value) onChange(time);
+    reselect();
   };
 
   /** 덜 친 칸을 채운다. 시를 비웠으면 원래 시로 되돌린다. */
@@ -108,17 +126,11 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
     else commit(`${hour ? pad(hour) : savedHour}:${pad(minute)}`);
   };
 
-  // 폰 키보드는 keydown으로 글자를 알 수 없어, 들어온 뒤에 되돌리고 다시 선택해 둔다.
-  const reselect = (input: HTMLInputElement | null) =>
-    requestAnimationFrame(() => {
-      if (input && document.activeElement === input) input.select();
-    });
-
   const changeHour = (text: string) => {
     const digits = text.replace(/\D/g, "");
     if (text && !digits) {
       if (SEPARATOR.test(text)) minuteRef.current?.focus();
-      else reselect(hourRef.current);
+      else reselect();
       return;
     }
     setIsOpen(true);
@@ -138,7 +150,7 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
   const changeMinute = (text: string) => {
     const digits = text.replace(/\D/g, "");
     if (text && !digits) {
-      reselect(minuteRef.current);
+      reselect();
       return;
     }
     setIsOpen(true);
@@ -209,9 +221,15 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
       setIsOpen(true);
     },
     onKeyDown: handleKeyDown,
-    onPaste: (e: { clipboardData: DataTransfer; preventDefault: () => void }) => {
-      const pasted = parseTime(e.clipboardData.getData("text"));
+    onPaste: (e: ClipboardEvent<HTMLInputElement>) => {
+      const text = e.clipboardData.getData("text").trim();
       e.preventDefault();
+      if (/^\d{1,2}$/.test(text)) {
+        if (e.currentTarget === hourRef.current) changeHour(text);
+        else changeMinute(text);
+        return;
+      }
+      const pasted = parseTime(text);
       if (pasted) commit(pasted);
     },
   };
