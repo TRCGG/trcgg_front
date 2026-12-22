@@ -11,6 +11,10 @@ const parseMainAccount = (detail: string | null): string | null => {
   return matched ? matched[1].trim() : null;
 };
 
+// 서버 문구는 영어로 오는 것이 많아 한글일 때만 그대로 보여 준다.
+const koreanOr = (message: string | null, fallback: string) =>
+  message && /[가-힣]/.test(message) ? message : fallback;
+
 export const competitionErrorMessage = (error: unknown): string => {
   const res = toApiError(error);
 
@@ -24,6 +28,10 @@ export const competitionErrorMessage = (error: unknown): string => {
     }
     case "riot-link-required":
       return "라이엇 계정을 연동해야 신청할 수 있습니다.";
+    case "riot-link-no-record":
+      return "이 계정은 아직 내전 기록이 없어 신청할 수 없어요. 내전 리플이 한 번 올라오면 신청할 수 있어요.";
+    case "riot-link-mismatch":
+      return "연동한 본인 계정으로만 신청할 수 있습니다. 새로고침 후 다시 시도해주세요.";
     case "main-account-not-found":
       return "연결된 본계정이 더 이상 존재하지 않습니다. 운영진에게 문의해주세요.";
     case "competition-in-progress-exists":
@@ -66,7 +74,11 @@ export const competitionErrorMessage = (error: unknown): string => {
 
   if (res.status === 403) return "운영진만 할 수 있는 작업입니다.";
   if (res.status === 404) return "대회를 찾을 수 없습니다.";
-  if (res.status === 400) return res.message || "요청이 올바르지 않습니다.";
-  if (res.status === 409) return res.message || "이미 처리된 요청입니다.";
+  if (res.status === 400) return koreanOr(res.message, "요청이 올바르지 않습니다.");
+  if (res.status === 409)
+    return koreanOr(
+      res.message,
+      "지금은 처리할 수 없는 요청입니다. 새로고침 후 다시 시도해주세요."
+    );
   return "요청에 실패했습니다. 잠시 후 다시 시도해주세요.";
 };

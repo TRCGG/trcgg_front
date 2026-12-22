@@ -89,19 +89,23 @@ const Field = ({
   </div>
 );
 
-const LinkRequired = () => (
+interface ApplyBlockedProps {
+  title: string;
+  description: string;
+  linkLabel: string;
+}
+
+const ApplyBlocked = ({ title, description, linkLabel }: ApplyBlockedProps) => (
   <div className="flex flex-col items-center gap-4 rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-10 text-center">
     <div>
-      <h2 className="text-[17px] font-bold text-surface-heading">
-        라이엇 계정을 연동해야 신청할 수 있어요
-      </h2>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-surface-muted">
-        연동하면 롤 아이디와 포지션이 신청서에 자동으로 채워져요.
+      <h2 className="break-all text-[17px] font-bold text-surface-heading">{title}</h2>
+      <p className="mt-1.5 break-keep text-[13px] leading-relaxed text-surface-muted">
+        {description}
       </p>
     </div>
     <Link href={RIOT_LINK_PATH}>
       <a className="inline-flex h-10 items-center rounded-lg bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-surface-accentHover">
-        라이엇 계정 연동하기
+        {linkLabel}
       </a>
     </Link>
   </div>
@@ -263,12 +267,6 @@ const CompetitionApplyPage: NextPage = () => {
               </Link>
             )}
           </div>
-          {account && !account.playerCode && (
-            <p className="text-xs leading-relaxed text-yellow">
-              이 계정은 아직 내전 기록이 없어 신청할 수 없어요. 내전 리플이 한 번 올라오면 신청할 수
-              있어요.
-            </p>
-          )}
           {isEditing && !readOnly && (
             <p className="text-[11px] leading-relaxed text-primary3">
               계정을 바꾸려면 신청을 취소한 뒤 다시 신청해주세요.
@@ -478,11 +476,28 @@ const CompetitionApplyPage: NextPage = () => {
       return <TextCard text="종료된 대회입니다" />;
     if (competition && competition.status === "IN_PROGRESS" && !mine)
       return <TextCard text="참가 신청이 마감된 대회입니다" />;
-    if (myApplicationRes === undefined) return <TextCard text="내 신청서를 불러오지 못했습니다" />;
+    if (myApplicationRes === undefined)
+      return <TextCard text="신청 정보를 불러오지 못했습니다. 잠시 후 새로고침해주세요." />;
     if (isFirstApply) {
       if (isLoadingProfile) return <ApplyFormSkeleton />;
-      if (!profile) return <TextCard text="프로필을 불러오지 못했습니다" />;
-      if (!riotLink) return <LinkRequired />;
+      if (!profile)
+        return <TextCard text="프로필을 불러오지 못했습니다. 잠시 후 새로고침해주세요." />;
+      if (!riotLink)
+        return (
+          <ApplyBlocked
+            title="라이엇 계정을 연동해야 신청할 수 있어요"
+            description="연동하면 롤 아이디와 포지션이 신청서에 자동으로 채워져요."
+            linkLabel="라이엇 계정 연동하기"
+          />
+        );
+      if (!riotLink.playerCode)
+        return (
+          <ApplyBlocked
+            title={`${riotLink.riotName}#${riotLink.riotTag}`}
+            description="이 계정은 아직 내전 기록이 없어 신청할 수 없어요. 내전 리플이 한 번 올라오면 신청할 수 있어요."
+            linkLabel="다른 계정으로 연동 변경"
+          />
+        );
     }
     return renderForm();
   };
