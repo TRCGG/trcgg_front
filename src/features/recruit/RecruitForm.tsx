@@ -33,7 +33,7 @@ import {
 } from "./RecruitFormFields";
 import { aramSizeLabel, conditionLabel, formatLabels, TYPE_LABEL } from "./recruitMeta";
 import { dateLabel, dayIndexOf, relativeDay, timeOf, todayIndex, weekdayOf } from "./recruitTime";
-import { DayStrip, TimePicker } from "./RecruitTimePicker";
+import { DayStrip, TimeInput } from "./RecruitTimePicker";
 import { buttonClass, CARD_CLASS, DotList, PrizeIcon, TypeTag } from "./RecruitUi";
 
 const TYPE_OPTIONS: Option<RecruitType>[] = (["CUSTOM", "FLEX", "ARAM"] as const).map((value) => ({
@@ -57,9 +57,6 @@ interface TimeFieldProps {
   onChange: (patch: Partial<RecruitFormState>) => void;
 }
 
-const PICKER_CLASS =
-  "flex w-full max-w-[540px] flex-col gap-2 rounded-xl border border-surface-cardBorder bg-surface-field p-2.5";
-
 const StartTimeFields = ({ form, now, onChange }: TimeFieldProps) => {
   const today = todayIndex(now);
   const days = Array.from({ length: RECRUIT_START_DATE_DAYS }, (_, i) => today + i);
@@ -70,21 +67,21 @@ const StartTimeFields = ({ form, now, onChange }: TimeFieldProps) => {
           지금은 {dateLabel(form.startDay)} {form.startTime}에 시작해요.
         </p>
       )}
-      <div className={PICKER_CLASS}>
-        <DayStrip
-          days={days}
-          value={form.startDay}
-          now={now}
-          onChange={(startDay) => onChange({ startDay })}
-        />
-        <div className="border-t border-surface-rowLine" />
-        <TimePicker
+      <DayStrip
+        days={days}
+        value={form.startDay}
+        now={now}
+        onChange={(startDay) => onChange({ startDay })}
+      />
+      <div className="flex items-start gap-2 text-[13px] text-surface-subtle">
+        <TimeInput
           label="시작 시각"
           day={form.startDay}
           value={form.startTime}
           now={now}
           onChange={(startTime) => onChange({ startTime })}
         />
+        <span className="leading-10">에 시작</span>
       </div>
     </>
   );
@@ -116,14 +113,15 @@ const CloseTimeFields = ({
         onChange={(day) => onChange({ closeDay: day === AUTO_CLOSE ? null : day })}
       />
       {form.closeDay !== null && (
-        <div className={PICKER_CLASS}>
-          <TimePicker
+        <div className="flex items-start gap-2 text-[13px] text-surface-subtle">
+          <TimeInput
             label="종료 시각"
             day={form.closeDay}
             value={form.closeTime}
             now={now}
             onChange={(closeTime) => onChange({ closeTime })}
           />
+          <span className="leading-10">에 종료</span>
         </div>
       )}
     </>
