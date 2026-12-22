@@ -11,7 +11,7 @@ import {
 } from "./recruitTime";
 import { FIELD_CLASS, FOCUS_RING } from "./RecruitUi";
 
-const INVALID_TIME = "21:30처럼 입력해 주세요.";
+const INVALID_TIME = "2130 또는 21:30처럼 입력해 주세요.";
 
 interface DayStripProps {
   days: number[];
@@ -157,6 +157,8 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
             id={`${id}-list`}
             role="listbox"
             aria-label={label}
+            // Chrome은 스크롤되는 목록에도 Tab을 멈춰, 목록이 닫힐 때 포커스가 사라진다.
+            tabIndex={-1}
             // 목록을 눌러도 입력칸의 포커스가 빠지지 않아야 누르기 전에 닫히지 않는다.
             onMouseDown={(e) => e.preventDefault()}
             className="absolute left-0 top-full z-20 mt-1.5 max-h-[216px] w-full overflow-y-auto rounded-lg border border-surface-chipBorder bg-surface-chip p-1 shadow-[0_12px_32px_theme(colors.black/0.45)]"
