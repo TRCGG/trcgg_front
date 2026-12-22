@@ -50,6 +50,8 @@ const useRecruitActions = (guildId: string, recruitId: number) => {
   const cancel = useMutation({
     mutationFn: (body: { reason: string; memberId?: string }) =>
       cancelRecruitEntry(guildId, recruitId, body),
+    // 기본값이면 오프라인일 때 요청을 미뤄 두어, 취소 창이 닫히지 않고 나중에 뒤늦게 취소된다.
+    networkMode: "always",
     onSuccess,
     onError,
   });
