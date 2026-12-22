@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import Avatar from "@/components/ui/Avatar";
-import type { LanePosition } from "@/data/types/h2h";
 import {
   RECRUIT_LANE_CAPACITY,
   RECRUIT_WAIT_CAPACITY,
@@ -8,36 +7,55 @@ import {
   RecruitEntry,
 } from "@/data/types/recruit";
 import { positionLabel } from "@/features/competition/competitionMeta";
-import { freeSeats, laneSeats, LaneSeats } from "./recruitSeats";
+import { freeSeats, JoinSeat, laneSeats, LaneSeats } from "./recruitSeats";
 import { CARD_CLASS, FOCUS_RING, Lane, MeBadge, Plus } from "./RecruitUi";
 
-const SIZE = { md: "h-9", sm: "h-8" } as const;
+const SIZE = { md: "h-11 sm:h-9", sm: "h-11 sm:h-8" } as const;
+const SLOT_GRID = "grid grid-cols-2 gap-1.5 sm:grid-cols-1";
 type SlotSize = keyof typeof SIZE;
 
-const EmptySlot = ({ size = "md" }: { size?: SlotSize }) => (
+const EmptySlot = ({ size = "md", className = "" }: { size?: SlotSize; className?: string }) => (
   <div
     aria-hidden="true"
-    className={`w-full rounded-lg border border-dashed border-surface-cardBorder ${SIZE[size]}`}
+    className={`w-full rounded-lg border border-dashed border-surface-cardBorder ${SIZE[size]} ${className}`}
   />
 );
 
-interface AddSlotProps {
+interface AddAction {
+  /** 칸에 보이는 글자 */
+  text: string;
+  /** 어느 자리인지까지 담은 이름 */
   label: string;
+  isWait: boolean;
+}
+
+interface AddSlotProps {
+  action: AddAction;
   disabled: boolean;
   onClick: () => void;
   size?: SlotSize;
 }
 
-const AddSlot = ({ label, disabled, onClick, size = "md" }: AddSlotProps) => (
+const AddSlot = ({
+  action: { text, label, isWait },
+  disabled,
+  onClick,
+  size = "md",
+}: AddSlotProps) => (
   <button
     type="button"
     aria-label={label}
     title={label}
     disabled={disabled}
     onClick={onClick}
-    className={`flex w-full items-center justify-center rounded-lg border border-dashed border-surface-copyBorder text-primary1 transition-colors hover:border-solid hover:border-surface-hoverBorder hover:bg-surface-hoverBg disabled:cursor-wait disabled:opacity-50 ${SIZE[size]} ${FOCUS_RING}`}
+    className={`flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed text-[13px] font-semibold transition-colors hover:border-solid hover:border-surface-hoverBorder hover:bg-surface-hoverBg disabled:cursor-wait disabled:opacity-50 ${
+      isWait
+        ? "border-surface-copyBorder text-surface-subtle"
+        : "border-surface-accentBorder text-surface-accentText"
+    } ${SIZE[size]} ${FOCUS_RING}`}
   >
-    <Plus />
+    <Plus className="h-3 w-3" />
+    {text}
   </button>
 );
 
@@ -77,11 +95,12 @@ const emptyKeys = (count: number) =>
 interface SlotListProps {
   entries: RecruitEntry[];
   capacity: number;
-  /** 가장 앞 빈칸에 +를 둔다 */
-  addLabel: string | null;
+  /** 가장 앞 빈칸에 신청 버튼을 둔다 */
+  addAction: AddAction | null;
   busy: boolean;
   size?: SlotSize;
   showMainLane?: boolean;
+  hideEmptyOnPhone?: boolean;
   onAdd: () => void;
   onOpen: (entry: RecruitEntry) => void;
 }
@@ -89,10 +108,11 @@ interface SlotListProps {
 const SlotList = ({
   entries,
   capacity,
-  addLabel,
+  addAction,
   busy,
   size = "md",
   showMainLane = false,
+  hideEmptyOnPhone = false,
   onAdd,
   onOpen,
 }: SlotListProps) => (
@@ -107,10 +127,10 @@ const SlotList = ({
       />
     ))}
     {emptyKeys(capacity - entries.length).map((key, index) =>
-      addLabel && index === 0 ? (
-        <AddSlot key={key} label={addLabel} disabled={busy} onClick={onAdd} size={size} />
+      addAction && index === 0 ? (
+        <AddSlot key={key} action={addAction} disabled={busy} onClick={onAdd} size={size} />
       ) : (
-        <EmptySlot key={key} size={size} />
+        <EmptySlot key={key} size={size} className={hideEmptyOnPhone ? "hidden sm:block" : ""} />
       )
     )}
   </>
@@ -120,7 +140,7 @@ interface BoardProps {
   detail: RecruitDetail;
   canJoin: boolean;
   busy: boolean;
-  onJoin: (lane: LanePosition | null) => void;
+  onJoin: (seat: JoinSeat) => void;
   onOpenEntry: (entry: RecruitEntry) => void;
 }
 
@@ -134,8 +154,13 @@ const LaneCard = ({
   const { lane, matches, wait, filled, capacity, joinAt } = seats;
   const name = positionLabel(lane);
   const joinTeamNo = joinAt !== null && joinAt !== "wait" ? joinAt.teamNo : null;
-  const seatAction = hasEntry ? `${name} 라인으로 옮기기` : `${name}에 신청`;
-  const waitAction = hasEntry ? `${name} 대기로 옮기기` : `${name} 대기에 신청`;
+  const canWait = joinAt === "wait";
+  const seatAction: AddAction = hasEntry
+    ? { text: "옮기기", label: `${name} 라인으로 옮기기`, isWait: false }
+    : { text: "신청", label: `${name} 신청`, isWait: false };
+  const waitAction: AddAction = hasEntry
+    ? { text: "대기 옮기기", label: `${name} 대기 옮기기`, isWait: true }
+    : { text: "대기 신청", label: `${name} 대기 신청`, isWait: true };
 
   return (
     <section aria-label={name} className={`${CARD_CLASS} flex flex-col gap-1.5 p-3`}>
@@ -162,32 +187,43 @@ const LaneCard = ({
               className="my-1 border-t border-dashed border-surface-copyBorder"
             />
           )}
-          <SlotList
-            entries={entries}
-            capacity={RECRUIT_LANE_CAPACITY}
-            addLabel={joinTeamNo === teamNo ? seatAction : null}
-            busy={busy}
-            onAdd={() => onJoin(lane)}
-            onOpen={onOpenEntry}
-          />
+          <div className={SLOT_GRID}>
+            <SlotList
+              entries={entries}
+              capacity={RECRUIT_LANE_CAPACITY}
+              addAction={joinTeamNo === teamNo ? seatAction : null}
+              busy={busy}
+              onAdd={() => onJoin({ lane, isWait: false })}
+              onOpen={onOpenEntry}
+            />
+          </div>
         </Fragment>
       ))}
 
-      <div className="mt-1.5 flex items-center justify-between border-t border-surface-rowLine px-0.5 pt-2 text-xs font-semibold text-surface-muted">
-        <span>대기</span>
-        <span className="tabular-nums">
-          {wait.length} / {RECRUIT_LANE_CAPACITY}
-        </span>
+      <div className={wait.length > 0 || canWait ? "" : "hidden sm:block"}>
+        <div
+          className={`mb-1.5 mt-1.5 items-center justify-between border-t border-surface-rowLine px-0.5 pt-2 text-xs font-semibold text-surface-muted ${
+            wait.length > 0 ? "flex" : "hidden sm:flex"
+          }`}
+        >
+          <span>대기</span>
+          <span className="tabular-nums">
+            {wait.length} / {RECRUIT_LANE_CAPACITY}
+          </span>
+        </div>
+        <div className={wait.length > 0 ? SLOT_GRID : "grid gap-1.5"}>
+          <SlotList
+            entries={wait}
+            capacity={RECRUIT_LANE_CAPACITY}
+            addAction={canWait ? waitAction : null}
+            busy={busy}
+            size="sm"
+            hideEmptyOnPhone
+            onAdd={() => onJoin({ lane, isWait: true })}
+            onOpen={onOpenEntry}
+          />
+        </div>
       </div>
-      <SlotList
-        entries={wait}
-        capacity={RECRUIT_LANE_CAPACITY}
-        addLabel={joinAt === "wait" ? waitAction : null}
-        busy={busy}
-        size="sm"
-        onAdd={() => onJoin(lane)}
-        onOpen={onOpenEntry}
-      />
     </section>
   );
 };
@@ -211,10 +247,10 @@ const FreeBoard = ({ detail, canJoin, busy, onJoin, onOpenEntry }: BoardProps) =
         <SlotList
           entries={entries}
           capacity={capacity}
-          addLabel={canJoinSeat ? "참가 신청" : null}
+          addAction={canJoinSeat ? { text: "신청", label: "참가 신청", isWait: false } : null}
           busy={busy}
           showMainLane
-          onAdd={() => onJoin(null)}
+          onAdd={() => onJoin({ lane: null, isWait: false })}
           onOpen={onOpenEntry}
         />
       </div>
@@ -227,11 +263,13 @@ const FreeBoard = ({ detail, canJoin, busy, onJoin, onOpenEntry }: BoardProps) =
             <SlotList
               entries={wait}
               capacity={wait.length + (canJoinWait ? 1 : 0)}
-              addLabel={canJoinWait ? "대기에 신청" : null}
+              addAction={
+                canJoinWait ? { text: "대기 신청", label: "대기 신청", isWait: true } : null
+              }
               busy={busy}
               size="sm"
               showMainLane
-              onAdd={() => onJoin(null)}
+              onAdd={() => onJoin({ lane: null, isWait: true })}
               onOpen={onOpenEntry}
             />
           </div>

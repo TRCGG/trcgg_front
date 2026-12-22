@@ -1,36 +1,29 @@
-import { useState } from "react";
 import useNow from "@/hooks/common/useNow";
+import useRecruitFilter, { RecruitTab, RecruitTypeFilter } from "@/hooks/recruit/useRecruitFilter";
 import useRecruits from "@/hooks/recruit/useRecruits";
-import { RecruitListItem, RecruitType } from "@/data/types/recruit";
 import MyRecruitCard from "./MyRecruitCard";
 import { recruitErrorMessage } from "./recruitErrors";
+import { canApply } from "./recruitGroups";
 import { RecruitSkeleton } from "./RecruitGate";
 import { TYPE_LABEL } from "./recruitMeta";
 import RecruitTimeline from "./RecruitTimeline";
 import { buttonClass, CARD_CLASS, FOCUS_RING } from "./RecruitUi";
 
-type Tab = "open" | "closed";
-type TypeFilter = RecruitType | "ALL";
-
-const TABS: { key: Tab; label: string }[] = [
+const TABS: { key: RecruitTab; label: string }[] = [
   { key: "open", label: "진행 중" },
   { key: "closed", label: "종료" },
 ];
 
-const TYPE_FILTERS: { key: TypeFilter; label: string }[] = [
+const TYPE_FILTERS: { key: RecruitTypeFilter; label: string }[] = [
   { key: "ALL", label: "전체" },
   { key: "CUSTOM", label: TYPE_LABEL.CUSTOM },
   { key: "FLEX", label: TYPE_LABEL.FLEX },
   { key: "ARAM", label: TYPE_LABEL.ARAM },
 ];
 
-const canApply = (item: RecruitListItem) => !item.myEntry && item.applyBlock === null;
-
 const RecruitBoard = ({ guildId }: { guildId: string }) => {
   const now = useNow();
-  const [tab, setTab] = useState<Tab>("open");
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
-  const [onlyApplicable, setOnlyApplicable] = useState(false);
+  const { tab, type: typeFilter, onlyApplicable, setFilter } = useRecruitFilter();
   const openQuery = useRecruits(guildId, "open");
   const closedQuery = useRecruits(guildId, "closed", tab === "closed");
 
@@ -39,7 +32,7 @@ const RecruitBoard = ({ guildId }: { guildId: string }) => {
   const items = (query.data ?? []).filter(
     (item) =>
       (typeFilter === "ALL" || item.recruitType === typeFilter) &&
-      (tab === "closed" || !onlyApplicable || canApply(item))
+      (tab === "closed" || !onlyApplicable || canApply(item, openItems, now))
   );
 
   const emptyMessage = () => {
@@ -86,7 +79,7 @@ const RecruitBoard = ({ guildId }: { guildId: string }) => {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setTab(key)}
+              onClick={() => setFilter({ tab: key })}
               className={`flex items-center gap-1.5 pb-[11px] ${FOCUS_RING} ${
                 active
                   ? "font-bold text-surface-heading shadow-[inset_0_-2px_0_theme(colors.surface.heading)]"
@@ -112,8 +105,8 @@ const RecruitBoard = ({ guildId }: { guildId: string }) => {
               key={key}
               type="button"
               aria-pressed={active}
-              onClick={() => setTypeFilter(key)}
-              className={`h-8 rounded-full border px-3 text-[12.5px] font-semibold transition-colors ${FOCUS_RING} ${
+              onClick={() => setFilter({ type: key })}
+              className={`h-11 rounded-full border px-3 sm:h-8 text-[12.5px] font-semibold transition-colors ${FOCUS_RING} ${
                 active
                   ? "border-surface-heading bg-surface-heading text-page-bg"
                   : "border-surface-chipBorder bg-surface-chip text-surface-subtle hover:border-surface-hoverBorder"
@@ -126,13 +119,13 @@ const RecruitBoard = ({ guildId }: { guildId: string }) => {
         {tab === "open" && (
           <label
             htmlFor="recruit-only-applicable"
-            className="ml-auto flex cursor-pointer items-center gap-2 text-[12.5px] text-surface-subtle"
+            className="ml-auto flex min-h-[44px] cursor-pointer items-center gap-2 text-[12.5px] text-surface-subtle sm:min-h-0"
           >
             <input
               id="recruit-only-applicable"
               type="checkbox"
               checked={onlyApplicable}
-              onChange={(e) => setOnlyApplicable(e.target.checked)}
+              onChange={(e) => setFilter({ onlyApplicable: e.target.checked })}
               className="h-4 w-4 cursor-pointer accent-surface-accent"
             />
             신청 가능한 것만 보기

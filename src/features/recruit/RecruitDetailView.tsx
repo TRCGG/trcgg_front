@@ -7,11 +7,13 @@ import { RIOT_LINK_PATH } from "@/features/mypage/riotLink/riotLinkPath";
 import useNow from "@/hooks/common/useNow";
 import useToastMessage from "@/hooks/common/useToastMessage";
 import useRecruitActions from "@/hooks/recruit/useRecruitActions";
+import { recruitListPath } from "@/hooks/recruit/useRecruitFilter";
 import useRecruits from "@/hooks/recruit/useRecruits";
 import type { LanePosition } from "@/data/types/h2h";
 import { RecruitDetail, RecruitEntry } from "@/data/types/recruit";
 import copyText from "@/utils/clipboard";
 import {
+  ApplyDialog,
   CancelDialog,
   ConflictDialog,
   DeleteDialog,
@@ -19,6 +21,7 @@ import {
   LaneMoveDialog,
 } from "./RecruitDialogs";
 import { recruitErrorMessage } from "./recruitErrors";
+import { conflictsOf } from "./recruitGroups";
 import { CancelledPanel, LogPanel } from "./RecruitHistory";
 import {
   applyBlockReason,
@@ -29,7 +32,7 @@ import {
   typeLabel,
 } from "./recruitMeta";
 import RecruitSeatBoard from "./RecruitSeatBoard";
-import { seatedCount, vacancyText } from "./recruitSeats";
+import { JoinSeat, seatedCount, vacancyText } from "./recruitSeats";
 import {
   dateLabel,
   dayIndexOf,
@@ -51,6 +54,7 @@ import {
 } from "./RecruitUi";
 
 type Dialog =
+  | { kind: "apply"; seat: JoinSeat }
   | { kind: "cancel"; target: RecruitEntry | null }
   | { kind: "conflict"; lane: LanePosition | null }
   | { kind: "lane"; lane: LanePosition }
@@ -158,9 +162,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
 
   const listItem = openRecruits?.find((item) => item.id === detail.id);
   const applyBlock = listItem?.applyBlock ?? null;
-  const conflicts = (openRecruits ?? []).filter((item) =>
-    listItem?.myTimeConflicts.some((conflict) => conflict.recruitId === item.id)
-  );
+  const conflicts = conflictsOf(listItem, openRecruits ?? []);
   const mine = detail.me.entry;
   const isBlocked =
     applyBlock === "riot-link-required" || applyBlock === "recruit-tier-not-eligible";
@@ -181,7 +183,8 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
     toast.show(message);
   };
 
-  const handleJoin = (lane: LanePosition | null) => {
+  const handleJoin = (seat: JoinSeat) => {
+    const { lane } = seat;
     if (mine) {
       if (lane) setDialog({ kind: "lane", lane });
       return;
@@ -190,7 +193,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
       setDialog({ kind: "conflict", lane });
       return;
     }
-    apply.mutate(lane, { onSuccess: done("신청했어요."), onError: showError });
+    setDialog({ kind: "apply", seat });
   };
 
   const handleShare = async () => {
@@ -278,6 +281,22 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
 
   const renderDialog = () => {
     switch (dialog?.kind) {
+      case "apply":
+        return (
+          <ApplyDialog
+            detail={detail}
+            seat={dialog.seat}
+            now={now}
+            isPending={apply.isPending}
+            onClose={close}
+            onConfirm={() =>
+              apply.mutate(dialog.seat.lane, {
+                onSuccess: done("신청했어요."),
+                onError: showError,
+              })
+            }
+          />
+        );
       case "cancel":
         return (
           <CancelDialog
@@ -367,7 +386,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
         aria-label="현재 위치"
         className="flex items-center gap-1.5 text-[12.5px] text-surface-muted"
       >
-        <Link href="/recruits">
+        <Link href={recruitListPath()}>
           <a className="shrink-0 hover:text-surface-heading">게임모집</a>
         </Link>
         <Chevron className="-rotate-90" />
@@ -405,7 +424,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
           <button
             type="button"
             onClick={handleShare}
-            className={`${buttonClass("primary", "sm")} ml-auto`}
+            className={`${buttonClass("ghost", "sm")} ml-auto`}
           >
             공유
           </button>

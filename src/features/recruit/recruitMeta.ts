@@ -1,6 +1,7 @@
 import type { LanePosition } from "@/data/types/h2h";
 import {
   RECRUIT_TIERS,
+  RecruitApplyBlock,
   RecruitBanPick,
   RecruitCondition,
   RecruitListItem,
@@ -94,6 +95,14 @@ export const seatLabel = (seat: { teamNo: number | null; lane: LanePosition | nu
   return lane ?? "참가";
 };
 
+/** 목록에 바로 보여 줄 짧은 이유. 자세한 말은 applyBlockReason */
+export const APPLY_BLOCK_LABEL: Record<RecruitApplyBlock, string> = {
+  "riot-link-required": "라이엇 연동 필요",
+  "recruit-tier-not-eligible": "티어 조건 안 맞음",
+  "recruit-time-conflict": "시간 겹침",
+  "recruit-full": "자리 없음",
+};
+
 export const applyBlockReason = (
   item: Pick<RecruitListItem, "applyBlock" | "condition">
 ): string | null => {
@@ -103,7 +112,7 @@ export const applyBlockReason = (
     case "recruit-tier-not-eligible":
       return `솔로랭크 ${conditionLabel(item.condition)}만 신청할 수 있어요`;
     case "recruit-time-conflict":
-      return "신청한 다른 모집과 2시간 안이라 신청할 수 없어요";
+      return "신청한 다른 모집과 시작 시간이 2시간 안으로 겹쳐요";
     case "recruit-full":
       return "자리가 다 찼어요";
     default:

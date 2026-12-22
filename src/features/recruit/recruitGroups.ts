@@ -1,5 +1,6 @@
-import { RecruitListItem } from "@/data/types/recruit";
-import { dayIndexOf, timeOf, todayIndex } from "./recruitTime";
+import { RECRUIT_WAIT_CAPACITY, RecruitListItem } from "@/data/types/recruit";
+import { totalCapacity } from "./recruitMeta";
+import { dayIndexOf, minutesUntil, timeOf, todayIndex } from "./recruitTime";
 
 export interface RecruitTimeSlot {
   time: string;
@@ -44,6 +45,36 @@ export const groupByDay = (
   const groups = [...days.values()].sort((a, b) => (a.dayIndex - b.dayIndex) * direction);
   groups.forEach((group) => group.slots.sort((a, b) => a.time.localeCompare(b.time) * direction));
   return groups;
+};
+
+/** 확정된 모집이 이 시간 안에 시작하면 다른 모집으로 옮기지 못하게 한다. */
+const MOVE_LOCK_MINUTES = 60;
+
+/** 겹치는 내 신청 때문에 옮기기도 막혔는지 */
+export const isMoveLocked = (conflicts: RecruitListItem[], now: number) =>
+  conflicts.some(
+    ({ status, startDate }) =>
+      status === "CONFIRMED" && startDate && minutesUntil(startDate, now) <= MOVE_LOCK_MINUTES
+  );
+
+/** 이 모집과 시간이 겹치는 내 신청들 */
+export const conflictsOf = (item: RecruitListItem | undefined, openItems: RecruitListItem[]) =>
+  openItems.filter((other) =>
+    item?.myTimeConflicts.some((conflict) => conflict.recruitId === other.id)
+  );
+
+/** 서버는 시간 겹침을 자리 없음보다 먼저 알려 주므로, 겹치는 모집이 찼는지는 여기서 센다. */
+const isFull = (item: RecruitListItem) =>
+  item.entryCount >=
+  totalCapacity(item) + (item.recruitType === "CUSTOM" ? RECRUIT_WAIT_CAPACITY : 0);
+
+/** 시간이 겹쳐도 옮길 수 있으면 신청할 수 있는 모집으로 본다. */
+export const canApply = (item: RecruitListItem, openItems: RecruitListItem[], now: number) => {
+  if (item.myEntry) return false;
+  if (item.applyBlock === "recruit-time-conflict") {
+    return !isFull(item) && !isMoveLocked(conflictsOf(item, openItems), now);
+  }
+  return item.applyBlock === null;
 };
 
 const startMs = (item: RecruitListItem) =>

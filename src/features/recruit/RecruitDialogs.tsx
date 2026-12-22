@@ -15,13 +15,13 @@ import {
   RecruitListItem,
 } from "@/data/types/recruit";
 import { positionLabel } from "@/features/competition/competitionMeta";
+import { isMoveLocked } from "./recruitGroups";
 import { isRecruitTier, seatLabel } from "./recruitMeta";
-import { dayTimeLabel, minutesUntil, timeOf, untilLabel } from "./recruitTime";
+import { dayTimeLabel, timeOf, untilLabel } from "./recruitTime";
+import { JoinSeat } from "./recruitSeats";
 import { buttonClass, Lane, MODAL_CLASS } from "./RecruitUi";
 
 const REASON_MIN = 4;
-/** 확정된 모집이 이 시간 안에 시작하면 다른 모집으로 옮기지 못하게 한다. */
-const MOVE_LOCK_MINUTES = 60;
 
 const Title = ({ children }: { children: ReactNode }) => (
   <h2 className="pr-8 text-lg font-extrabold text-surface-heading">{children}</h2>
@@ -195,10 +195,7 @@ export const ConflictDialog = ({
   onClose,
   onMove,
 }: ConflictDialogProps) => {
-  const isLocked = conflicts.some(
-    ({ status, startDate }) =>
-      status === "CONFIRMED" && startDate && minutesUntil(startDate, now) <= MOVE_LOCK_MINUTES
-  );
+  const isLocked = isMoveLocked(conflicts, now);
 
   return (
     <Modal label="시간이 겹치는 신청" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
@@ -254,6 +251,54 @@ export const ConflictDialog = ({
             옮기기
           </button>
         )}
+      </Actions>
+    </Modal>
+  );
+};
+
+interface ApplyDialogProps {
+  detail: RecruitDetail;
+  seat: JoinSeat;
+  now: number;
+  isPending: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
+export const ApplyDialog = ({
+  detail,
+  seat: { lane, isWait },
+  now,
+  isPending,
+  onClose,
+  onConfirm,
+}: ApplyDialogProps) => {
+  const place = [lane && positionLabel(lane), isWait && "대기"].filter(Boolean).join(" ");
+  return (
+    <Modal label="참가 신청" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
+      <div className="flex items-center gap-3">
+        {lane && (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-surface-chipBorder bg-surface-chip">
+            <Lane lane={lane} size={20} />
+          </span>
+        )}
+        <Title>{place ? `${place}에 신청할까요?` : "참가 신청할까요?"}</Title>
+      </div>
+      <p className="mt-2 text-[13.5px] leading-relaxed text-surface-subtle">
+        {detail.startDate ? dayTimeLabel(detail.startDate, now) : "모바시"} · {detail.title}
+      </p>
+      <Actions>
+        <button type="button" onClick={onClose} className={buttonClass("ghost")}>
+          돌아가기
+        </button>
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={onConfirm}
+          className={buttonClass("primary")}
+        >
+          {isWait ? "대기 신청" : "신청"}
+        </button>
       </Actions>
     </Modal>
   );
