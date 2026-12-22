@@ -27,6 +27,7 @@ const RiotProfilePage = () => {
 
   const {
     data: userRecordData,
+    dataUpdatedAt,
     isLoading: isLoadingUserRecord,
     isSuccess: isUserRecordLoaded,
     error: userRecordError,
@@ -83,8 +84,11 @@ const RiotProfilePage = () => {
 
   useEffect(() => {
     if (!member || !isTypedDifferently) return;
-    // 주소가 바뀌면 같은 전적을 다시 받게 되므로, 받은 것을 새 주소의 키에 미리 넣는다.
-    queryClient.setQueryData(["userRecords", member.riotName, member.riotNameTag, guildId], data);
+    // 주소가 바뀌면 같은 전적을 다시 받게 되므로, 받은 것을 새 주소의 키에 미리 넣는다. 더 최신 전적이 있으면 둔다.
+    const key = ["userRecords", member.riotName, member.riotNameTag, guildId];
+    if ((queryClient.getQueryState(key)?.dataUpdatedAt ?? 0) < dataUpdatedAt) {
+      queryClient.setQueryData(key, data, { updatedAt: dataUpdatedAt });
+    }
     router.replace({
       pathname: router.pathname,
       query: { ...router.query, riotName: member.riotName, riotTag: member.riotNameTag },
