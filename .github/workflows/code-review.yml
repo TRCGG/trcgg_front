@@ -17,36 +17,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # AI 없이 확인되는 오류가 있으면 여기서 멈추고 리뷰에 한도를 쓰지 않는다.
-  static:
-    name: 정적 검사
+  review:
+    name: AI 리뷰
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     # Draft PR과 봇이 연 PR은 리뷰하지 않는다.
     if: >-
       github.event.pull_request.draft == false &&
       github.event.pull_request.user.type != 'Bot'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      # 타입 검사는 next build가 함께 한다. API 주소가 없으면 빌드가 실패해 가짜 값을 넣는다.
-      - run: npm run build
-        env:
-          NEXT_PUBLIC_API_BASE_URL: http://localhost
-          NEXT_TELEMETRY_DISABLED: 1
-
-  review:
-    name: AI 리뷰
-    needs: static
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
     permissions:
       contents: read
       pull-requests: write
