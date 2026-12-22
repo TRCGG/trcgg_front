@@ -10,6 +10,7 @@ import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
 import useChampions from "@/hooks/competition/useChampions";
+import useMostChampions from "@/hooks/competition/useMostChampions";
 import {
   COMPETITION_POSITIONS,
   CompetitionApplicationItem,
@@ -33,6 +34,7 @@ import {
 import { competitionErrorMessage } from "@/features/competition/competitionErrors";
 import useMyProfile from "@/hooks/me/useMyProfile";
 import useInvalidateCompetitions from "@/hooks/competition/useInvalidateCompetitions";
+import { PositionDraft } from "@/features/mypage/positionRules";
 import { RIOT_LINK_PATH } from "@/features/mypage/riotLink/riotLinkPath";
 import { track } from "@/utils/analytics";
 import { STALE_TIME } from "@/constants/staleTime";
@@ -117,10 +119,10 @@ const CompetitionApplyPage: NextPage = () => {
   const competitionId = typeof rawId === "string" ? Number(rawId) : null;
   const validId = competitionId !== null && Number.isFinite(competitionId) ? competitionId : null;
 
-  const [mainPosition, setMainPosition] = useState<CompetitionPosition | null>(null);
-  const [subPositions, setSubPositions] = useState<CompetitionSubPosition[]>([]);
+  // null이면 아직 직접 고르지 않은 것이라 연동 계정의 값을 보여 준다.
+  const [pickedPositions, setPickedPositions] = useState<PositionDraft | null>(null);
   // 신청 API는 champNameEng(영문명)을 받는다. 내부 id를 보내면 400 champion-not-found.
-  const [championNames, setChampionNames] = useState<string[]>([]);
+  const [pickedChampions, setPickedChampions] = useState<string[] | null>(null);
   const [availableTime, setAvailableTime] = useState("");
   const [captainAvailable, setCaptainAvailable] = useState<boolean | null>(null);
   const [practiceLevel, setPracticeLevel] = useState<PracticeLevel | null>(null);
@@ -152,9 +154,8 @@ const CompetitionApplyPage: NextPage = () => {
   // 기존 신청서를 폼에 채운다. 사용자가 편집을 시작한 뒤 덮어쓰지 않도록 id가 바뀔 때만 동작한다.
   useEffect(() => {
     if (!mine) return;
-    setMainPosition(mine.mainPosition);
-    setSubPositions(mine.subPositions);
-    setChampionNames(mine.champions.map((champion) => champion.champNameEng));
+    setPickedPositions({ mainPosition: mine.mainPosition, subPositions: mine.subPositions });
+    setPickedChampions(mine.champions.map((champion) => champion.champNameEng));
     setAvailableTime(mine.availableTime ?? "");
     setCaptainAvailable(mine.captainAvailable);
     setPracticeLevel(mine.practiceLevel);
@@ -166,15 +167,13 @@ const CompetitionApplyPage: NextPage = () => {
   const { data: profile, isLoading: isLoadingProfile } = useMyProfile(isMember && isFirstApply);
   const riotLink = profile?.riotLink ?? null;
 
-  // 프로필을 다시 받아 와도 직접 고른 포지션은 덮어쓰지 않는다.
-  useEffect(() => {
-    if (!isFirstApply || !riotLink) return;
-    if (!mainPosition && subPositions.length === 0) {
-      setMainPosition(riotLink.mainPosition);
-      setSubPositions(riotLink.subPositions);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFirstApply, riotLink]);
+  // state에 복사해 두면 다른 탭에서 연동을 바꿨을 때 이전 계정의 값이 남는다.
+  const autofillLink = isFirstApply ? riotLink : null;
+  const mostChampions = useMostChampions(guildId, autofillLink);
+  const positions = pickedPositions ?? autofillLink;
+  const mainPosition = positions?.mainPosition ?? null;
+  const subPositions = positions?.subPositions ?? [];
+  const championNames = pickedChampions ?? mostChampions;
 
   // 신청은 인증한 본인 계정으로만 받는다. 이미 낸 신청서는 그때 낸 계정을 그대로 보여 준다.
   const account = mine
@@ -185,19 +184,22 @@ const CompetitionApplyPage: NextPage = () => {
       };
 
   const toggleSub = (position: CompetitionSubPosition) => {
-    setSubPositions((prev) => {
-      if (prev.includes(position)) return prev.filter((item) => item !== position);
+    const nextSubPositions = (): CompetitionSubPosition[] => {
+      if (subPositions.includes(position)) return subPositions.filter((item) => item !== position);
       // 전체 가능은 다른 선택과 함께 둘 이유가 없다.
       if (position === "ALL") return ["ALL"];
-      const withoutAll = prev.filter((item) => item !== "ALL");
+      const withoutAll = subPositions.filter((item) => item !== "ALL");
       if (withoutAll.length >= SUB_MAX) return withoutAll;
       return [...withoutAll, position];
-    });
+    };
+    setPickedPositions({ mainPosition, subPositions: nextSubPositions() });
   };
 
   const pickMain = (position: CompetitionPosition) => {
-    setMainPosition(position);
-    setSubPositions((prev) => prev.filter((item) => item !== position));
+    setPickedPositions({
+      mainPosition: position,
+      subPositions: subPositions.filter((item) => item !== position),
+    });
   };
 
   const canSubmit =
@@ -311,7 +313,7 @@ const CompetitionApplyPage: NextPage = () => {
           <ChampionPicker
             champions={champions}
             value={championNames}
-            onChange={setChampionNames}
+            onChange={setPickedChampions}
             disabled={inputsLocked}
           />
         </Field>
@@ -486,7 +488,7 @@ const CompetitionApplyPage: NextPage = () => {
         return (
           <ApplyBlocked
             title="라이엇 계정을 연동해야 신청할 수 있어요"
-            description="연동하면 롤 아이디와 포지션이 신청서에 자동으로 채워져요."
+            description="연동하면 롤 아이디와 포지션, 주 챔피언이 신청서에 자동으로 채워져요."
             linkLabel="라이엇 계정 연동하기"
           />
         );
