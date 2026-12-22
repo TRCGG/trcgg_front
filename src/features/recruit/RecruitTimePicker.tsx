@@ -72,6 +72,13 @@ export const TimePicker = ({ label, day, value, now, onChange }: TimePickerProps
     const time = `${pad(next)}:${minute}`;
     onChange(isPast(time) ? `${pad(next)}:${lastMinute}` : time);
   };
+  const pickHalf = (afternoon: boolean) => {
+    const offset = afternoon ? HALF_DAY : 0;
+    const moved = `${pad((hour % HALF_DAY) + offset)}:${minute}`;
+    const times = HOURS.flatMap((h) => MINUTES.map((m) => `${pad(h + offset)}:${m}`));
+    // 옮긴 시각이 지났으면 그 반나절에서 고를 수 있는 가장 이른 시각으로 맞춘다.
+    onChange(isPast(moved) ? (times.find((time) => !isPast(time)) ?? moved) : moved);
+  };
 
   return (
     <div
@@ -85,10 +92,8 @@ export const TimePicker = ({ label, day, value, now, onChange }: TimePickerProps
             key={String(afternoon)}
             type="button"
             aria-pressed={afternoon === isAfternoon}
-            disabled={
-              afternoon !== isAfternoon && isPast(`${afternoon ? "23" : "11"}:${lastMinute}`)
-            }
-            onClick={() => pickHour((hour % HALF_DAY) + (afternoon ? HALF_DAY : 0))}
+            disabled={afternoon !== isAfternoon && isPast(afternoon ? "23:30" : "11:30")}
+            onClick={() => pickHalf(afternoon)}
             className={`h-9 ${cellClass(afternoon === isAfternoon)}`}
           >
             {afternoon ? "오후" : "오전"}
