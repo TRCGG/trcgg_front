@@ -2,6 +2,7 @@ import Link from "next/link";
 import Tooltip from "@/components/ui/Tooltip";
 import { RecruitListItem } from "@/data/types/recruit";
 import {
+  APPLY_BLOCK_LABEL,
   applyBlockReason,
   conditionLabel,
   formatLabels,
@@ -46,11 +47,11 @@ const MyState = ({ item }: { item: RecruitListItem }) => {
     );
   }
   const reason = applyBlockReason(item);
-  if (!reason) return null;
+  if (!item.applyBlock || !reason) return null;
   return (
     <Tooltip compact content={reason} className="z-10">
       <span className="flex items-center gap-1.5 font-semibold text-surface-subtle">
-        참여 불가
+        {APPLY_BLOCK_LABEL[item.applyBlock]}
         <svg
           role="img"
           aria-label={reason}

@@ -9,6 +9,12 @@ import {
 import { positionLabel } from "@/features/competition/competitionMeta";
 import { totalCapacity } from "./recruitMeta";
 
+/** 신청하려고 누른 자리 */
+export interface JoinSeat {
+  lane: LanePosition | null;
+  isWait: boolean;
+}
+
 export interface LaneSeats {
   lane: LanePosition;
   /** 경기(10명 묶음)마다 그 라인에 앉은 사람 */
