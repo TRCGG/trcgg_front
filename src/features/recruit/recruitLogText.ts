@@ -23,7 +23,7 @@ import { dateTimeLabel } from "./recruitTime";
 export const LOG_LABEL: Record<RecruitLogType, string> = {
   CREATE: "모집 생성",
   SCHEDULE_POST: "게시",
-  UPDATE: "규칙 수정",
+  UPDATE: "수정",
   APPLY: "신청",
   CANCEL: "참가 취소",
   LANE_CHANGE: "라인 변경",

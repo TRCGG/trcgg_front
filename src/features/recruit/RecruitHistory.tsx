@@ -11,12 +11,11 @@ const LOG_STEP = 10;
 interface PanelProps {
   title: string;
   count: number;
-  summary?: string;
   children: ReactNode;
 }
 
 /** 기본으로 닫혀 있고 머리줄을 누르면 펼쳐지는 카드 */
-const CollapsiblePanel = ({ title, count, summary, children }: PanelProps) => {
+const CollapsiblePanel = ({ title, count, children }: PanelProps) => {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   return (
@@ -31,9 +30,6 @@ const CollapsiblePanel = ({ title, count, summary, children }: PanelProps) => {
         >
           <span className="shrink-0 text-[15px] font-bold text-surface-heading">{title}</span>
           <span className="shrink-0 tabular-nums text-surface-muted">{count}</span>
-          {!open && summary && (
-            <span className="hidden min-w-0 truncate text-surface-subtle sm:block">{summary}</span>
-          )}
           <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-primary1">
             {open ? "접기" : "펼치기"}
             <Chevron className={open ? "rotate-180" : ""} />
@@ -84,15 +80,10 @@ export const LogPanel = ({ guildId, recruitId }: { guildId: string; recruitId: n
   const [visible, setVisible] = useState(LOG_STEP);
   if (logs.length === 0) return null;
 
-  const last = logs[logs.length - 1];
   const rest = logs.length - visible;
 
   return (
-    <CollapsiblePanel
-      title="참가 로그"
-      count={logs.length}
-      summary={`${dateTimeLabel(last.createDate)} · ${last.actor?.displayName ?? "서버"} · ${LOG_LABEL[last.type]} · ${logText(last)}`}
-    >
+    <CollapsiblePanel title="참가 로그" count={logs.length}>
       <ul>
         {logs.slice(0, visible).map((log, index) => (
           <li

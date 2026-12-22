@@ -55,11 +55,7 @@ export const dateLabel = (dayIndex: number) => {
   return `${month}월 ${date}일 (${weekday})`;
 };
 
-/** 12.16 */
-export const shortDate = (dayIndex: number) => {
-  const { month, date } = kstDay(dayIndex);
-  return `${month}.${pad(date)}`;
-};
+export const dayOfMonth = (dayIndex: number) => kstDay(dayIndex).date;
 
 export const weekdayOf = (dayIndex: number) => kstDay(dayIndex).weekday;
 

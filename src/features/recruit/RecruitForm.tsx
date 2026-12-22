@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useNow from "@/hooks/common/useNow";
 import useSaveRecruit from "@/hooks/recruit/useSaveRecruit";
 import {
@@ -18,7 +18,7 @@ import {
   editRecruitForm,
   newRecruitForm,
   RecruitFormState,
-  recruitFormError,
+  recruitTimeError,
   toRecruitInput,
 } from "./recruitFormState";
 import {
@@ -28,22 +28,13 @@ import {
   Option,
   PrizeRow,
   Segmented,
-  Select,
   TierRow,
   TitleRow,
 } from "./RecruitFormFields";
 import { aramSizeLabel, conditionLabel, formatLabels, TYPE_LABEL } from "./recruitMeta";
-import {
-  dateLabel,
-  dayIndexOf,
-  relativeDay,
-  shortDate,
-  timeOf,
-  timeOptions,
-  todayIndex,
-  weekdayOf,
-} from "./recruitTime";
-import { buttonClass, CARD_CLASS, DotList, FOCUS_RING, PrizeIcon, TypeTag } from "./RecruitUi";
+import { dateLabel, dayIndexOf, relativeDay, timeOf, todayIndex, weekdayOf } from "./recruitTime";
+import { DayStrip, TimePicker } from "./RecruitTimePicker";
+import { buttonClass, CARD_CLASS, DotList, PrizeIcon, TypeTag } from "./RecruitUi";
 
 const TYPE_OPTIONS: Option<RecruitType>[] = (["CUSTOM", "FLEX", "ARAM"] as const).map((value) => ({
   value,
@@ -66,71 +57,41 @@ interface TimeFieldProps {
   onChange: (patch: Partial<RecruitFormState>) => void;
 }
 
-const TimeSelect = ({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (time: string) => void;
-}) => (
-  <Select
-    aria-label={label}
-    value={value}
-    onChange={(e) => onChange(e.target.value)}
-    className="w-[150px]"
-  >
-    {timeOptions(value).map((time) => (
-      <option key={time} value={time}>
-        {time}
-      </option>
-    ))}
-  </Select>
-);
+const PICKER_CLASS =
+  "flex w-full max-w-[540px] flex-col gap-2 rounded-xl border border-surface-cardBorder bg-surface-field p-2.5";
 
 const StartTimeFields = ({ form, now, onChange }: TimeFieldProps) => {
   const today = todayIndex(now);
   const days = Array.from({ length: RECRUIT_START_DATE_DAYS }, (_, i) => today + i);
   return (
     <>
-      <div className="grid w-full grid-cols-7 gap-1.5">
-        {days.map((day) => {
-          const active = day === form.startDay;
-          return (
-            <button
-              key={day}
-              type="button"
-              aria-pressed={active}
-              aria-label={dateLabel(day)}
-              onClick={() => onChange({ startDay: day })}
-              className={`flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-lg border transition-colors ${FOCUS_RING} ${
-                active
-                  ? "border-surface-accent bg-surface-accentBg"
-                  : "border-surface-cardBorder bg-surface-field hover:border-surface-hoverBorder"
-              }`}
-            >
-              <span className="text-[13px] font-semibold text-surface-heading">
-                {weekdayOf(day)}
-              </span>
-              <span className="text-[11px] tabular-nums text-surface-subtle">
-                {day - today < 2 ? relativeDay(day, now) : shortDate(day)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex items-center gap-2 text-[13px] text-surface-subtle">
-        <TimeSelect
+      {!days.includes(form.startDay) && (
+        <p className="text-[13px] text-surface-subtle">
+          지금은 {dateLabel(form.startDay)} {form.startTime}에 시작해요.
+        </p>
+      )}
+      <div className={PICKER_CLASS}>
+        <DayStrip
+          days={days}
+          value={form.startDay}
+          now={now}
+          onChange={(startDay) => onChange({ startDay })}
+        />
+        <div className="border-t border-surface-rowLine" />
+        <TimePicker
           label="시작 시각"
+          day={form.startDay}
           value={form.startTime}
+          now={now}
           onChange={(startTime) => onChange({ startTime })}
         />
-        에 시작
       </div>
     </>
   );
 };
+
+/** closeDay가 null(서버에 맡김)인 선택지의 값. 실제 날짜 번호와 겹치지 않는다. */
+const AUTO_CLOSE = -1;
 
 const CloseTimeFields = ({
   form,
@@ -140,38 +101,31 @@ const CloseTimeFields = ({
 }: TimeFieldProps & { canOmit: boolean }) => {
   const today = todayIndex(now);
   const days = Array.from({ length: RECRUIT_CLOSE_DATE_DAYS }, (_, i) => today + i);
+  const options: Option<number>[] = [
+    ...(canOmit ? [{ value: AUTO_CLOSE, label: "6시간 뒤 자동 종료" }] : []),
+    ...days.map((day) => ({ value: day, label: `${relativeDay(day, now)} (${weekdayOf(day)})` })),
+  ];
   return (
     <>
       <p className="text-[13px] text-surface-subtle">
         사람이 모이면 시작해요. 종료 시간이 되면 모집이 끝나요.
       </p>
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-surface-subtle">
-        <Select
-          aria-label="종료 날짜"
-          value={form.closeDay ?? ""}
-          onChange={(e) =>
-            onChange({ closeDay: e.target.value === "" ? null : Number(e.target.value) })
-          }
-          className="w-[190px]"
-        >
-          {canOmit && <option value="">6시간 뒤 자동 종료</option>}
-          {days.map((day) => (
-            <option key={day} value={day}>
-              {dateLabel(day)}
-            </option>
-          ))}
-        </Select>
-        {form.closeDay !== null && (
-          <>
-            <TimeSelect
-              label="종료 시각"
-              value={form.closeTime}
-              onChange={(closeTime) => onChange({ closeTime })}
-            />
-            에 종료
-          </>
-        )}
-      </div>
+      <Segmented
+        options={options}
+        value={form.closeDay ?? AUTO_CLOSE}
+        onChange={(day) => onChange({ closeDay: day === AUTO_CLOSE ? null : day })}
+      />
+      {form.closeDay !== null && (
+        <div className={PICKER_CLASS}>
+          <TimePicker
+            label="종료 시각"
+            day={form.closeDay}
+            value={form.closeTime}
+            now={now}
+            onChange={(closeTime) => onChange({ closeTime })}
+          />
+        </div>
+      )}
     </>
   );
 };
@@ -228,13 +182,14 @@ const RecruitForm = ({ guildId, original }: Props) => {
     original ? editRecruitForm(original, Date.now()) : newRecruitForm(Date.now())
   );
   const [isConfirming, setIsConfirming] = useState(false);
+  const timeErrorRef = useRef<HTMLDivElement>(null);
   const save = useSaveRecruit(guildId, original?.id ?? null);
 
   const patch = (next: Partial<RecruitFormState>) => setForm((prev) => ({ ...prev, ...next }));
   const isLocked = (field: RecruitLockedField) => original?.lockedFields.includes(field) ?? false;
 
   const input = toRecruitInput(form, original);
-  const formError = recruitFormError(form, original, now);
+  const timeError = recruitTimeError(form, original, now);
   const isBusy = save.isPending || save.isSuccess;
   // 바꾼 사람 본인에게는 DM이 가지 않는다.
   const notifyCount = original
@@ -256,6 +211,10 @@ const RecruitForm = ({ guildId, original }: Props) => {
         className={CARD_CLASS}
         onSubmit={(e) => {
           e.preventDefault();
+          if (timeError) {
+            timeErrorRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+            return;
+          }
           if (isStartChanged && notifyCount > 0) setIsConfirming(true);
           else submit();
         }}
@@ -303,16 +262,14 @@ const RecruitForm = ({ guildId, original }: Props) => {
               onChange={patch}
             />
           )}
+          {timeError && (
+            <div ref={timeErrorRef} role="alert" className="text-[13px] text-redText">
+              {timeError}
+            </div>
+          )}
         </FormRow>
         <TierRow form={form} onChange={patch} isLocked={isLocked("minTier")} />
         <PrizeRow form={form} onChange={patch} />
-        {form.recruitType === "CUSTOM" && (
-          <FormRow label="팀 자동 구성" hint="추후 도입" muted>
-            <p className="text-[13px] text-surface-muted md:pt-2">
-              MMR 도입 후 신청자로 팀을 자동으로 짜 줘요
-            </p>
-          </FormRow>
-        )}
         <div className="px-4 py-4 md:px-5">
           <div className="flex justify-end gap-2">
             <button
@@ -322,17 +279,11 @@ const RecruitForm = ({ guildId, original }: Props) => {
             >
               취소
             </button>
-            <button
-              type="submit"
-              disabled={isBusy || formError !== null}
-              className={buttonClass("primary")}
-            >
+            <button type="submit" disabled={isBusy} className={buttonClass("primary")}>
               {original ? "저장" : "모집 올리기"}
             </button>
           </div>
-          <ErrorText
-            message={formError ?? (save.isError ? recruitErrorMessage(save.error) : null)}
-          />
+          <ErrorText message={save.isError ? recruitErrorMessage(save.error) : null} />
         </div>
       </form>
 

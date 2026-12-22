@@ -24,6 +24,12 @@ export const NAV_GROUPS: NavGroup[] = [
     children: [],
   },
   {
+    label: "게임모집",
+    href: "/recruits",
+    match: (pathname) => startsWithPath(pathname, "/recruits"),
+    children: [],
+  },
+  {
     label: "리더보드",
     href: "/leaderboard",
     match: (pathname) => startsWithPath(pathname, "/leaderboard"),
@@ -41,12 +47,6 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "대회",
     href: "/competitions",
     match: (pathname) => startsWithPath(pathname, "/competitions"),
-    children: [],
-  },
-  {
-    label: "게임모집",
-    href: "/recruits",
-    match: (pathname) => startsWithPath(pathname, "/recruits"),
     children: [],
   },
 ];

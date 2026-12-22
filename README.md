@@ -138,7 +138,7 @@ export const getChampions = async (): Promise<ChampionItem[]> => {
 | `/champion`, `/user` | 클랜 랭킹 |
 | `/replay` | 리플레이 업로드 |
 | `/competitions` | 대회 목록·상세·신청·팀 편성 |
-| `/recruits` | 게임모집 목록·상세·만들기·규칙 수정 |
+| `/recruits` | 게임모집 목록·상세·만들기·수정 |
 | `/clan/*` | 클랜 관리 (업로드 권한·클랜원·부계정·정기 내전) |
 | `/about`, `/guide`, `/faq` | 서비스 소개, 이용 가이드, FAQ |
 | `/board` | 게시판 (개발 일지·FAQ·사용방법·기타). `/board/admin`은 adminNormal 이상의 글 관리 |

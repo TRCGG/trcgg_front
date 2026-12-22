@@ -19,22 +19,17 @@ export const LOCKED_HINT = "신청자가 있어 바꿀 수 없어요";
 interface RowProps {
   label: string;
   hint?: string;
-  muted?: boolean;
   children: ReactNode;
 }
 
-export const FormRow = ({ label, hint, muted = false, children }: RowProps) => (
+export const FormRow = ({ label, hint, children }: RowProps) => (
   <div
     role="group"
     aria-label={label}
     className="flex flex-col gap-2.5 border-b border-surface-rowLine px-4 py-[18px] md:grid md:grid-cols-[150px_minmax(0,1fr)] md:gap-4 md:px-5"
   >
     <div className="md:pt-2">
-      <div
-        className={`text-[13.5px] font-semibold ${muted ? "text-surface-subtle" : "text-surface-heading"}`}
-      >
-        {label}
-      </div>
+      <div className="text-[13.5px] font-semibold text-surface-heading">{label}</div>
       {hint && <div className="mt-0.5 text-xs text-surface-muted">{hint}</div>}
     </div>
     <div className="flex min-w-0 flex-col items-start gap-2.5">{children}</div>
