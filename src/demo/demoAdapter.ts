@@ -79,6 +79,7 @@ const ROUTES: [string[], Handler][] = [
     }),
   ],
   [["api", "champions"], () => comp.champions()],
+  [["api", "recruits", ":"], () => []],
   [["api", "competitions", ":"], (_, q) => comp.competitionList(q.get("status"), q.get("season"))],
   [
     ["api", "competitions", ":", "players", "*", "competitions"],

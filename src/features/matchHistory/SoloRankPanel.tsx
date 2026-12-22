@@ -36,7 +36,7 @@ export type SoloRankState =
   | { status: "invite" }
   | { status: "none" };
 
-const TIER_LABEL: Record<RankTier, string> = {
+export const TIER_LABEL: Record<RankTier, string> = {
   IRON: "아이언",
   BRONZE: "브론즈",
   SILVER: "실버",
@@ -73,7 +73,13 @@ const EMBLEM_CROP = {
   },
 } as const;
 
-const TierEmblem = ({ tier, size }: { tier: RankTier | null; size: keyof typeof EMBLEM_CROP }) => {
+export const TierEmblem = ({
+  tier,
+  size,
+}: {
+  tier: RankTier | null;
+  size: keyof typeof EMBLEM_CROP;
+}) => {
   const crop = EMBLEM_CROP[size];
   if (!tier) {
     return (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ACCOUNT_ICON_PROPS, ACCOUNT_MENU_ICONS } from "@/components/ui/accountMenuIcons";
-import { CLAN_MENUS } from "./clanMenus";
+import { CLAN_MENU_SECTIONS } from "./clanMenus";
 import { CARD_CLASS } from "./ClanUi";
 
 interface Props {
@@ -26,25 +26,29 @@ const ClanSidebar = ({ activePath, roleLabel }: Props) => (
     </div>
     <div className="mx-1 h-px bg-surface-rowLine" />
 
-    <SectionLabel>구성원</SectionLabel>
-    <nav aria-label="클랜 관리 메뉴" className="flex flex-col gap-0.5">
-      {CLAN_MENUS.map((menu) => {
-        const active = activePath === menu.href;
-        return (
-          <Link key={menu.href} href={menu.href}>
-            <a
-              aria-current={active ? "page" : undefined}
-              className={`flex h-10 items-center rounded-lg px-3 text-sm transition-colors ${
-                active
-                  ? "bg-surface-accentBg font-semibold text-surface-heading"
-                  : "text-surface-subtle hover:bg-surface-hoverBg hover:text-surface-heading"
-              }`}
-            >
-              {menu.label}
-            </a>
-          </Link>
-        );
-      })}
+    <nav aria-label="클랜 관리 메뉴">
+      {CLAN_MENU_SECTIONS.map((section) => (
+        <div key={section.label} className="flex flex-col gap-0.5">
+          <SectionLabel>{section.label}</SectionLabel>
+          {section.menus.map((menu) => {
+            const active = activePath === menu.href;
+            return (
+              <Link key={menu.href} href={menu.href}>
+                <a
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-10 items-center rounded-lg px-3 text-sm transition-colors ${
+                    active
+                      ? "bg-surface-accentBg font-semibold text-surface-heading"
+                      : "text-surface-subtle hover:bg-surface-hoverBg hover:text-surface-heading"
+                  }`}
+                >
+                  {menu.label}
+                </a>
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   </aside>
 );

@@ -6,6 +6,7 @@ Content-Signal: search=yes,ai-train=no,use=reference
 Disallow: /clan/
 Disallow: /replay
 Disallow: /competitions
+Disallow: /recruits
 Disallow: /board/admin
 Disallow: /tournament
 Disallow: /me
