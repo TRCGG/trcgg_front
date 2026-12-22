@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
-import { COMPETITION_POSITIONS, COMPETITION_SUB_POSITIONS } from "@/data/types/competition";
 import { RiotLinkPositions } from "@/data/types/me";
 import { positionLabel } from "@/features/competition/competitionMeta";
 import { subPositionText } from "@/features/mypage/mypageFormat";
 import MyPageCard from "@/features/mypage/MyPageCard";
+import PositionPicker from "@/features/mypage/PositionPicker";
 import type { PositionEditor } from "@/hooks/me/usePositionEditor";
 
 interface Props {
@@ -44,32 +44,6 @@ const KvRow = ({ label, children }: { label: string; children: ReactNode }) => (
   </div>
 );
 
-interface OptionProps {
-  on: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-  role?: "radio";
-}
-
-const OptionButton = ({ on, disabled = false, onClick, children, role }: OptionProps) => (
-  <button
-    type="button"
-    role={role}
-    aria-checked={role ? on : undefined}
-    aria-pressed={role ? undefined : on}
-    disabled={disabled}
-    onClick={onClick}
-    className={`h-8 rounded-full border px-3.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
-      on
-        ? "border-surface-accent bg-surface-accentBg font-semibold text-surface-heading"
-        : "border-surface-chipBorder bg-transparent text-surface-subtle hover:border-surface-hoverBorder"
-    }`}
-  >
-    {children}
-  </button>
-);
-
 const PositionView = ({ saved }: { saved: RiotLinkPositions }) => (
   <dl className="text-sm">
     <KvRow label="주 포지션">
@@ -89,36 +63,12 @@ const PositionView = ({ saved }: { saved: RiotLinkPositions }) => (
 
 const PositionForm = ({ draft, editor }: { draft: RiotLinkPositions; editor: PositionEditor }) => (
   <div className="border-t border-surface-rowLine">
-    <div id="mypage-main-pos" className="mb-2 mt-3.5 text-xs text-surface-muted">
-      주 포지션 · 1개
-    </div>
-    <div role="radiogroup" aria-labelledby="mypage-main-pos" className="flex flex-wrap gap-1.5">
-      {COMPETITION_POSITIONS.map((position) => (
-        <OptionButton
-          key={position}
-          role="radio"
-          on={draft.mainPosition === position}
-          onClick={() => editor.pickMain(position)}
-        >
-          {positionLabel(position)}
-        </OptionButton>
-      ))}
-    </div>
-    <div id="mypage-sub-pos" className="mb-2 mt-3.5 text-xs text-surface-muted">
-      부 포지션 · 여러 개
-    </div>
-    <div role="group" aria-labelledby="mypage-sub-pos" className="flex flex-wrap gap-1.5">
-      {COMPETITION_SUB_POSITIONS.map((position) => (
-        <OptionButton
-          key={position}
-          on={draft.subPositions.includes(position)}
-          disabled={position === draft.mainPosition}
-          onClick={() => editor.toggleSub(position)}
-        >
-          {subPositionText(position)}
-        </OptionButton>
-      ))}
-    </div>
+    <PositionPicker
+      idPrefix="mypage-pos"
+      draft={draft}
+      onPickMain={editor.pickMain}
+      onToggleSub={editor.toggleSub}
+    />
     <p className="mb-4 mt-3.5 text-xs leading-[1.6] text-surface-muted">
       대회 신청서와 같은 규칙이에요. 바꿔도 다시 인증할 필요는 없어요.
     </p>

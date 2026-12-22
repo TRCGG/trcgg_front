@@ -1,11 +1,12 @@
 import type { AppProps } from "next/app";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/router";
 import useSpriteLoader from "@/hooks/common/useSpriteLoader";
 import Footer from "@/components/layout/Footer";
 import SiteHeader from "@/components/layout/siteHeader/SiteHeader";
-import SessionExpiredToast from "@/components/ui/SessionExpiredToast";
+import Toast from "@/components/ui/Toast";
+import useToastMessage from "@/hooks/common/useToastMessage";
 import DemoBanner from "@/features/demo/DemoBanner";
 import AnalyticsTracker from "@/features/analytics/AnalyticsTracker";
 import { NextPageWithLayout } from "@/data/types/next";
@@ -37,8 +38,7 @@ const shouldRetry = (failureCount: number, error: unknown): boolean => {
 };
 
 const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
-  const [sessionExpired, setSessionExpired] = useState(false);
-  const closeSessionExpired = useCallback(() => setSessionExpired(false), []);
+  const sessionToast = useToastMessage();
   const [queryClient] = useState(() =>
     createQueryClient(
       {
@@ -46,7 +46,7 @@ const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
         // 쓰기는 중복 실행이 부작용을 남길 수 있어 재시도하지 않는다.
         mutations: { retry: false },
       },
-      () => setSessionExpired(true)
+      () => sessionToast.show("로그인이 만료되었습니다. 다시 로그인해 주세요.", { tone: "error" })
     )
   );
   const router = useRouter();
@@ -72,7 +72,7 @@ const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
           </div>
           {!isFullBleed && <Footer />}
         </div>
-        <SessionExpiredToast open={sessionExpired} onClose={closeSessionExpired} />
+        <Toast toast={sessionToast} />
         <DemoBanner />
         <AnalyticsTracker />
       </GuildProvider>

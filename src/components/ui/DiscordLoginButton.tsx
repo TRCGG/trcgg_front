@@ -232,7 +232,7 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
             <span className="flex min-w-0 flex-col text-left leading-tight">
               <span className="truncate">{username}</span>
               {canSwitchClan && currentClanName && (
-                <span title={currentClanName} className="truncate text-[11px] text-surface-muted">
+                <span title={currentClanName} className="truncate text-[11px] text-surface-subtle">
                   {currentClanName}
                 </span>
               )}

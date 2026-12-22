@@ -35,8 +35,8 @@ const SubTabBar = ({ group, pathname, stuck, showSearch, onSearchClick }: Props)
   return (
     // 붙기 전에는 헤더의 둘째 줄로 보이게 배경 없이 두고, 콘텐츠 위에 떠 있을 때만 배경을 깐다.
     <div
-      className={`sticky top-0 z-40 h-11 border-b border-nav-barLine transition-colors duration-150 ${
-        stuck ? "bg-[theme(colors.nav.field/0.55)] backdrop-blur-[8px]" : ""
+      className={`sticky top-0 z-40 h-11 border-b border-nav-barLine transition-[background-color,backdrop-filter] duration-300 ease-out motion-reduce:transition-none ${
+        stuck ? "bg-[theme(colors.nav.bar/0.85)] backdrop-blur-[8px]" : "backdrop-blur-none"
       }`}
     >
       <div className="site-container flex h-full items-center">
@@ -75,10 +75,10 @@ const SubTabBar = ({ group, pathname, stuck, showSearch, onSearchClick }: Props)
                   <a
                     ref={active ? activeRef : undefined}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blueText ${
+                    className={`flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blueText ${
                       active
                         ? "bg-nav-tabActive font-medium text-surface-heading"
-                        : "text-surface-muted hover:bg-nav-tabHover hover:text-surface-heading"
+                        : "text-surface-subtle hover:bg-nav-tabHover hover:text-surface-heading"
                     }`}
                   >
                     {leaf.label}

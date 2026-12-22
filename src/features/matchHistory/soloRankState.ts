@@ -39,19 +39,13 @@ const peakRank = (rank: RiotRankView): Pick<SoloRankInfo, "peak" | "peakSeason">
   return { peak: { tier }, peakSeason: Number.isNaN(year) ? undefined : `${year}년` };
 };
 
-const sameRiotId = (link: RiotLinkView, riotName: string, riotTag: string) =>
-  link.riotName.toLowerCase() === riotName.toLowerCase() &&
-  link.riotTag.toLowerCase() === riotTag.toLowerCase();
-
 interface Params {
   rank: RiotRankView | null;
-  riotName: string;
-  riotTag: string;
   /** 로그인 안 했거나 아직 프로필을 못 받았으면 undefined */
   viewerLink: RiotLinkView | null | undefined;
 }
 
-export const toSoloRankState = ({ rank, riotName, riotTag, viewerLink }: Params): SoloRankState => {
+export const toSoloRankState = ({ rank, viewerLink }: Params): SoloRankState => {
   if (rank) {
     if (!rank.rankUpdateDate) {
       return {
@@ -60,13 +54,6 @@ export const toSoloRankState = ({ rank, riotName, riotTag, viewerLink }: Params)
       };
     }
     return { status: "linked", rank: { current: currentRank(rank), ...peakRank(rank) } };
-  }
-  if (viewerLink && sameRiotId(viewerLink, riotName, riotTag)) {
-    // 백엔드는 연동 뒤 그 계정으로 리플이 올라와야 같은 사람으로 보고 티어를 싣는다.
-    return {
-      status: "pending",
-      message: "연동한 계정으로 내전 기록이 1판 이상 올라오면 티어가 표시돼요.",
-    };
   }
   if (viewerLink === null) return { status: "invite" };
   return { status: "none" };

@@ -143,4 +143,5 @@ export const getChampions = async (): Promise<ChampionItem[]> => {
 | `/board` | 게시판 (개발 일지·FAQ·사용방법·기타). `/board/admin`은 adminNormal 이상의 글 관리 |
 | `/donation` | 후원 접수(정보 입력 → 송금 → 승인 대기)와 월별 랭킹·최근 후원. 진입점은 메인 검색창 아래 버튼과 푸터 |
 | `/me` | 마이페이지 (연동한 롤 계정·포지션 변경·선택한 클랜의 부계정). 진입점은 디스코드 버튼 메뉴 |
+| `/me/riot-link` | 라이엇 계정 연동 (계정 찾기 → 포지션 → 아이콘 인증). 마이페이지·전적 솔로랭크 패널에서 들어온다 |
 

@@ -77,7 +77,7 @@ const MatchDetailTable = ({
   const rowTintClass = isWin ? "bg-teamWin/[0.04]" : "bg-teamLoss/[0.04]";
 
   return (
-    <div className="w-full min-w-0 bg-darkBg2 border border-cardBorder rounded-[10px] overflow-hidden text-base">
+    <div className="w-full min-w-0 bg-darkBg2 border border-surface-cardBorder rounded-[10px] overflow-hidden text-base">
       {/* 팀 요약 헤더 */}
       <div className={`flex items-center justify-between py-2 pr-4 border-l-[3px] ${headerClass}`}>
         <div className="flex items-center gap-2.5 pl-3">
@@ -119,7 +119,7 @@ const MatchDetailTable = ({
       {players.map((player) => (
         <div
           key={`${player.name}-${player.tag}`}
-          className={`grid items-center gap-1.5 px-3 py-[7px] border-b border-rankBg3 ${rowTintClass}`}
+          className={`grid items-center gap-1.5 px-3 py-[7px] border-b border-surface-rowLine last:border-b-0 ${rowTintClass}`}
           style={{ gridTemplateColumns: GRID_COLUMNS }}
         >
           {/* 1. 챔피언 + 레벨 배지 */}
@@ -134,7 +134,7 @@ const MatchDetailTable = ({
                 className="w-9 h-9 rounded-lg"
               />
             </Tooltip>
-            <span className="absolute -bottom-1 -right-1 text-[11px] font-bold leading-none text-primary1 rounded px-1 py-px border border-border1 bg-levelBadgeBg">
+            <span className="absolute -bottom-1 -right-1 text-[11px] font-bold leading-none text-primary1 rounded px-1 py-px border border-surface-chipBorder bg-surface-field">
               {player.level}
             </span>
           </div>

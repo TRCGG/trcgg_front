@@ -101,7 +101,7 @@ const AdminPostList = () => {
           setBulkDeleteOpen(false);
           toast(bulkMessage({ ...result, succeeded: result.succeeded + skipped }, done));
         },
-        onError: (error) => toast(failMessage(error, "처리")),
+        onError: (error) => toast(failMessage(error, "처리"), { tone: "error" }),
       }
     );
   };
@@ -119,7 +119,7 @@ const AdminPostList = () => {
               : bulkMessage(result, "삭제했습니다.")
           );
         },
-        onError: (error) => toast(failMessage(error, "삭제")),
+        onError: (error) => toast(failMessage(error, "삭제"), { tone: "error" }),
       }
     );
 
@@ -128,7 +128,7 @@ const AdminPostList = () => {
     move.mutate(
       // 한 페이지에 분류 전체가 있으면 서버 재조회 없이 화면 목록으로 계산한다.
       { category: tab, id: post.id, direction, posts: totalPages === 1 ? posts : undefined },
-      { onError: (error) => toast(failMessage(error, "순서를 변경")) }
+      { onError: (error) => toast(failMessage(error, "순서를 변경"), { tone: "error" }) }
     );
   };
 
@@ -349,7 +349,7 @@ const AdminPostList = () => {
       {!router.isReady || isLoading || isPlaceholderData ? (
         <PostListSkeleton />
       ) : (
-        <div className="border-t border-border2">
+        <div className="border-t border-surface-chipBorder">
           {/* eslint-disable-next-line jsx-a11y/label-has-associated-control -- 규칙이 Checkbox 컴포넌트 안의 input을 보지 못한다 */}
           <label
             htmlFor="admin-check-all-mobile"

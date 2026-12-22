@@ -16,4 +16,15 @@ const RiotLogo = ({ size = 12, className = "fill-surface-riotRed" }: Props) => (
   </svg>
 );
 
+/** 알약 안에 넣는 빨간 원형 라이엇 배지 */
+export const RiotCircleBadge = () => (
+  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-surface-riotRed">
+    {/* 로고의 무게중심이 오른쪽 위로 치우쳐 있어, 원 안에서는 왼쪽 아래로 옮겨야 가운데로 보인다. */}
+    <RiotLogo
+      size={12}
+      className="-translate-x-[0.6px] translate-y-[0.4px] fill-surface-riotOffWhite"
+    />
+  </span>
+);
+
 export default RiotLogo;

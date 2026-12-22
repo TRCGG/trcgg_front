@@ -11,9 +11,11 @@ import FavoriteStarButton from "./FavoriteStarButton";
 interface Props {
   riotName: string;
   riotTag: string;
-  monthData: SummaryStats;
-  mostLane: string;
-  totalData: { totalGameCount: number; winCount: number; loseCount: number; winRate: string };
+  monthData?: SummaryStats;
+  mostLane?: string;
+  totalData?: { totalGameCount: number; winCount: number; loseCount: number; winRate: string };
+  /** 전적이 없을 때 전적 요약·주 포지션 자리에 대신 보여 줄 안내 */
+  notice?: ReactNode;
   /** 프로필 오른쪽(모바일은 아래) 솔로랭크 상자 */
   rankSlot?: ReactNode;
 }
@@ -51,9 +53,10 @@ const UserStatsOverview = ({
   monthData,
   mostLane,
   totalData,
+  notice,
   rankSlot,
 }: Props) => {
-  const lane = LANES[mostLane] ?? LANES.MID;
+  const lane = mostLane ? (LANES[mostLane] ?? LANES.MID) : null;
 
   return (
     <section className="flex flex-col gap-[18px] md:flex-row md:items-center md:gap-8">
@@ -74,34 +77,39 @@ const UserStatsOverview = ({
             </h1>
             <FavoriteStarButton riotName={riotName} riotTag={riotTag} />
           </div>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
-            {totalData && (
-              <RecordStat
-                label="전체"
-                wins={totalData.winCount}
-                losses={totalData.loseCount}
-                winRate={totalData.winRate}
+          {notice}
+          {(totalData || monthData) && (
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+              {totalData && (
+                <RecordStat
+                  label="전체"
+                  wins={totalData.winCount}
+                  losses={totalData.loseCount}
+                  winRate={totalData.winRate}
+                />
+              )}
+              {monthData && (
+                <RecordStat
+                  label="이번 달"
+                  wins={monthData.win}
+                  losses={monthData.lose}
+                  winRate={monthData.winRate}
+                />
+              )}
+            </div>
+          )}
+          {lane && (
+            <span className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-full border border-surface-chipBorder bg-surface-chip pl-2 pr-3 text-[13px] text-primary1">
+              <Image
+                src={lane.icon}
+                alt=""
+                width={16}
+                height={16}
+                className="h-4 w-4 object-contain"
               />
-            )}
-            {monthData && (
-              <RecordStat
-                label="이번 달"
-                wins={monthData.win}
-                losses={monthData.lose}
-                winRate={monthData.winRate}
-              />
-            )}
-          </div>
-          <span className="mt-3 inline-flex h-7 items-center gap-1.5 rounded-full border border-surface-chipBorder bg-surface-chip pl-2 pr-3 text-[13px] text-primary1">
-            <Image
-              src={lane.icon}
-              alt=""
-              width={16}
-              height={16}
-              className="h-4 w-4 object-contain"
-            />
-            주 포지션 {lane.label}
-          </span>
+              주 포지션 {lane.label}
+            </span>
+          )}
         </div>
       </div>
       {rankSlot && <div className="w-full md:w-[420px] md:shrink-0">{rankSlot}</div>}

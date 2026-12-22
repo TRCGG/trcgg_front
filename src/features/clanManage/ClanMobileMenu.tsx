@@ -55,10 +55,10 @@ const ClanMobileMenu = ({ activePath }: Props) => {
         </div>
 
         {canScrollLeft && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-darkBg1 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-page-bg to-transparent" />
         )}
         {canScrollRight && (
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-darkBg1 to-transparent">
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-page-bg to-transparent">
             <svg
               className="h-4 w-4 text-surface-muted"
               viewBox="0 0 24 24"

@@ -19,7 +19,7 @@ const PostDetailPage: NextPageWithLayout = () => {
     if (!router.isReady || isLoading) return <PostDetailSkeleton />;
     if (isNotFound || postId === null) {
       return (
-        <div className="border-t border-border2 py-20 text-center">
+        <div className="border-t border-surface-chipBorder py-20 text-center">
           <p className="mb-1.5 text-base font-bold text-board-subheading">
             존재하지 않거나 비공개된 글입니다.
           </p>
@@ -29,7 +29,7 @@ const PostDetailPage: NextPageWithLayout = () => {
     }
     if (isError || !post) {
       return (
-        <div className="border-t border-border2 py-20 text-center text-sm text-board-meta">
+        <div className="border-t border-surface-chipBorder py-20 text-center text-sm text-board-meta">
           글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
         </div>
       );

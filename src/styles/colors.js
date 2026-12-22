@@ -12,11 +12,12 @@ const colors = {
   },
   // 상단 내비게이션(메인 바·서브탭 바)
   nav: {
+    bar: "#15181E", // 스크롤해 콘텐츠 위에 뜬 헤더·서브탭 바 배경. 페이지보다 반 단계 밝다.
     field: "#0B0D10", // 검색창 배경, 서브탭 바 반투명 배경의 바탕색
     fieldBorder: "#2A2E36", // 검색창 테두리, 오른쪽 구분선
     buttonBorder: "#2E3440", // 리플레이 업로드·계정 버튼 테두리
     barLine: "#1C1F25", // 헤더·서브탭 바 아래 선
-    tabHover: "#151A22",
+    tabHover: "#1C212A", // bar 위에서 보여야 해 bar보다 한 단계 밝다
     tabActive: "#1C2433",
   },
   darkBg2: "#0C0D0F",
@@ -163,6 +164,8 @@ const colors = {
     hoverBg: "#22262E",
     riotHoverBg: "#222B3A",
     copyHoverBg: "#272B33",
+    // 큰 복사 버튼 테두리. chipBorder보다 한 단계 밝아 카드 위에서 버튼으로 읽힌다.
+    copyBorder: "#3A4250",
     heading: "#F5F8FC",
     muted: "#8F96A0",
     subtle: "#AEB5BE",
@@ -180,6 +183,8 @@ const colors = {
     // 카드보다 한 단계 더 띄워, 어느 화면 위에서도 눈에 들어오게 한다.
     toast: "#262A32",
     toastBorder: "#3B414C",
+    // 처음 한 번 띄우는 안내 말풍선. 카드 위에서 떠 보이게 푸른 기를 더 넣는다.
+    coachBg: "#1B2333",
   },
   // 클랜 리더보드 카드
   leaderboard: {

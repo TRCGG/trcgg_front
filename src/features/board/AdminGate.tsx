@@ -3,7 +3,7 @@ import NoIndex from "@/components/layout/NoIndex";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 
 const Notice = ({ text }: { text: string }) => (
-  <div className="mx-auto max-w-[960px] border-b border-t border-b-board-rowLine border-t-border2 py-20 text-center text-sm text-board-meta">
+  <div className="mx-auto max-w-[960px] border-b border-t border-b-board-rowLine border-t-surface-chipBorder py-20 text-center text-sm text-board-meta">
     {text}
   </div>
 );

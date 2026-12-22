@@ -113,7 +113,7 @@ const OpponentSearchInput = ({
             if (e.key === "Escape") setOpen(false);
           }}
           placeholder={placeholder}
-          className="min-w-0 flex-1 border-none bg-transparent font-[inherit] text-[13.5px] text-surface-heading outline-none placeholder:text-surface-muted"
+          className="min-w-0 flex-1 border-none bg-transparent font-[inherit] text-base text-surface-heading md:text-[13.5px] outline-none placeholder:text-surface-muted"
         />
         {showClear && (
           <button

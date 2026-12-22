@@ -521,7 +521,7 @@ const CompetitionBoardPage: NextPage = () => {
                 setDeleteMatchTarget(null);
               }}
               disabled={deleteMatchMutation.isPending}
-              className="h-9 flex-1 rounded-lg bg-redButton text-[13px] text-white disabled:opacity-50"
+              className="h-9 flex-1 rounded-xl bg-redText text-[13px] font-semibold text-white transition-opacity hover:enabled:opacity-90 disabled:opacity-50"
             >
               삭제
             </button>
@@ -767,7 +767,7 @@ const CompetitionBoardPage: NextPage = () => {
               type="button"
               onClick={() => deleteMutation.mutate()}
               disabled={busy || confirmName.trim() !== competition?.name}
-              className="h-9 flex-1 rounded-lg bg-redButton text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-9 flex-1 rounded-xl bg-redText text-[13px] font-semibold text-white transition-opacity hover:enabled:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {deleteMutation.isPending ? "삭제 중..." : "삭제"}
             </button>

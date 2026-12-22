@@ -54,7 +54,7 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
           aria-label="소환사 검색"
           autoComplete="off"
           placeholder="소환사 검색"
-          className="min-w-0 flex-1 border-none bg-transparent text-[13.5px] text-surface-heading outline-none placeholder:text-surface-muted"
+          className="min-w-0 flex-1 border-none bg-transparent text-base text-surface-heading md:text-[13.5px] outline-none placeholder:text-surface-muted"
         />
       </label>
       {searchTerm.length >= 2 ? (
