@@ -1,3 +1,4 @@
+import { isApiError } from "@/services/apiError";
 import { unwrap } from "@/services/apiService";
 import api from "@/services/index";
 import buildQuery from "@/utils/buildQuery";
@@ -138,7 +139,13 @@ export const getMyApplication = async (
   guildId: string,
   competitionId: number
 ): Promise<CompetitionApplicationItem | null> => {
-  return unwrap(api.get<ApplicationResponse>(`${BASE(guildId)}/${competitionId}/applications/me`));
+  return unwrap(
+    api.get<ApplicationResponse>(`${BASE(guildId)}/${competitionId}/applications/me`)
+  ).catch((error: unknown) => {
+    // 신청 이력이 없으면 서버가 404를 준다. 실패가 아니라 "아직 신청 안 함"이라 null로 바꾼다.
+    if (isApiError(error) && error.errorType === "application-not-found") return null;
+    throw error;
+  });
 };
 
 export const updateMyApplication = async (
