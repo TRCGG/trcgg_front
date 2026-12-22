@@ -390,7 +390,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             <>
               {!detail.isClosed && (
                 <Link href={`/recruits/${detail.id}/edit`}>
-                  <a className={buttonClass("ghost", "sm")}>규칙 수정</a>
+                  <a className={buttonClass("ghost", "sm")}>수정</a>
                 </Link>
               )}
               <button

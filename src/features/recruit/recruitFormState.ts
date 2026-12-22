@@ -1,4 +1,5 @@
 import {
+  RECRUIT_START_DATE_DAYS,
   RecruitBanPick,
   RecruitDay,
   RecruitDetail,
@@ -206,14 +207,22 @@ export const toScheduleInput = (form: ScheduleFormState): RecruitScheduleInput =
   startTime: form.startTime,
 });
 
-export const recruitFormError = (
+export const recruitTimeError = (
   form: RecruitFormState,
   original: RecruitDetail | null,
   now: number
 ): string | null => {
   const isPast = (iso: string | null, unchanged: string | null | undefined) =>
     iso !== null && iso !== unchanged && new Date(iso).getTime() <= now;
-  if (isPast(startDateOf(form, original), original?.startDate)) {
+  const startDate = startDateOf(form, original);
+  if (
+    startDate !== null &&
+    startDate !== original?.startDate &&
+    form.startDay >= todayIndex(now) + RECRUIT_START_DATE_DAYS
+  ) {
+    return `시작 시간은 오늘부터 ${RECRUIT_START_DATE_DAYS}일 안에서 골라 주세요.`;
+  }
+  if (isPast(startDate, original?.startDate)) {
     return "시작 시간이 이미 지났어요. 다른 시간을 골라 주세요.";
   }
   if (isPast(closeDateOf(form, original), original?.closeDate)) {

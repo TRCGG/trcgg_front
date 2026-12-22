@@ -26,11 +26,11 @@ const EditRecruitPage: NextPage = () => {
     <>
       <NoIndex />
       <Head>
-        <title>규칙 수정 - GMOK</title>
+        <title>모집 수정 - GMOK</title>
       </Head>
       <main className="site-container mb-12 mt-7">
         <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
-          규칙 수정
+          모집 수정
         </h1>
         <RecruitGate>{renderBody()}</RecruitGate>
       </main>
