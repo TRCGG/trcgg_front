@@ -43,6 +43,12 @@ export const NAV_GROUPS: NavGroup[] = [
     match: (pathname) => startsWithPath(pathname, "/competitions"),
     children: [],
   },
+  {
+    label: "게임모집",
+    href: "/recruits",
+    match: (pathname) => startsWithPath(pathname, "/recruits"),
+    children: [],
+  },
 ];
 
 export const isLeafActive = (leaf: NavLeaf, pathname: string) =>
