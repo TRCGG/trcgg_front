@@ -109,11 +109,15 @@ const RecentReplayCard = ({
                     onClick={() => onDelete(log)}
                     className={`${ICON_BUTTON} ${
                       isClosed
-                        ? "cursor-not-allowed opacity-25"
+                        ? "cursor-not-allowed"
                         : `${REVEAL} hover:bg-redText/10 hover:text-redText`
                     }`}
                   >
-                    <ReplayIcon name="trash" className="h-3.5 w-3.5" />
+                    {/* 버튼을 흐리게 하면 포커스 테두리까지 흐려진다. */}
+                    <ReplayIcon
+                      name="trash"
+                      className={`h-3.5 w-3.5 ${isClosed ? "opacity-25" : ""}`}
+                    />
                   </button>
                 )}
               </div>
