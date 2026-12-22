@@ -119,8 +119,8 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
   };
 
   return (
-    <div>
-      <div className="relative w-[130px]">
+    <div className="w-[130px] shrink-0">
+      <div className="relative">
         <input
           ref={inputRef}
           role="combobox"
@@ -188,7 +188,11 @@ export const TimeInput = ({ label, day, value, now, onChange }: TimeInputProps) 
         )}
       </div>
       {isInvalid && !isEditing && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-[13px] text-redText">
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1.5 whitespace-nowrap text-[13px] text-redText"
+        >
           {INVALID_TIME}
         </p>
       )}
