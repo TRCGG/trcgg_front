@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import React, { useEffect } from "react";
 import Head from "next/head";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MatchDashboardData, MultiplePlayerInfo } from "@/data/types/record";
 import { getAllRecords } from "@/services/record";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
@@ -18,21 +18,16 @@ import { STALE_TIME } from "@/constants/staleTime";
 
 const RiotProfilePage = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { riotName, riotTag } = router.query;
   const riotNameString = Array.isArray(riotName) ? riotName[0] : riotName || "";
   const riotTagString = Array.isArray(riotTag) ? riotTag[0] : riotTag || "";
-
-  // 페이지 로드 시 최근 검색어에 저장
-  useEffect(() => {
-    if (riotNameString && riotTagString) {
-      addRecentSearch({ riotName: riotNameString, riotTag: riotTagString });
-    }
-  }, [riotNameString, riotTagString]);
 
   const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
 
   const {
     data: userRecordData,
+    dataUpdatedAt,
     isLoading: isLoadingUserRecord,
     isSuccess: isUserRecordLoaded,
     error: userRecordError,
@@ -81,6 +76,32 @@ const RiotProfilePage = () => {
     riotTagString,
     isNotGuildMember
   );
+
+  // 서버는 대소문자·띄어쓰기가 달라도 찾아 준다. 그때는 실제 롤 아이디 주소로 바꾼다.
+  const member = hasRecord ? data.member : null;
+  const isTypedDifferently =
+    !!member && (member.riotName !== riotNameString || member.riotNameTag !== riotTagString);
+
+  useEffect(() => {
+    if (!member || !isTypedDifferently) return;
+    // 주소가 바뀌면 같은 전적을 다시 받게 되므로, 받은 것을 새 주소의 키에 미리 넣는다. 더 최신 전적이 있으면 둔다.
+    const key = ["userRecords", member.riotName, member.riotNameTag, guildId];
+    if ((queryClient.getQueryState(key)?.dataUpdatedAt ?? 0) < dataUpdatedAt) {
+      queryClient.setQueryData(key, data, { updatedAt: dataUpdatedAt });
+    }
+    router.replace({
+      pathname: router.pathname,
+      query: { ...router.query, riotName: member.riotName, riotTag: member.riotNameTag },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- router는 그릴 때마다 새로 만들어져, 넣으면 이동이 겹친다
+  }, [isTypedDifferently, member?.riotName, member?.riotNameTag]);
+
+  // 오타로 검색한 아이디가 남지 않도록 찾은 소환사만 최근 검색어에 저장한다.
+  const isFound = (hasRecord && !isTypedDifferently) || (isNotGuildMember && !!linkedRank);
+  useEffect(() => {
+    if (isFound) addRecentSearch({ riotName: riotNameString, riotTag: riotTagString });
+  }, [isFound, riotNameString, riotTagString]);
+
   const guildName = guilds.find((guild) => guild.id === guildId)?.name;
   const isConfirmedEmpty =
     router.isReady &&
@@ -118,7 +139,7 @@ const RiotProfilePage = () => {
               );
             }
 
-            if (!riotName || !guildId || isLoadingUserRecord) {
+            if (!riotName || !guildId || isLoadingUserRecord || isTypedDifferently) {
               return <SummonerPageSkeleton />;
             }
 

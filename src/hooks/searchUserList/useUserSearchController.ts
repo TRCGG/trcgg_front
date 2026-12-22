@@ -21,7 +21,7 @@ const useUserSearchController = (searchTerm: string, guildId: string) => {
   const handleSearchButtonClick = async () => {
     flushDebounce(searchTerm);
 
-    const [riotName] = handleRiotNameSearch(searchTerm);
+    const [riotName, riotNameTag] = handleRiotNameSearch(searchTerm);
 
     if (!riotName || !guildId) {
       return;
@@ -29,9 +29,9 @@ const useUserSearchController = (searchTerm: string, guildId: string) => {
 
     track("summoner_searched");
 
-    // 엔터를 눌렀을 때는 항상 현재 입력값으로 라우팅
-    // [riotName].tsx에서 결과가 1개면 자동으로 리다이렉트됨
-    router.push(`/summoners/${encodeURIComponent(riotName)}`);
+    // 태그 없이 검색하면 [riotName].tsx가 결과 1개일 때 태그까지 있는 주소로 넘긴다.
+    const namePath = `/summoners/${encodeURIComponent(riotName)}`;
+    router.push(riotNameTag ? `${namePath}/${encodeURIComponent(riotNameTag)}` : namePath);
   };
 
   return {
