@@ -19,9 +19,11 @@ export const competitionErrorMessage = (error: unknown): string => {
       // 백엔드가 연결된 본계정을 메시지에 담아 준다 — 어느 계정으로 다시 신청할지 알려준다.
       const main = parseMainAccount(res.message);
       return main
-        ? `부계정으로는 신청할 수 없습니다. 본계정(${main})으로 신청해주세요.`
-        : "부계정으로는 신청할 수 없습니다. 본계정으로 신청해주세요.";
+        ? `부계정으로는 신청할 수 없습니다. 본계정(${main})으로 연동을 바꾼 뒤 신청해주세요.`
+        : "부계정으로는 신청할 수 없습니다. 본계정으로 연동을 바꾼 뒤 신청해주세요.";
     }
+    case "riot-link-required":
+      return "라이엇 계정을 연동해야 신청할 수 있습니다.";
     case "main-account-not-found":
       return "연결된 본계정이 더 이상 존재하지 않습니다. 운영진에게 문의해주세요.";
     case "competition-in-progress-exists":
