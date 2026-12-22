@@ -32,14 +32,17 @@ export const formatMonthLabel = (month: string): string => {
   return `${year}년 ${mon}월`;
 };
 
+const kstDayIndex = (ms: number) => Math.floor((ms + KST_OFFSET_MS) / DAY_MS);
+
 export const formatRelativeTime = (iso: string, now = Date.now()): string => {
   const ms = new Date(iso).getTime();
   const diff = now - ms;
   if (diff < MINUTE_MS) return "방금 전";
   if (diff < HOUR_MS) return `${Math.floor(diff / MINUTE_MS)}분 전`;
   if (diff < DAY_MS) return `${Math.floor(diff / HOUR_MS)}시간 전`;
-  if (diff < 2 * DAY_MS) return "어제";
-  if (diff < 7 * DAY_MS) return `${Math.floor(diff / DAY_MS)}일 전`;
+  const days = kstDayIndex(now) - kstDayIndex(ms);
+  if (days === 1) return "어제";
+  if (days < 7) return `${days}일 전`;
   const kst = toKst(ms);
   return `${pad2(kst.getUTCMonth() + 1)}.${pad2(kst.getUTCDate())}`;
 };

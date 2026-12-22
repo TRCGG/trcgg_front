@@ -7,9 +7,11 @@ import {
   DONATION_PENDING_LIMIT,
 } from "@/data/types/donation";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
+import useDemo from "@/hooks/demo/useDemo";
 import useCreateDonation from "@/hooks/donation/useCreateDonation";
 import { isApiError } from "@/services/apiError";
 import startDiscordLogin from "@/utils/discordLogin";
+import { saveLoginReturnPath } from "@/utils/loginReturnPath";
 
 export type DonationStep = "form" | "pay" | "done";
 
@@ -26,6 +28,11 @@ export interface DonationFormErrors {
   amount?: string;
   displayName?: string;
   depositorName?: string;
+}
+
+interface DonationDraft {
+  step: DonationStep;
+  values: DonationFormValues;
 }
 
 const DRAFT_KEY = "donation-draft";
@@ -60,20 +67,22 @@ const submitErrorMessage = (error: unknown): string => {
   return "후원 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";
 };
 
-// 로그인은 페이지를 떠나는 OAuth 리다이렉트라, 입력값을 sessionStorage에 남겨 돌아왔을 때 복원한다.
-const saveDraft = (values: DonationFormValues) => {
+// 로그인은 페이지를 떠나는 OAuth 리다이렉트라, 입력값과 단계를 sessionStorage에 남겨 돌아왔을 때 복원한다.
+const saveDraft = (draft: DonationDraft) => {
   try {
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(values));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
   } catch {
     // 저장소를 못 쓰는 환경(시크릿 창 등)에서는 복원만 포기한다.
   }
 };
 
-const takeDraft = (): DonationFormValues | null => {
+const takeDraft = (): DonationDraft | null => {
   try {
     const raw = sessionStorage.getItem(DRAFT_KEY);
     sessionStorage.removeItem(DRAFT_KEY);
-    return raw ? { ...INITIAL_VALUES, ...(JSON.parse(raw) as Partial<DonationFormValues>) } : null;
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as Partial<DonationDraft>;
+    return { step: draft.step ?? "form", values: { ...INITIAL_VALUES, ...draft.values } };
   } catch {
     return null;
   }
@@ -82,16 +91,21 @@ const takeDraft = (): DonationFormValues | null => {
 /** 후원 3단계(정보 입력 → 송금 → 승인 대기)의 입력값·검증·접수·로그인 유도를 묶는다. */
 const useDonationFlow = () => {
   const { isLoggedIn, isAuthPending } = useGuildManagement();
+  const { isDemo } = useDemo();
   const createDonation = useCreateDonation();
   const [step, setStep] = useState<DonationStep>("form");
   const [values, setValues] = useState<DonationFormValues>(INITIAL_VALUES);
   const [touched, setTouched] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isPayRequested, setIsPayRequested] = useState(false);
 
   useEffect(() => {
     const draft = takeDraft();
-    if (draft) setValues(draft);
+    if (!draft) return;
+    setValues(draft.values);
+    // 송금 단계에서 세션이 끊긴 사람은 이미 돈을 보냈을 수 있어 첫 단계로 되돌리지 않는다.
+    setStep(draft.step);
   }, []);
 
   const errors = useMemo(() => validate(values), [values]);
@@ -120,17 +134,24 @@ const useDonationFlow = () => {
     update("depositorName", input.slice(0, DONATION_NAME_MAX));
   const changeAnonymous = (checked: boolean) => update("isAnonymous", checked);
 
-  // 돈이 오가기 전에 로그인을 확인한다. 송금 뒤에 막히면 접수 없이 돈만 보낸 상태가 된다.
   const goToPay = () => {
     setTouched(true);
+    if (Object.keys(errors).length === 0) setIsPayRequested(true);
+  };
+
+  // 돈이 오가기 전에 로그인을 확인한다. 송금 뒤에 막히면 접수 없이 돈만 보낸 상태가 된다.
+  useEffect(() => {
+    if (!isPayRequested || isAuthPending) return;
+    setIsPayRequested(false);
     if (Object.keys(errors).length > 0) return;
-    if (!isAuthPending && !isLoggedIn) {
+    // 데모는 로그인한 것처럼 보이지만 접수 요청이 막혀 있어 비로그인으로 다룬다.
+    if (!isLoggedIn || isDemo) {
       setIsLoginOpen(true);
       return;
     }
     setSubmitError("");
     setStep("pay");
-  };
+  }, [isPayRequested, isAuthPending, isLoggedIn, isDemo, errors]);
 
   const backToForm = () => {
     setSubmitError("");
@@ -170,7 +191,8 @@ const useDonationFlow = () => {
   const closeLogin = useCallback(() => setIsLoginOpen(false), []);
 
   const login = () => {
-    saveDraft(values);
+    saveDraft({ step, values });
+    saveLoginReturnPath("/donation");
     startDiscordLogin();
   };
 
