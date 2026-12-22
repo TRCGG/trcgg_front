@@ -10,6 +10,7 @@ import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
 import useChampions from "@/hooks/competition/useChampions";
+import useMostChampions from "@/hooks/competition/useMostChampions";
 import {
   COMPETITION_POSITIONS,
   CompetitionApplicationItem,
@@ -121,6 +122,7 @@ const CompetitionApplyPage: NextPage = () => {
   const [subPositions, setSubPositions] = useState<CompetitionSubPosition[]>([]);
   // 신청 API는 champNameEng(영문명)을 받는다. 내부 id를 보내면 400 champion-not-found.
   const [championNames, setChampionNames] = useState<string[]>([]);
+  const [hasEditedChampions, setHasEditedChampions] = useState(false);
   const [availableTime, setAvailableTime] = useState("");
   const [captainAvailable, setCaptainAvailable] = useState<boolean | null>(null);
   const [practiceLevel, setPracticeLevel] = useState<PracticeLevel | null>(null);
@@ -175,6 +177,18 @@ const CompetitionApplyPage: NextPage = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFirstApply, riotLink]);
+
+  // 전적은 신청서가 열린 뒤에 도착할 수 있어, 그사이 직접 고르거나 지웠으면 채우지 않는다.
+  const mostChampions = useMostChampions(guildId, isFirstApply ? riotLink : null);
+  useEffect(() => {
+    if (!isFirstApply || hasEditedChampions || mostChampions.length === 0) return;
+    setChampionNames(mostChampions);
+  }, [isFirstApply, hasEditedChampions, mostChampions]);
+
+  const pickChampions = (names: string[]) => {
+    setHasEditedChampions(true);
+    setChampionNames(names);
+  };
 
   // 신청은 인증한 본인 계정으로만 받는다. 이미 낸 신청서는 그때 낸 계정을 그대로 보여 준다.
   const account = mine
@@ -311,7 +325,7 @@ const CompetitionApplyPage: NextPage = () => {
           <ChampionPicker
             champions={champions}
             value={championNames}
-            onChange={setChampionNames}
+            onChange={pickChampions}
             disabled={inputsLocked}
           />
         </Field>
@@ -486,7 +500,7 @@ const CompetitionApplyPage: NextPage = () => {
         return (
           <ApplyBlocked
             title="라이엇 계정을 연동해야 신청할 수 있어요"
-            description="연동하면 롤 아이디와 포지션이 신청서에 자동으로 채워져요."
+            description="연동하면 롤 아이디와 포지션, 주 챔피언이 신청서에 자동으로 채워져요."
             linkLabel="라이엇 계정 연동하기"
           />
         );
