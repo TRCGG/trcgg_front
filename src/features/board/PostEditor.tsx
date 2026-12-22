@@ -1,4 +1,4 @@
-import { ChangeEvent, ClipboardEvent, DragEvent, useState } from "react";
+import { ChangeEvent, ClipboardEvent, DragEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
@@ -93,7 +93,9 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
   const diff = original ? diffPostForm(form, original) : {};
   const dirty = Object.keys(diff).length > 0;
   const pending = create.isPending || update.isPending || remove.isPending;
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const { uploadingCount, insertImages } = useImageUpload(
+    contentRef,
     (edit) => setForm((prev) => ({ ...prev, content: edit(prev.content) })),
     toast
   );
@@ -115,11 +117,21 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
     insertImages(e.currentTarget, images);
   };
 
+  const handleContentDragOver = (e: DragEvent<HTMLTextAreaElement>) => {
+    // Firefox는 textarea에 파일을 놓지 못하게 막으므로, 직접 받는다고 알려야 drop이 발생한다.
+    if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+  };
+
   const handleContentDrop = (e: DragEvent<HTMLTextAreaElement>) => {
+    if (e.dataTransfer.files.length === 0) return;
+    // 이미지가 아닌 파일도 막지 않으면 브라우저가 그 파일을 열어 쓰던 글이 사라질 수 있다.
+    e.preventDefault();
     const images = imageFilesOf(e.dataTransfer.files);
     if (images.length === 0) return;
-    e.preventDefault();
-    insertImages(e.currentTarget, images);
+    const textarea = e.currentTarget;
+    // 붙여넣기와 달리 드롭은 선택한 글을 바꾸려는 동작이 아니므로 선택을 풀고 그 뒤에 넣는다.
+    textarea.setSelectionRange(textarea.selectionEnd, textarea.selectionEnd);
+    insertImages(textarea, images);
   };
 
   const validate = () => {
@@ -310,11 +322,13 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
               <label htmlFor="post-content" className="block">
                 <span className="sr-only">본문 (마크다운)</span>
                 <textarea
+                  ref={contentRef}
                   id="post-content"
                   maxLength={POST_CONTENT_MAX}
                   value={form.content}
                   onChange={setField("content")}
                   onPaste={handleContentPaste}
+                  onDragOver={handleContentDragOver}
                   onDrop={handleContentDrop}
                   className={`block min-h-[380px] w-full resize-y rounded border bg-surface-field px-3.5 py-3 font-mono text-sm leading-[1.7] text-board-subheading ${fieldBorder(
                     errors.content
@@ -352,7 +366,8 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
               <code className="font-mono">|---|---|</code> 줄을 넣어 만듭니다.
             </li>
             <li>
-              이미지는 본문에 붙여넣거나 끌어다 놓으면 올라갑니다. 업로드 중에는 저장할 수 없습니다.
+              이미지는 본문에 붙여넣거나 끌어다 놓으면 올라갑니다. GIF는 올릴 수 없습니다. 업로드
+              중에는 저장할 수 없습니다.
             </li>
             <li>
               올린 이미지는 글을 저장해야 유지됩니다. 하루 넘게 저장하지 않으면 지워질 수 있으니
