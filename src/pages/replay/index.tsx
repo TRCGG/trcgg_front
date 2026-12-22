@@ -6,6 +6,7 @@ import SkeletonBar from "@/components/ui/SkeletonBar";
 import Toast from "@/components/ui/Toast";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useToastMessage from "@/hooks/common/useToastMessage";
+import { isApiError } from "@/services/apiError";
 import { uploadReplays, getReplayList, deleteReplay } from "@/services/replay";
 import { hasMinRole } from "@/data/types/guildMember";
 import {
@@ -33,6 +34,7 @@ import SelectedFileList from "@/features/replay/SelectedFileList";
 import UploadResultList from "@/features/replay/UploadResultList";
 import RecentReplayCard from "@/features/replay/RecentReplayCard";
 import DeleteReplayModal from "@/features/replay/DeleteReplayModal";
+import { DELETE_CLOSED_MESSAGE, isReplayDeleteClosed } from "@/features/replay/replayDeadline";
 import ReplayIcon from "@/features/replay/ReplayIcon";
 
 const GateCard = ({ message, children }: { message: string; children?: React.ReactNode }) => (
@@ -129,8 +131,12 @@ const Replay: NextPage = () => {
     setDeleteError(null);
     try {
       await deleteReplay(guildId, replayCode);
-    } catch {
-      setDeleteError("리플레이 삭제에 실패했습니다. 잠시 후 다시 시도해주세요.");
+    } catch (err: unknown) {
+      setDeleteError(
+        isApiError(err) && err.errorType === "replay-delete-window-closed"
+          ? DELETE_CLOSED_MESSAGE
+          : "리플레이 삭제에 실패했습니다. 잠시 후 다시 시도해주세요."
+      );
       setDeletingCode(null);
       return;
     }
@@ -319,9 +325,13 @@ const Replay: NextPage = () => {
             onRetry={refetchList}
             canDelete={canDeleteReplay}
             onCopy={handleCopy}
-            onDelete={(code) => {
+            onDelete={(replay) => {
+              if (isReplayDeleteClosed(replay, Date.now())) {
+                toast.show(DELETE_CLOSED_MESSAGE, { tone: "error" });
+                return;
+              }
               setDeleteError(null);
-              setConfirmingCode(code);
+              setConfirmingCode(replay.replayCode);
             }}
           />
         </div>
