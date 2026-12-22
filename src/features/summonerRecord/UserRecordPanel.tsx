@@ -313,7 +313,7 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   {displayedRecords.map((datum: RecentGameRecord) => (
-                    <MatchItem matchData={datum} key={datum.gameId} />
+                    <MatchItem matchData={datum} key={datum.gameId} besideSidebar />
                   ))}
 
                   {hasMoreData && (

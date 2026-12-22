@@ -285,7 +285,8 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
             target={dialog.target}
             isPending={cancel.isPending}
             error={cancel.isError ? recruitErrorMessage(cancel.error) : null}
-            onClose={close}
+            // 실패 이유를 창 안에 보여 주므로, 응답이 올 때까지 닫지 못하게 한다.
+            onClose={() => !cancel.isPending && close()}
             onConfirm={(reason) =>
               cancel.mutate(
                 { reason, memberId: dialog.target?.memberId },

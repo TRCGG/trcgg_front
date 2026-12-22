@@ -154,7 +154,12 @@ export const CancelDialog = ({
       </div>
       <ErrorText message={error} />
       <Actions>
-        <button type="button" onClick={onClose} className={buttonClass("ghost")}>
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={onClose}
+          className={buttonClass("ghost")}
+        >
           돌아가기
         </button>
         <button

@@ -21,9 +21,11 @@ import LaneIcon from "@/features/h2h/LaneIcon";
 
 interface Props {
   matchData: RecentGameRecord;
+  /** 옆 칼럼과 나란히 놓여 자리가 좁은지 */
+  besideSidebar?: boolean;
 }
 
-const MatchItem = ({ matchData }: Props) => {
+const MatchItem = ({ matchData, besideSidebar = false }: Props) => {
   const [isOpen, setOpen] = useState(false);
   const toggleOpen = () => setOpen((prev) => !prev);
   const isWin = matchData.gameResult === "승";
@@ -314,14 +316,14 @@ const MatchItem = ({ matchData }: Props) => {
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          {isLoadingGameData && <MatchDetailSkeleton />}
+          {isLoadingGameData && <MatchDetailSkeleton besideSidebar={besideSidebar} />}
           {!isLoadingGameData && detailData && (
             <div className="flex w-full min-w-0 animate-fadeIn flex-col pt-1.5 motion-reduce:animate-none">
               <MatchDetail
                 participantData={detailData}
                 meName={matchData.riotName}
                 meTag={matchData.riotNameTag}
-                besideSidebar
+                besideSidebar={besideSidebar}
               />
             </div>
           )}
