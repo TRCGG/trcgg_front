@@ -1,3 +1,17 @@
+// 규칙을 다시 적으면 airbnb의 금지 목록이 통째로 바뀌므로 원래 목록에 더한다.
+const [, ...airbnbRestrictedSyntax] = require("eslint-config-airbnb-base/rules/style").rules[
+  "no-restricted-syntax"
+];
+
+const restrictedSyntax = [
+  ...airbnbRestrictedSyntax,
+  {
+    selector:
+      "Property[key.name='staleTime'] > :matches(Literal[value!=0], BinaryExpression).value",
+    message: "staleTime에 숫자를 직접 적지 말고 src/constants/staleTime.ts의 STALE_TIME을 쓰세요.",
+  },
+];
+
 module.exports = {
   env: {
     browser: true,
@@ -33,7 +47,35 @@ module.exports = {
     // <Link><span> 패턴으로 우회하게 되는데, 이러면 href 없는 span만 렌더돼 크롤러가 내부
     // 링크를 따라갈 수 없다. noHref만 끄고 <Link><a> 패턴을 쓴다.
     "jsx-a11y/anchor-is-valid": ["error", { aspects: ["invalidHref", "preferButton"] }],
+    "no-restricted-syntax": ["error", ...restrictedSyntax],
+    "no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          {
+            name: "lodash",
+            message: 'lodash 전체가 번들에 들어갑니다. "lodash/debounce"처럼 함수별로 가져오세요.',
+          },
+        ],
+      },
+    ],
   },
+  overrides: [
+    {
+      files: ["src/services/**/*.ts"],
+      rules: {
+        "no-restricted-syntax": [
+          "error",
+          ...restrictedSyntax,
+          {
+            selector: "CatchClause ReturnStatement",
+            message:
+              "서비스 함수가 에러를 값으로 반환하면 React Query가 성공으로 봅니다. 에러를 그대로 던지세요.",
+          },
+        ],
+      },
+    },
+  ],
   settings: {
     "import/resolver": {
       typescript: {
