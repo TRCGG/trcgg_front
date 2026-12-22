@@ -88,6 +88,17 @@ export const dateTimeLabel = (iso: string) => {
   return `${month}월 ${date}일 ${time}`;
 };
 
+/** 2130, 21:30, 21시 30분, 21을 HH:mm으로 읽는다. 시각이 아니면 null. */
+export const parseTime = (text: string) => {
+  const match =
+    /^(\d{1,2})(\d{2})$/.exec(text.trim()) ??
+    /^(\d{1,2})(?:\s*[:시]\s*(?:(\d{1,2})\s*분?)?)?$/.exec(text.trim());
+  if (!match) return null;
+  const hour = Number(match[1]);
+  const minute = Number(match[2] ?? 0);
+  return hour < 24 && minute < 60 ? `${pad(hour)}:${pad(minute)}` : null;
+};
+
 const HALF_HOURS = Array.from(
   { length: 48 },
   (_, i) => `${pad(Math.floor(i / 2))}:${i % 2 === 0 ? "00" : "30"}`
