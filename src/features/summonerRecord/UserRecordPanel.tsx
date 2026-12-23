@@ -165,9 +165,11 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
     // 다른 탭에 다녀오면 감시하던 요소가 새로 생기므로 activeTab이 바뀔 때도 다시 단다.
   }, [hasMoreData, displayCount, activeTab]);
 
-  const mostLane = data.lines.reduce((prev, curr) =>
-    curr.totalCount > prev.totalCount ? curr : prev
-  ).position;
+  // lines는 이번 시즌만 담아, 새 시즌 첫 경기 전에는 이번 달 기록이 있어도 비어 있다.
+  const mostLane = data.lines.reduce<LineStats | undefined>(
+    (prev, curr) => (!prev || curr.totalCount > prev.totalCount ? curr : prev),
+    undefined
+  )?.position;
 
   const totalGames = data.lines.reduce((sum, line) => sum + line.totalCount, 0);
   const laneShareTotal = shareLines.reduce((sum, line) => sum + line.totalCount, 0);
