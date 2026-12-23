@@ -211,8 +211,6 @@ const guildId = typeof window !== "undefined" ? localStorage.getItem("guildId") 
 
 **탐지 조건** — `src/pages/` 에 새 페이지가 추가되었는데 `next/head`로 `<title>`을 설정하지 않은 경우.
 
-**함께 확인** — `<title>`이 `next/head` **밖에** 있는 경우도 지적한다. React 18에서는 head로 호이스팅되지 않아 동작하지 않는다.
-
 **참고** — title이 없는 기존 페이지가 남아 있다. 새로 늘리지 않는 것이 목적이다.
 
 ### 번들에 들어가는 임포트

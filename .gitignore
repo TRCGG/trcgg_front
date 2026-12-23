@@ -8,6 +8,7 @@ yarn.lock
 pnpm-lock.yaml
 
 # Next.js build output
+next-env.d.ts
 .next/
 out/
 build/

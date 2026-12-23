@@ -65,7 +65,7 @@ const RiotChip = ({
 }: Pick<Props, "notify"> & {
   riotLink: RiotLinkView;
   highlighted: boolean;
-  linkRef: RefObject<HTMLAnchorElement>;
+  linkRef: RefObject<HTMLAnchorElement | null>;
 }) => {
   const { riotName, riotTag } = riotLink;
   const [isCopying, setIsCopying] = useState(false);
@@ -129,7 +129,7 @@ const RiotChipCoachMark = ({
   returnFocusRef,
 }: {
   onClose: () => void;
-  returnFocusRef: RefObject<HTMLAnchorElement>;
+  returnFocusRef: RefObject<HTMLAnchorElement | null>;
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
