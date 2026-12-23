@@ -106,7 +106,10 @@ test.describe("로그인한 뒤 돌아오기", () => {
       .getByRole("button", { name: "디스코드로 로그인" })
       .click();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // 비로그인으로 확인되면 앱이 돌아갈 경로를 지운다
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("gmok:login-return")))
+      .toBeNull();
 
     session.active = true;
     await page.reload();
