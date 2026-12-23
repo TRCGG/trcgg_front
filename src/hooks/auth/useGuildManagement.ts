@@ -17,7 +17,7 @@ const mergeGuilds = (myGuilds: GuildInfo[], publicGuilds: GuildInfo[]): GuildInf
 };
 
 const useGuildManagement = () => {
-  const { guildId: selectedGuildId, setGuildId, resolveGuildId } = useGuildContext();
+  const { guildId: selectedGuildId, setGuildId, replaceStaleGuildId } = useGuildContext();
 
   const { data: guildsData, isLoading: isLoadingMyGuilds } = useQuery<GuildInfo[]>({
     queryKey: ["guilds"],
@@ -93,9 +93,9 @@ const useGuildManagement = () => {
   // useGuildContext로 guildId를 직접 읽는 컴포넌트도 같은 길드를 보도록 맞춘다
   useEffect(() => {
     if (!isLoadingGuilds && guildId !== selectedGuildId) {
-      resolveGuildId(guildId);
+      replaceStaleGuildId(selectedGuildId, guildId);
     }
-  }, [isLoadingGuilds, guildId, selectedGuildId, resolveGuildId]);
+  }, [isLoadingGuilds, guildId, selectedGuildId, replaceStaleGuildId]);
 
   return {
     guildId,

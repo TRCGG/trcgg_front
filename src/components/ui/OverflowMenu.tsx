@@ -16,6 +16,7 @@ interface Props {
 const OverflowMenu = ({ items, label = "더보기" }: Props) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -44,6 +45,8 @@ const OverflowMenu = ({ items, label = "더보기" }: Props) => {
       type="button"
       disabled={item.disabled}
       onClick={() => {
+        // 메뉴 항목은 곧 사라지므로, 이어서 열린 창이 닫힐 때 돌아올 자리를 남긴다.
+        triggerRef.current?.focus();
         setOpen(false);
         item.onSelect();
       }}
@@ -61,6 +64,7 @@ const OverflowMenu = ({ items, label = "더보기" }: Props) => {
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}

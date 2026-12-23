@@ -56,6 +56,9 @@ const MatchItem = ({ matchData, besideSidebar = false }: Props) => {
   // 스크림·예선·본선은 대회 경기다. 일반내전(1)만 담는 종합 탭에서는 아래 칸이 통째로 빠진다.
   const isCompetitionGame = !!matchData.gameType && isCompetitionGameType(matchData.gameType);
   const gameTypeMeta = getGameTypeMeta(matchData.gameType ?? "");
+  const opponentLabel = matchData.opponentTeamName
+    ? `vs ${matchData.opponentTeamName}`
+    : "상대 미배정";
 
   const durationMin = Math.floor(matchData.timePlayed / 60);
   const durationSec = String(matchData.timePlayed % 60).padStart(2, "0");
@@ -156,11 +159,19 @@ const MatchItem = ({ matchData, besideSidebar = false }: Props) => {
           <div className="flex items-center gap-1">
             {renderItemSlots("sm")}
             {isCompetitionGame && (
-              <span
-                className={`ml-auto whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-bold ${gameTypeMeta.bgClass} ${gameTypeMeta.textClass}`}
-              >
-                {gameTypeMeta.label}
-              </span>
+              <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 pl-1">
+                <span
+                  className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-bold ${gameTypeMeta.bgClass} ${gameTypeMeta.textClass}`}
+                >
+                  {gameTypeMeta.label}
+                </span>
+                <span
+                  className="hidden min-w-0 truncate text-[11.5px] text-surface-muted sm:block"
+                  title={matchData.opponentTeamName ?? undefined}
+                >
+                  {opponentLabel}
+                </span>
+              </div>
             )}
           </div>
         </div>
@@ -267,16 +278,12 @@ const MatchItem = ({ matchData, besideSidebar = false }: Props) => {
               >
                 {gameTypeMeta.label}
               </span>
-              {matchData.opponentTeamName ? (
-                <span
-                  className="max-w-full truncate text-[11.5px] text-surface-muted"
-                  title={matchData.opponentTeamName}
-                >
-                  vs {matchData.opponentTeamName}
-                </span>
-              ) : (
-                <span className="text-[11.5px] text-surface-muted">상대 미배정</span>
-              )}
+              <span
+                className="max-w-full truncate text-[11.5px] text-surface-muted"
+                title={matchData.opponentTeamName ?? undefined}
+              >
+                {opponentLabel}
+              </span>
             </div>
           )}
         </div>
