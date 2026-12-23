@@ -92,7 +92,8 @@ npm run test:e2e:ui  # E2E 테스트를 Playwright UI 모드로 실행
 ```
 
 커밋 시 husky pre-commit 훅이 `npm run build && npm run lint`를 실행합니다. 타입 오류나 lint
-오류가 있으면 커밋이 막힙니다. 테스트는 훅에서 돌지 않으므로 직접 실행합니다.
+오류가 있으면 커밋이 막힙니다. 테스트는 훅에서 돌지 않고, PR을 올리면
+GitHub Actions(`.github/workflows/test.yml`)가 단위 테스트와 E2E를 돌립니다.
 
 ## 테스트
 
@@ -115,6 +116,8 @@ npx playwright install chromium
 `npm run dev`나 `npm run build`와 동시에 돌리지 않습니다. 실패한 테스트의 trace와 리포트는
 `test-results/`, `playwright-report/`에 남습니다(`npx playwright show-report`).
 
+- 코드를 고친 뒤에는 E2E를 다시 실행해야 반영됩니다. UI 모드도 껐다가 다시 켭니다
+- E2E가 만든 빌드는 실제 API에 연결되지 않습니다. `npm start`를 쓰려면 `npm run build`를 다시 합니다
 - `test`와 `expect`는 `@playwright/test`가 아니라 `e2e/fixtures.ts`에서 가져옵니다
 - 등록하지 않은 `/api/**` 요청은 모두 404로 끝나 실제 서버로 새지 않습니다. 필요한 API만
   `page.route(path("/api/..."), ...)`로 등록하고 응답은 `envelope(data)`로 감쌉니다
