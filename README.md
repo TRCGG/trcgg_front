@@ -47,7 +47,7 @@
 
 ### 요구 사항
 
-- Node.js 18.18 이상 — `@typescript-eslint`와 husky가 요구합니다
+- Node.js 22.19 이상 — E2E 서버로 쓰는 wrangler가 요구합니다
 - 백엔드 API 서버 — 로그인과 데이터 조회 모두 백엔드가 필요합니다
 
 ### 설치와 실행
