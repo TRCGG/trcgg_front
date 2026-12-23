@@ -484,8 +484,11 @@ const CompetitionBoardPage: NextPage = () => {
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
-          <Link href="/competitions">
-            <a className="self-start text-[13px] text-primary2 hover:text-primary1">← 대회 목록</a>
+          <Link
+            href="/competitions"
+            className="self-start text-[13px] text-primary2 hover:text-primary1"
+          >
+            ← 대회 목록
           </Link>
           {renderBody()}
         </main>

@@ -528,8 +528,8 @@ export const EntryDialog = ({
       )}
       <div className="mt-1 flex flex-col gap-2">
         {riotName && riotTag && (
-          <Link href={summonerPath(riotName, riotTag)}>
-            <a className={buttonClass("ghost")}>전적 보기</a>
+          <Link href={summonerPath(riotName, riotTag)} className={buttonClass("ghost")}>
+            전적 보기
           </Link>
         )}
         {onCancelEntry && (

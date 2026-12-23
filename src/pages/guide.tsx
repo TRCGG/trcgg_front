@@ -359,10 +359,11 @@ const Guide: NextPage = () => (
                 자주 묻는 질문에서 답을 찾거나, 디스코드로 직접 문의해 주세요.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <Link href="/faq">
-                  <span className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-landing-gold/40 bg-white/[0.05] px-7 py-[15px] text-base font-bold text-landing-headingSm hover:bg-landing-gold/10">
-                    자주 묻는 질문
-                  </span>
+                <Link
+                  href="/faq"
+                  className="inline-flex items-center gap-2 rounded-xl border border-landing-gold/40 bg-white/[0.05] px-7 py-[15px] text-base font-bold text-landing-headingSm hover:bg-landing-gold/10"
+                >
+                  자주 묻는 질문
                 </Link>
                 <a
                   href={DISCORD_SUPPORT_URL}

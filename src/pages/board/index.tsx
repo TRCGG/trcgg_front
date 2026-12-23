@@ -62,11 +62,14 @@ const BoardPage: NextPageWithLayout = () => {
         </h1>
         {isSiteAdmin && (
           <div className="flex items-center gap-2">
-            <Link href={tab === "all" ? "/board/admin/new" : `/board/admin/new?category=${tab}`}>
-              <a className={`${BTN_PRIMARY} px-[18px] py-[9px]`}>글쓰기</a>
+            <Link
+              href={tab === "all" ? "/board/admin/new" : `/board/admin/new?category=${tab}`}
+              className={`${BTN_PRIMARY} px-[18px] py-[9px]`}
+            >
+              글쓰기
             </Link>
-            <Link href="/board/admin">
-              <a className={`${BTN_NEUTRAL} px-[18px] py-[9px]`}>관리</a>
+            <Link href="/board/admin" className={`${BTN_NEUTRAL} px-[18px] py-[9px]`}>
+              관리
             </Link>
           </div>
         )}

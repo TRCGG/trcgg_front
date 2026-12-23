@@ -27,11 +27,9 @@ const RecruitListPage: NextPage = () => {
             </p>
           </div>
           {guildId && (
-            <Link href="/recruits/new">
-              <a className={`${buttonClass("primary")} shrink-0`}>
-                <Plus />
-                모집 만들기
-              </a>
+            <Link href="/recruits/new" className={`${buttonClass("primary")} shrink-0`}>
+              <Plus />
+              모집 만들기
             </Link>
           )}
         </div>

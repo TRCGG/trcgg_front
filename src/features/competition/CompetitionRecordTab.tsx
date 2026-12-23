@@ -101,8 +101,11 @@ const CompetitionGames = ({
             {competition.team.name} · {positionLabel(competition.team.position)}
           </span>
         )}
-        <Link href={`/competitions/${competition.competitionId}`}>
-          <a className="ml-auto text-xs text-blueText hover:text-primary1">대회 현황판 →</a>
+        <Link
+          href={`/competitions/${competition.competitionId}`}
+          className="ml-auto text-xs text-blueText hover:text-primary1"
+        >
+          대회 현황판 →
         </Link>
       </div>
 

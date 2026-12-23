@@ -33,17 +33,17 @@ const ClanSidebar = ({ activePath, roleLabel }: Props) => (
           {section.menus.map((menu) => {
             const active = activePath === menu.href;
             return (
-              <Link key={menu.href} href={menu.href}>
-                <a
-                  aria-current={active ? "page" : undefined}
-                  className={`flex h-10 items-center rounded-lg px-3 text-sm transition-colors ${
-                    active
-                      ? "bg-surface-accentBg font-semibold text-surface-heading"
-                      : "text-surface-subtle hover:bg-surface-hoverBg hover:text-surface-heading"
-                  }`}
-                >
-                  {menu.label}
-                </a>
+              <Link
+                key={menu.href}
+                href={menu.href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-10 items-center rounded-lg px-3 text-sm transition-colors ${
+                  active
+                    ? "bg-surface-accentBg font-semibold text-surface-heading"
+                    : "text-surface-subtle hover:bg-surface-hoverBg hover:text-surface-heading"
+                }`}
+              >
+                {menu.label}
               </Link>
             );
           })}

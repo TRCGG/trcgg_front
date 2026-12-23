@@ -21,27 +21,28 @@ const MultiplePlayersCard = ({ riotName, players }: Props) => (
       <ul className="flex flex-col gap-1">
         {players.map((player) => (
           <li key={player.playerCode}>
-            <Link href={summonerPath(player)}>
-              <a className="group flex h-12 items-center justify-between gap-3 rounded-lg px-3 transition-colors hover:bg-surface-rowHover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blueText">
-                <span className="min-w-0 truncate text-sm">
-                  <span className="font-medium text-surface-heading">{player.riotName}</span>
-                  <span className="ml-1 text-surface-muted">#{player.riotNameTag}</span>
-                </span>
-                <svg
-                  aria-hidden="true"
-                  width={14}
-                  height={14}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.4}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="shrink-0 text-surface-muted transition-transform group-hover:translate-x-0.5 group-hover:text-surface-heading"
-                >
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </a>
+            <Link
+              href={summonerPath(player)}
+              className="group flex h-12 items-center justify-between gap-3 rounded-lg px-3 transition-colors hover:bg-surface-rowHover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blueText"
+            >
+              <span className="min-w-0 truncate text-sm">
+                <span className="font-medium text-surface-heading">{player.riotName}</span>
+                <span className="ml-1 text-surface-muted">#{player.riotNameTag}</span>
+              </span>
+              <svg
+                aria-hidden="true"
+                width={14}
+                height={14}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0 text-surface-muted transition-transform group-hover:translate-x-0.5 group-hover:text-surface-heading"
+              >
+                <path d="M9 6l6 6-6 6" />
+              </svg>
             </Link>
           </li>
         ))}
