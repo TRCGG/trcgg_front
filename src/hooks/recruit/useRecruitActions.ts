@@ -7,6 +7,7 @@ import {
   changeRecruitLane,
   removeRecruit,
 } from "@/services/recruit";
+import { NETWORK_MODE } from "./networkMode";
 import { recruitKeys } from "./recruitKeys";
 
 const MOVE_REASON = "다른 모집으로 옮김";
@@ -23,9 +24,6 @@ export class RecruitMoveError extends Error {
     Object.setPrototypeOf(this, RecruitMoveError.prototype);
   }
 }
-
-// 기본값이면 오프라인일 때 요청을 미뤄 두어, 창이 닫히지 않고 나중에 뒤늦게 실행된다.
-const NETWORK_MODE = "always";
 
 const useRecruitActions = (guildId: string, recruitId: number) => {
   const queryClient = useQueryClient();
@@ -91,6 +89,7 @@ const useRecruitActions = (guildId: string, recruitId: number) => {
 
   const remove = useMutation({
     mutationFn: () => removeRecruit(guildId, recruitId),
+    networkMode: NETWORK_MODE,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recruitKeys.lists(guildId) }),
   });
 

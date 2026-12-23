@@ -7,6 +7,7 @@ import {
   updateRecruitSchedule,
 } from "@/services/recruit";
 import { STALE_TIME } from "@/constants/staleTime";
+import { NETWORK_MODE } from "./networkMode";
 import { recruitKeys } from "./recruitKeys";
 
 const useRecruitSchedules = (guildId: string) => {
@@ -28,17 +29,20 @@ const useRecruitSchedules = (guildId: string) => {
   const save = useMutation({
     mutationFn: ({ id, body }: { id: number | null; body: RecruitScheduleInput }) =>
       id === null ? createRecruitSchedule(guildId, body) : updateRecruitSchedule(guildId, id, body),
+    networkMode: NETWORK_MODE,
     onSuccess,
   });
 
   const toggle = useMutation({
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
       updateRecruitSchedule(guildId, id, { isActive }),
+    networkMode: NETWORK_MODE,
     onSuccess,
   });
 
   const remove = useMutation({
     mutationFn: (id: number) => removeRecruitSchedule(guildId, id),
+    networkMode: NETWORK_MODE,
     onSuccess,
   });
 

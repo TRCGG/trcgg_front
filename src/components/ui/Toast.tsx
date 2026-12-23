@@ -72,6 +72,7 @@ const Toast = ({ toast }: { toast: ToastState }) => {
         {shown.action && (
           <button
             type="button"
+            disabled={isLeaving}
             onClick={() => {
               const { onClick } = shown.action ?? {};
               toast.hide();
