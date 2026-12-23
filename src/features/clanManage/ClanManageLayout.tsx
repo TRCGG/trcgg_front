@@ -5,7 +5,7 @@ import NoIndex from "@/components/layout/NoIndex";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import { canManageGuild, getRoleMeta } from "@/data/types/guildMember";
-import startDiscordLogin from "@/utils/discordLogin";
+import { startDiscordLoginFrom } from "@/utils/discordLogin";
 import ClanSidebar from "./ClanSidebar";
 import ClanMobileMenu from "./ClanMobileMenu";
 import { CARD_CLASS, ClanListSkeleton } from "./ClanUi";
@@ -55,7 +55,7 @@ const ClanManageLayout = ({ title, description, children }: Props) => {
           action={
             <button
               type="button"
-              onClick={startDiscordLogin}
+              onClick={() => startDiscordLoginFrom(router.asPath)}
               className="mt-5 h-10 rounded-lg bg-landing-discord px-5 text-sm font-semibold text-white transition-colors hover:bg-landing-discordHover"
             >
               디스코드로 로그인
