@@ -13,6 +13,8 @@ const restrictedSyntax = [
 ];
 
 module.exports = {
+  // 저장소 안에 만든 worktree에서 바깥 폴더의 설정까지 읽지 않게 한다
+  root: true,
   env: {
     browser: true,
     es2021: true,
@@ -32,7 +34,7 @@ module.exports = {
     tsconfigRootDir: __dirname,
     project: ["./tsconfig.json"],
   },
-  ignorePatterns: [".eslintrc.js"],
+  ignorePatterns: [".eslintrc.js", "playwright-report/", "test-results/"],
   plugins: ["@typescript-eslint", "react", "jsx-a11y", "prettier"],
   rules: {
     "react/react-in-jsx-scope": "off",
@@ -61,6 +63,11 @@ module.exports = {
     ],
   },
   overrides: [
+    {
+      // airbnb의 허용 목록은 *.spec.ts만 다뤄 Playwright 설정·fixture 파일이 빠진다
+      files: ["*.config.ts", "e2e/**"],
+      rules: { "import/no-extraneous-dependencies": ["error", { devDependencies: true }] },
+    },
     {
       files: ["src/services/**/*.ts"],
       rules: {

@@ -16,6 +16,13 @@ build/
 dist/
 *.tsbuildinfo
 
+# Test coverage output
+coverage/
+
+# Playwright output
+test-results/
+playwright-report/
+
 # Env files
 .env
 .env.local

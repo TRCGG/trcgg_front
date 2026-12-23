@@ -84,7 +84,9 @@ export const ROLE_META: Record<string, RoleMeta> = {
   userNormal: { label: "일반", textClass: "text-primary2", bgClass: "bg-primary2/10" },
 };
 
-export const getRoleMeta = (role: string): RoleMeta => ROLE_META[role] ?? ROLE_META.userNormal;
+// 객체를 바로 조회하면 toString 같은 상속 속성도 걸려서 허용 목록으로 확인한다.
+export const getRoleMeta = (role: string): RoleMeta =>
+  (ROLES as readonly string[]).includes(role) ? ROLE_META[role] : ROLE_META.userNormal;
 
 // 클랜원 상태 (1: 활성, 2: 비활성/탈퇴)
 export type MemberStatus = "1" | "2";
