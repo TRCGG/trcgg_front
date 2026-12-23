@@ -56,7 +56,7 @@ import {
 type Dialog =
   | { kind: "apply"; seat: JoinSeat }
   | { kind: "cancel"; target: RecruitEntry | null }
-  | { kind: "conflict"; lane: LanePosition | null }
+  | { kind: "conflict"; seat: JoinSeat }
   | { kind: "lane"; lane: LanePosition }
   | { kind: "entry"; entry: RecruitEntry }
   | { kind: "delete" };
@@ -192,7 +192,7 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
       return;
     }
     if (conflicts.length > 0) {
-      setDialog({ kind: "conflict", lane });
+      setDialog({ kind: "conflict", seat });
       return;
     }
     setDialog({ kind: "apply", seat });
@@ -319,14 +319,14 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
         return (
           <ConflictDialog
             detail={detail}
-            lane={dialog.lane}
+            seat={dialog.seat}
             conflicts={conflicts}
             now={now}
             isPending={move.isPending}
             onClose={closeWhenIdle}
             onMove={() =>
               move.mutate(
-                { fromIds: conflicts.map((item) => item.id), lane: dialog.lane },
+                { fromIds: conflicts.map((item) => item.id), lane: dialog.seat.lane },
                 { onSuccess: done("이 모집으로 옮겼어요."), onError: showError }
               )
             }

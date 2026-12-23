@@ -175,9 +175,12 @@ export const CancelDialog = ({
   );
 };
 
+const placeLabel = ({ lane, isWait }: JoinSeat) =>
+  [lane && positionLabel(lane), isWait && "대기"].filter(Boolean).join(" ");
+
 interface ConflictDialogProps {
   detail: RecruitDetail;
-  lane: LanePosition | null;
+  seat: JoinSeat;
   /** 시간이 겹치는 내 신청들 */
   conflicts: RecruitListItem[];
   now: number;
@@ -188,7 +191,7 @@ interface ConflictDialogProps {
 
 export const ConflictDialog = ({
   detail,
-  lane,
+  seat,
   conflicts,
   now,
   isPending,
@@ -196,12 +199,11 @@ export const ConflictDialog = ({
   onMove,
 }: ConflictDialogProps) => {
   const isLocked = isMoveLocked(conflicts, now);
+  const moveTitle = `시간이 겹쳐요. 이 ${seat.isWait ? "모집의 대기로" : "모집으로"} 옮길까요?`;
 
   return (
     <Modal label="시간이 겹치는 신청" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
-      <Title>
-        {isLocked ? "시간이 겹쳐서 신청할 수 없어요" : "시간이 겹쳐요. 이 모집으로 옮길까요?"}
-      </Title>
+      <Title>{isLocked ? "시간이 겹쳐서 신청할 수 없어요" : moveTitle}</Title>
       <p className="mt-2 text-[13.5px] leading-relaxed text-surface-subtle">
         {isLocked
           ? "곧 시작하는 확정된 모집이라 옮길 수 없어요."
@@ -228,7 +230,7 @@ export const ConflictDialog = ({
             <TimeBox
               time={timeOf(detail.startDate)}
               title={detail.title}
-              caption={lane && positionLabel(lane)}
+              caption={placeLabel(seat)}
             />
           </>
         )}
@@ -267,13 +269,14 @@ interface ApplyDialogProps {
 
 export const ApplyDialog = ({
   detail,
-  seat: { lane, isWait },
+  seat,
   now,
   isPending,
   onClose,
   onConfirm,
 }: ApplyDialogProps) => {
-  const place = [lane && positionLabel(lane), isWait && "대기"].filter(Boolean).join(" ");
+  const { lane, isWait } = seat;
+  const place = placeLabel(seat);
   return (
     <Modal label="참가 신청" isOpen onClose={onClose} panelClassName={MODAL_CLASS}>
       <div className="flex items-center gap-3">
