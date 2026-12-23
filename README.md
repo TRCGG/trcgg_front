@@ -80,15 +80,45 @@ npm run dev             # http://localhost:3000
 ## 스크립트
 
 ```bash
-npm run dev      # 개발 서버
-npm run build    # 프로덕션 빌드
-npm start        # 빌드 결과 실행
-npm run lint     # ESLint
-npm run format   # Prettier
+npm run dev          # 개발 서버
+npm run build        # 프로덕션 빌드
+npm start            # 빌드 결과 실행
+npm run lint         # ESLint
+npm run format       # Prettier
+npm test             # 단위 테스트 (Jest)
+npm run test:watch   # 단위 테스트를 파일 변경마다 다시 실행
+npm run test:e2e     # E2E 테스트 (Playwright, API mock)
+npm run test:e2e:ui  # E2E 테스트를 Playwright UI 모드로 실행
 ```
 
 커밋 시 husky pre-commit 훅이 `npm run build && npm run lint`를 실행합니다. 타입 오류나 lint
-오류가 있으면 커밋이 막힙니다.
+오류가 있으면 커밋이 막힙니다. 테스트는 훅에서 돌지 않으므로 직접 실행합니다.
+
+## 테스트
+
+### 단위 테스트 (Jest)
+
+`*.test.ts(x)` 파일을 대상 파일 옆에 둡니다. 환경은 jsdom이고 시간대는 `Asia/Seoul`로 고정돼
+있습니다. 컴포넌트와 훅은 Testing Library로 테스트합니다.
+
+### E2E 테스트 (Playwright)
+
+처음 한 번 브라우저를 설치합니다.
+
+```bash
+npx playwright install chromium
+```
+
+`e2e/*.spec.ts`가 `page.route`로 만든 가짜 응답으로 화면 흐름을 확인합니다. Next 개발 서버를
+`localhost:3100`에 직접 띄우므로 `npm run dev`가 없어도 됩니다. `.next`를 같이 쓰므로 같은 폴더의
+`npm run dev`나 `npm run build`와 동시에 돌리지 않습니다. 실패한 테스트의 trace와 리포트는
+`test-results/`, `playwright-report/`에 남습니다(`npx playwright show-report`).
+
+- `test`와 `expect`는 `@playwright/test`가 아니라 `e2e/fixtures.ts`에서 가져옵니다
+- 등록하지 않은 `/api/**` 요청은 모두 404로 끝나 실제 서버로 새지 않습니다. 필요한 API만
+  `page.route(path("/api/..."), ...)`로 등록하고 응답은 `envelope(data)`로 감쌉니다
+- 로그인 상태는 `test.use({ auth: "member" })`로 바꿉니다. `guest`(기본)·`member`·`noGuild`가 있고,
+  클랜 역할은 `guildRole`로 정합니다
 
 ## 기술 스택
 
@@ -96,6 +126,8 @@ npm run format   # Prettier
 - **TanStack Query v5** + **axios**
 - **PostHog** — 제품 분석. 이벤트 이름과 호출은 `src/utils/analytics.ts`에 모아 둡니다
 - **Tailwind CSS** — 색상 토큰은 `src/styles/colors.js` 한 곳에서 관리합니다
+- **Jest** + **Testing Library** — 단위 테스트
+- **Playwright** — E2E 테스트
 
 ## 구조
 
