@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { GuildInfo } from "@/data/types/auth";
 import type { GuildDetail } from "@/data/types/guildMember";
@@ -52,7 +53,14 @@ const setup = async ({
       <GuildProvider>{children}</GuildProvider>
     </QueryWrapper>
   );
-  const { result } = renderHook(() => useGuildManagement(), { wrapper });
+  const { result } = renderHook(
+    () => {
+      const client = useQueryClient();
+      const management = useGuildManagement();
+      return { ...management, guildDetail: client.getQueryData(["guild", management.guildId]) };
+    },
+    { wrapper }
+  );
   await waitFor(() => {
     expect(result.current.isLoadingGuilds).toBe(false);
     expect(result.current.isAuthPending).toBe(false);
@@ -106,8 +114,9 @@ it.each([
   ["userUploader", false, true],
 ])("%s, 전체 업로드 허용 %s이면 업로드 권한은 %s", async (role, allowAllUploads, expected) => {
   const result = await setup({ mine: [guild("1", role)], allowAllUploads });
-  await waitFor(() => expect(getGuildById).toHaveBeenCalled());
-  await waitFor(() => expect(result.current.canUploadReplay).toBe(expected));
+  // 상세를 받기 전에도 권한이 false라, 받은 뒤의 값을 확인한다
+  await waitFor(() => expect(result.current.guildDetail).toEqual({ allowAllUploads }));
+  expect(result.current.canUploadReplay).toBe(expected);
 });
 
 it("고른 클랜이 아니어도 한 곳에서 관리자면 사이트 관리자다", async () => {

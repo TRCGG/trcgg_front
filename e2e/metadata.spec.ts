@@ -33,7 +33,10 @@ test.describe("서버가 주는 HTML의 제목과 색인 여부", () => {
   });
 
   test("소환사 페이지는 결과를 알기 전이라 색인을 막지 않는다", async ({ request }) => {
-    const html = await (await request.get("/summoners/%EA%B5%AC%EB%A6%84/KR1")).text();
+    const response = await request.get("/summoners/%EA%B5%AC%EB%A6%84/KR1");
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toMatch(titleTag("GMOK - 전적 검색"));
     expect(html).not.toMatch(NOINDEX);
   });
 });
