@@ -1,0 +1,118 @@
+import type { ReactNode } from "react";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { GuildInfo } from "@/data/types/auth";
+import type { GuildDetail } from "@/data/types/guildMember";
+import { getGuilds, getMe, getPublicGuilds } from "@/services/auth";
+import { ApiError } from "@/services/apiError";
+import { getGuildById } from "@/services/guildMember";
+import { queryWrapper } from "@/testUtils/queryWrapper";
+import { GuildProvider } from "./GuildContext";
+import useGuildManagement from "./useGuildManagement";
+
+jest.mock("@/services/auth");
+jest.mock("@/services/guildMember");
+
+const guild = (id: string, role?: string): GuildInfo => ({
+  id,
+  name: `클랜${id}`,
+  icon: "",
+  banner: null,
+  role,
+});
+
+const setup = async ({
+  mine = [],
+  publicIds = [],
+  loggedIn = true,
+  allowAllUploads = false,
+}: {
+  mine?: GuildInfo[];
+  publicIds?: string[];
+  loggedIn?: boolean;
+  allowAllUploads?: boolean;
+}) => {
+  const unauthorized = new ApiError(401, null, "");
+  if (loggedIn) {
+    jest.mocked(getMe).mockResolvedValue({
+      user: { id: "1", username: "u", global_name: "가람", avatar: "" },
+    });
+    jest.mocked(getGuilds).mockResolvedValue(mine);
+  } else {
+    jest.mocked(getMe).mockRejectedValue(unauthorized);
+    jest.mocked(getGuilds).mockRejectedValue(unauthorized);
+  }
+  jest
+    .mocked(getPublicGuilds)
+    .mockResolvedValue(publicIds.map((id) => ({ id, name: `공개${id}`, isPublic: true })));
+  jest.mocked(getGuildById).mockResolvedValue({ allowAllUploads } as GuildDetail);
+
+  const QueryWrapper = queryWrapper();
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryWrapper>
+      <GuildProvider>{children}</GuildProvider>
+    </QueryWrapper>
+  );
+  const { result } = renderHook(() => useGuildManagement(), { wrapper });
+  await waitFor(() => {
+    expect(result.current.isLoadingGuilds).toBe(false);
+    expect(result.current.isAuthPending).toBe(false);
+  });
+  return result;
+};
+
+beforeEach(() => localStorage.clear());
+
+it("저장된 클랜을 다시 고르고, 바꾸면 저장한다", async () => {
+  localStorage.setItem("guildId", btoa("2"));
+  const result = await setup({ mine: [guild("1"), guild("2")] });
+  expect(result.current.guildId).toBe(btoa("2"));
+
+  act(() => result.current.handleGuildChange(btoa("1")));
+
+  expect(result.current.guildId).toBe(btoa("1"));
+  expect(localStorage.getItem("guildId")).toBe(btoa("1"));
+});
+
+it("저장된 클랜이 목록에 없으면 첫 클랜을 쓰되 저장값은 남긴다", async () => {
+  localStorage.setItem("guildId", btoa("9"));
+  const result = await setup({ mine: [guild("1")] });
+  expect(result.current.guildId).toBe(btoa("1"));
+  expect(localStorage.getItem("guildId")).toBe(btoa("9"));
+});
+
+it("비로그인이면 공개 클랜만 보고 멤버로 치지 않는다", async () => {
+  const result = await setup({ loggedIn: false, publicIds: ["5"] });
+  expect(result.current).toMatchObject({
+    isLoggedIn: false,
+    guildId: btoa("5"),
+    isMember: false,
+    hasOwnGuild: false,
+    memberGuildId: "",
+    canUploadReplay: false,
+    isSiteAdmin: false,
+  });
+  expect(getGuildById).not.toHaveBeenCalled();
+});
+
+it("공개 클랜이 내 클랜과 겹치면 내 역할을 남긴다", async () => {
+  const result = await setup({ mine: [guild("1", "guildManager")], publicIds: ["1", "5"] });
+  expect(result.current.guilds.map(({ name }) => name)).toEqual(["클랜1", "공개5"]);
+  expect(result.current).toMatchObject({ currentRole: "guildManager", isMember: true });
+});
+
+it.each([
+  ["userNormal", false, false],
+  ["userNormal", true, true],
+  ["userUploader", false, true],
+])("%s, 전체 업로드 허용 %s이면 업로드 권한은 %s", async (role, allowAllUploads, expected) => {
+  const result = await setup({ mine: [guild("1", role)], allowAllUploads });
+  await waitFor(() => expect(getGuildById).toHaveBeenCalled());
+  await waitFor(() => expect(result.current.canUploadReplay).toBe(expected));
+});
+
+it("고른 클랜이 아니어도 한 곳에서 관리자면 사이트 관리자다", async () => {
+  const admin = await setup({ mine: [guild("1", "userNormal"), guild("2", "adminNormal")] });
+  expect(admin.current.isSiteAdmin).toBe(true);
+  const manager = await setup({ mine: [guild("1", "guildManager")] });
+  expect(manager.current.isSiteAdmin).toBe(false);
+});
