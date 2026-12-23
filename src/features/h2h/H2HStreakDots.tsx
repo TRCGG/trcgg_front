@@ -34,7 +34,9 @@ const H2HStreakDots = ({ streak }: Props) => {
       </div>
       <div
         className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${
-          curKind === "W" ? "bg-blue text-blueText" : "bg-red text-redText"
+          curKind === "W"
+            ? "bg-surface-accentBg text-blueText"
+            : "bg-[theme(colors.redText/0.12)] text-redText"
         }`}
       >
         {curStreak}

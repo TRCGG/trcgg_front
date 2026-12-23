@@ -11,22 +11,22 @@ interface Props {
 }
 
 const SectionCard = ({ title, subtitle, rightSlot, stackOnMobile, children }: Props) => (
-  <div className="bg-darkBg2 border border-border2 rounded overflow-hidden">
+  <section className="overflow-hidden rounded-xl border border-surface-cardBorder bg-surface-card">
     <div
-      className={`border-b border-border2 flex gap-3 px-4 py-3 ${
+      className={`flex min-h-[52px] gap-3 border-b border-surface-rowLine px-4 py-3 ${
         stackOnMobile
           ? "flex-col items-stretch sm:flex-row sm:items-center sm:justify-between"
           : "items-center justify-between"
       }`}
     >
-      <div>
-        <div className="text-primary1 text-sm font-bold">{title}</div>
-        {subtitle && <div className="text-primary2 text-[11px] mt-0.5">{subtitle}</div>}
+      <div className="min-w-0">
+        <h2 className="text-[15px] font-semibold text-surface-heading">{title}</h2>
+        {subtitle && <div className="mt-0.5 text-xs text-surface-muted">{subtitle}</div>}
       </div>
       {rightSlot}
     </div>
     {children}
-  </div>
+  </section>
 );
 
 export default SectionCard;

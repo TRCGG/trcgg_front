@@ -9,25 +9,32 @@ interface Props {
 
 const CompetitionStatusFilter = ({ selected, onSelect, totalCount }: Props) => (
   <div className="flex flex-wrap items-center gap-2">
-    {COMPETITION_FILTERS.map((filter) => {
-      const active = filter.status === selected;
-      return (
-        <button
-          key={filter.label}
-          type="button"
-          onClick={() => onSelect(filter.status)}
-          className={`rounded px-3.5 py-1.5 text-[13px] transition-colors ${
-            active
-              ? "border border-blueText bg-blueText/10 text-primary1"
-              : "border border-border2 bg-darkBg2 text-primary2 hover:text-primary1"
-          }`}
-        >
-          {filter.label}
-        </button>
-      );
-    })}
-    <span className="ml-auto text-[13px] text-primary2">
-      총 <span className="text-primary1">{totalCount}</span>개
+    <div
+      role="group"
+      aria-label="대회 상태"
+      className="inline-flex rounded-lg border border-surface-cardBorder bg-surface-card p-1"
+    >
+      {COMPETITION_FILTERS.map((filter) => {
+        const active = filter.status === selected;
+        return (
+          <button
+            key={filter.label}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSelect(filter.status)}
+            className={`h-8 rounded-md px-3.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText ${
+              active
+                ? "bg-surface-accentBg font-medium text-surface-heading"
+                : "text-surface-muted hover:bg-surface-hoverBg hover:text-surface-heading"
+            }`}
+          >
+            {filter.label}
+          </button>
+        );
+      })}
+    </div>
+    <span className="ml-auto text-[13px] text-surface-muted">
+      총 <span className="tabular-nums text-surface-heading">{totalCount}</span>개
     </span>
   </div>
 );

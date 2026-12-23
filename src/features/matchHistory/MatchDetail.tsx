@@ -1,11 +1,21 @@
 import { GameParticipant } from "@/data/types/record";
 import MatchDetailTable from "@/features/matchHistory/MatchDetailTable";
 import MatchDetailTableMobile from "@/features/matchHistory/MatchDetailTableMobile";
+import { kdaRatio } from "@/utils/kda";
 
 interface Props {
   participantData: GameParticipant[];
+  /** 이 전적의 주인. 상세 표에서 이 소환사 이름만 강조한다. */
+  meName?: string;
+  meTag?: string;
+  /** 옆에 다른 칼럼이 있어 좁은 자리면 PC 표를 더 넓은 화면부터 쓴다. */
+  besideSidebar?: boolean;
 }
-const MatchDetail = ({ participantData }: Props) => {
+
+const MatchDetail = ({ participantData, meName, meTag, besideSidebar = false }: Props) => {
+  const wideClass = besideSidebar ? "min-[1120px]:flex" : "md:flex";
+  const narrowClass = besideSidebar ? "min-[1120px]:hidden" : "md:hidden";
+
   const mapParticipantData = (participants: GameParticipant[]) => {
     const totalTeamKills = participants.reduce((sum, p) => sum + p.kill, 0);
     return participants.map((participant) => ({
@@ -15,7 +25,7 @@ const MatchDetail = ({ participantData }: Props) => {
       champNameEng: participant.champNameEng,
       level: participant.level,
       kda: `${participant.kill} / ${participant.death} / ${participant.assist}`,
-      kdaRate: (participant.kill + participant.assist) / participant.death,
+      kdaRate: kdaRatio(participant.kill, participant.death, participant.assist),
       damage: participant.totalDamageChampions,
       damageTaken: participant.totalDamageTaken,
       visionScore: participant.visionScore,
@@ -68,7 +78,7 @@ const MatchDetail = ({ participantData }: Props) => {
   return (
     <>
       {/* PC (태블릿 이하는 유동형 모바일 표) */}
-      <div className="hidden md:flex md:flex-col gap-2 min-w-0">
+      <div className={`hidden ${wideClass} flex-col gap-2 min-w-0`}>
         <MatchDetailTable
           players={winParticipants}
           isWin
@@ -76,6 +86,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={winLabel}
           teamSummary={winSummary}
+          meName={meName}
+          meTag={meTag}
         />
         <MatchDetailTable
           players={loseParticipants}
@@ -84,11 +96,13 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={loseLabel}
           teamSummary={loseSummary}
+          meName={meName}
+          meTag={meTag}
         />
       </div>
 
       {/* 모바일 · 태블릿 */}
-      <div className="flex flex-col gap-2 md:hidden min-w-0">
+      <div className={`flex flex-col gap-2 ${narrowClass} min-w-0`}>
         <MatchDetailTableMobile
           players={winParticipants}
           isWin
@@ -96,6 +110,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={winLabel}
           teamSummary={winSummary}
+          meName={meName}
+          meTag={meTag}
         />
         <MatchDetailTableMobile
           players={loseParticipants}
@@ -104,6 +120,8 @@ const MatchDetail = ({ participantData }: Props) => {
           maxDamageTaken={maxDamageTaken}
           teamLabel={loseLabel}
           teamSummary={loseSummary}
+          meName={meName}
+          meTag={meTag}
         />
       </div>
     </>

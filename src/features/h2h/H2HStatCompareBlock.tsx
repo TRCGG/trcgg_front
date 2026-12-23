@@ -1,6 +1,7 @@
 import React from "react";
 import { H2HMetrics } from "@/data/types/h2h";
 import colors from "@/styles/colors";
+import { formatKda } from "@/utils/kda";
 import SectionCard from "./SectionCard";
 
 interface DiffBarProps {
@@ -31,7 +32,7 @@ const H2HStatDiffBar = ({
   const fmtVal = (v: number) => (signed && v > 0 ? "+" : "") + format(v);
   const diffStr = (diff > 0 ? "+" : "") + format(diff);
   let diffBadgeColor: string = colors.primary2;
-  if (diff !== 0) diffBadgeColor = mineBetter ? colors.blueText : colors.yellow;
+  if (diff !== 0) diffBadgeColor = mineBetter ? colors.blueText : colors.redText;
 
   return (
     <div className="grid grid-cols-[60px_1fr_1fr_60px] items-center gap-3 py-2.5 px-0">
@@ -45,10 +46,10 @@ const H2HStatDiffBar = ({
         {unit}
       </div>
       {/* my bar */}
-      <div className="bg-rankBg3 flex-1 h-2 rounded-sm overflow-hidden">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-chip">
         <div
           className={`h-full transition-[width] duration-[200ms] ${
-            mineBetter ? "bg-blueText" : "bg-primary2"
+            mineBetter ? "bg-blueText" : "bg-surface-hoverBorder"
           }`}
           // 막대 길이는 데이터 비율이라 Tailwind 클래스로 표현할 수 없다.
           style={{ width: `${minePct}%` }}
@@ -56,10 +57,10 @@ const H2HStatDiffBar = ({
       </div>
       {/* oppo bar (mirrored) */}
       <div className="relative flex items-center">
-        <div className="bg-rankBg3 flex-1 h-2 rounded-sm overflow-hidden [direction:rtl]">
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-chip [direction:rtl]">
           <div
             className={`h-full transition-[width] duration-[200ms] [direction:ltr] ${
-              oppoBetter ? "bg-yellow" : "bg-primary2"
+              oppoBetter ? "bg-redText" : "bg-surface-hoverBorder"
             }`}
             style={{ width: `${oppoPct}%` }}
           />
@@ -67,7 +68,7 @@ const H2HStatDiffBar = ({
       </div>
       <div
         className={`text-left text-sm tabular-nums ${
-          oppoBetter ? "font-bold text-yellow" : "font-normal text-primary1"
+          oppoBetter ? "font-bold text-redText" : "font-normal text-primary1"
         }`}
       >
         {fmtVal(oppo)}
@@ -75,9 +76,9 @@ const H2HStatDiffBar = ({
       </div>
       {/* label row */}
       <div className="col-span-full flex items-center justify-center gap-3 -mt-1">
-        <span className="text-primary2 text-[11px]">{label}</span>
+        <span className="text-xs text-surface-muted">{label}</span>
         <span
-          className="bg-rankBg2 border border-border2 text-[10px] py-px px-2 rounded-full tabular-nums"
+          className="rounded-full border border-surface-chipBorder bg-surface-chip px-2 py-px text-[11px] tabular-nums"
           style={{ color: diffBadgeColor }}
         >
           {diffStr}
@@ -108,7 +109,7 @@ const H2HStatCompareBlock = ({ mine, oppos }: Props) => {
   if (!mine || !oppos || mine.kda == null || oppos.kda == null) {
     return (
       <SectionCard title="평균 지표 비교" subtitle="왼쪽 — 나 / 오른쪽 — 상대">
-        <div className="text-primary2 p-6 text-center text-[13px]">
+        <div className="p-6 text-center text-[13px] text-surface-muted">
           비교할 평균 지표가 아직 없어요
         </div>
       </SectionCard>
@@ -116,7 +117,7 @@ const H2HStatCompareBlock = ({ mine, oppos }: Props) => {
   }
 
   const rows: Row[] = [
-    { label: "KDA", mine: mine.kda ?? 0, oppo: oppos.kda ?? 0, fmt: (v) => v.toFixed(2) },
+    { label: "KDA", mine: mine.kda ?? 0, oppo: oppos.kda ?? 0, fmt: formatKda },
     {
       label: "분당 피해 (DPM)",
       mine: mine.dpm ?? 0,
@@ -172,7 +173,7 @@ const H2HStatCompareBlock = ({ mine, oppos }: Props) => {
   return (
     <SectionCard title="평균 지표 비교" subtitle="왼쪽 — 나 / 오른쪽 — 상대">
       <div className="pt-1 px-4 pb-3">
-        <div className="text-primary2 grid grid-cols-[60px_1fr_1fr_60px] gap-3 text-[10px] mb-1 items-center">
+        <div className="mb-1 grid grid-cols-[60px_1fr_1fr_60px] items-center gap-3 text-[11px] text-surface-muted">
           <div className="text-right">나</div>
           <div />
           <div className="text-right" />
@@ -180,7 +181,7 @@ const H2HStatCompareBlock = ({ mine, oppos }: Props) => {
         </div>
         {rows.map((r, i) => (
           <React.Fragment key={r.label}>
-            {i > 0 && <div className="bg-border2 h-[1px]" />}
+            {i > 0 && <div className="h-px bg-surface-rowLine" />}
             <H2HStatDiffBar
               label={r.label}
               mine={r.mine}

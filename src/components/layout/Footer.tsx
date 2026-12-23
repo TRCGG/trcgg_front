@@ -1,11 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
-import Wordmark from "@/assets/images/wordmark-light.png";
+import Wordmark from "@/components/ui/Wordmark";
 import { DISCORD_SUPPORT_URL } from "@/constants/links";
 
 // 자식은 반드시 <a>여야 한다. Next 12의 next/link는 자식이 <span>이면 href를 렌더하지
 // 않아, 푸터가 유일한 전역 내부 링크인데도 크롤러가 콘텐츠 페이지로 이동할 수 없게 된다.
-const linkClass = "text-[13px] text-landing-caption transition-colors hover:text-primary1";
+const linkClass =
+  "whitespace-nowrap text-[13px] text-landing-caption transition-colors hover:text-primary1";
 const metaLinkClass = "transition-colors hover:text-primary1";
 
 type FooterLink = { href: string; label: string; external?: boolean };
@@ -41,13 +41,13 @@ const FooterLinkItem = ({ href, label, external }: FooterLink) =>
   );
 
 const Footer = () => (
-  <footer className="mt-12 w-full border-t border-white/[0.06] bg-footerBg px-6 pb-10 pt-12 md:mt-16">
-    <div className="mx-auto max-w-[1160px]">
+  <footer className="mt-12 w-full border-t border-white/[0.06] bg-footerBg pb-10 pt-12 md:mt-16">
+    <div className="site-container">
       <div className="flex flex-col gap-10 md:flex-row md:justify-between">
-        <div className="md:max-w-[680px]">
+        <div className="min-w-0 md:max-w-[680px] md:flex-1">
           <Link href="/">
-            <a className="inline-flex">
-              <Image src={Wordmark} alt="GMOK 홈" width={96} height={20} />
+            <a aria-label="GMOK 홈" className="inline-flex">
+              <Wordmark className="h-5 text-primary1" />
             </a>
           </Link>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-board-meta">
@@ -67,10 +67,10 @@ const Footer = () => (
             Riot Games, Inc.
           </p>
         </div>
-        <nav aria-label="사이트 링크" className="flex gap-16 md:gap-20">
+        <nav aria-label="사이트 링크" className="flex shrink-0 gap-16 md:gap-20">
           {LINK_GROUPS.map(({ title, links }) => (
             <div key={title}>
-              <div className="mb-3 text-[11px] text-board-faint">{title}</div>
+              <div className="mb-3 whitespace-nowrap text-[11px] text-board-faint">{title}</div>
               <div className="flex flex-col items-start gap-2">
                 {links.map((link) => (
                   <FooterLinkItem key={link.href} {...link} />

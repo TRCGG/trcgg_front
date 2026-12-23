@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="src/assets/images/text-logo.png" alt="GMOK" width="200" />
+  <img src="public/images/home-logo-440.webp" alt="GMOK" width="200" />
 
   <p>리그 오브 레전드 <b>내전 전적</b> 서비스의 프론트엔드</p>
 
@@ -138,8 +138,11 @@ export const getChampions = async (): Promise<ChampionItem[]> => {
 | `/champion`, `/user` | 클랜 랭킹 |
 | `/replay` | 리플레이 업로드 |
 | `/competitions` | 대회 목록·상세·신청·팀 편성 |
-| `/clan/*` | 클랜 관리 (업로드 권한·클랜원·부계정) |
+| `/recruits` | 게임모집 목록·상세·만들기·수정 |
+| `/clan/*` | 클랜 관리 (업로드 권한·클랜원·부계정·정기 내전) |
 | `/about`, `/guide`, `/faq` | 서비스 소개, 이용 가이드, FAQ |
 | `/board` | 게시판 (개발 일지·FAQ·사용방법·기타). `/board/admin`은 adminNormal 이상의 글 관리 |
 | `/donation` | 후원 접수(정보 입력 → 송금 → 승인 대기)와 월별 랭킹·최근 후원. 진입점은 메인 검색창 아래 버튼과 푸터 |
+| `/me` | 마이페이지 (연동한 롤 계정·포지션 변경·선택한 클랜의 부계정). 진입점은 디스코드 버튼 메뉴 |
+| `/me/riot-link` | 라이엇 계정 연동 (계정 찾기 → 포지션 → 아이콘 인증). 마이페이지·전적 솔로랭크 패널에서 들어온다 |
 

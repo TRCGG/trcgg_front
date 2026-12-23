@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import SkeletonBar from "@/components/ui/SkeletonBar";
 import { TournamentCode, TournamentCodeStatus } from "@/data/types/tournament";
 import {
   SPECTATOR_LABEL,
@@ -12,7 +13,7 @@ import {
 const STATUS_CLASS: Record<TournamentCodeStatus, string> = {
   PENDING: "text-blueText bg-blueText/10 border-blueText/25",
   COMPLETED: "text-neonGreen bg-neonGreen/10 border-neonGreen/25",
-  INVALID: "text-primary3 bg-rankBg1 border-border1",
+  INVALID: "text-surface-muted bg-surface-chip border-surface-chipBorder",
 };
 
 const CopyIcon = ({ copied }: { copied: boolean }) =>
@@ -48,26 +49,27 @@ interface NextCodeCardProps {
 const NextCodeCard = ({ next, copied, onCopy }: NextCodeCardProps) => {
   if (!next) {
     return (
-      <div className="rounded-lg border border-dashed border-border1 px-4 py-5 text-center text-sm text-primary2">
+      <div className="rounded-lg border border-dashed border-surface-chipBorder px-4 py-5 text-center text-sm text-surface-muted">
         대기 중인 코드가 없습니다. 새 코드를 발급해주세요.
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-blueText2/40 bg-blueText/[0.06] px-4 py-3.5 flex flex-col gap-2">
-      <span className="text-xs text-primary2">
-        <b className="text-blueText">다음 판</b> · {next.seriesLabel} · {next.setNumber}세트 · 관전{" "}
-        {SPECTATOR_LABEL[next.spectatorType]} · 참가자에게 이 코드를 공유하세요
+    <div className="flex flex-col gap-2 rounded-lg border border-surface-accentBorder bg-surface-accentBg px-4 py-3.5">
+      <span className="text-xs text-surface-muted">
+        <b className="font-semibold text-surface-accentText">다음 판</b> · {next.seriesLabel} ·{" "}
+        {next.setNumber}세트 · 관전 {SPECTATOR_LABEL[next.spectatorType]} · 참가자에게 이 코드를
+        공유하세요
       </span>
       <div className="flex items-center gap-2">
-        <code className="flex-1 min-w-0 break-all font-mono text-sm text-primary1">
+        <code className="min-w-0 flex-1 break-all font-mono text-sm text-surface-heading">
           {next.code}
         </code>
         <button
           type="button"
           onClick={() => onCopy(next.code)}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-border1 px-2.5 py-1.5 text-xs font-bold text-primary2 hover:text-blueText hover:border-blueText2 transition-colors"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-surface-chipBorder bg-surface-card px-2.5 text-xs font-semibold text-surface-subtle transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg hover:text-surface-heading"
         >
           <CopyIcon copied={copied} />
           {copied ? "복사됨" : "코드 복사"}
@@ -99,7 +101,24 @@ const TournamentCodeList = ({ codes, isLoading, isError }: TournamentCodeListPro
   };
 
   if (isLoading) {
-    return <div className="py-10 text-center text-sm text-primary2">데이터를 불러오는 중...</div>;
+    return (
+      <div aria-busy="true" aria-label="코드 목록 불러오는 중" className="flex flex-col gap-4 p-4">
+        <SkeletonBar className="h-[76px] w-full rounded-lg" />
+        <div className="flex flex-col">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div
+              key={i}
+              className="flex h-11 items-center gap-4 border-b border-surface-rowLine last:border-0"
+            >
+              <SkeletonBar className="h-3.5 w-4" />
+              <SkeletonBar className="h-3.5 w-10" />
+              <SkeletonBar className="h-3.5 w-36" />
+              <SkeletonBar className="ml-auto h-4 w-10" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
   }
   if (isError) {
     return (
@@ -121,7 +140,7 @@ const TournamentCodeList = ({ codes, isLoading, isError }: TournamentCodeListPro
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-[13px]">
             <thead>
-              <tr className="text-left text-xs text-primary3 border-b border-border2">
+              <tr className="border-b border-surface-rowLine text-left text-xs text-surface-muted">
                 <th className="py-2 pr-2 font-normal">세트</th>
                 <th className="py-2 pr-2 font-normal">방식</th>
                 <th className="py-2 pr-2 font-normal">코드</th>
@@ -132,28 +151,28 @@ const TournamentCodeList = ({ codes, isLoading, isError }: TournamentCodeListPro
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.code} className="border-b border-rankBg3 last:border-0">
-                  <td className="py-2.5 pr-2 text-primary1 tabular-nums">{row.setNumber}</td>
-                  <td className="py-2.5 pr-2 text-primary2">{row.seriesLabel}</td>
+                <tr key={row.code} className="border-b border-surface-rowLine last:border-0">
+                  <td className="py-2.5 pr-2 tabular-nums text-surface-heading">{row.setNumber}</td>
+                  <td className="py-2.5 pr-2 text-surface-subtle">{row.seriesLabel}</td>
                   <td className="py-2.5 pr-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="max-w-[150px] truncate font-mono text-blueText2">
+                      <span className="max-w-[150px] truncate font-mono text-surface-accentText">
                         {row.code}
                       </span>
                       <button
                         type="button"
                         aria-label="토너먼트 코드 복사"
                         onClick={() => handleCopy(row.code)}
-                        className="shrink-0 w-[26px] h-[26px] rounded-md grid place-items-center border border-border1 text-primary3 hover:text-blueText hover:border-blueText2 transition-colors"
+                        className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-md border border-surface-chipBorder text-surface-muted transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg hover:text-surface-heading"
                       >
                         <CopyIcon copied={copiedCode === row.code} />
                       </button>
                     </div>
                   </td>
-                  <td className="py-2.5 pr-2 text-primary2">
+                  <td className="py-2.5 pr-2 text-surface-subtle">
                     {SPECTATOR_LABEL[row.spectatorType]}
                   </td>
-                  <td className="py-2.5 pr-2 text-primary2 tabular-nums whitespace-nowrap">
+                  <td className="whitespace-nowrap py-2.5 pr-2 tabular-nums text-surface-subtle">
                     {formatIssuedTime(row.issuedDate)}
                   </td>
                   <td className="py-2.5">

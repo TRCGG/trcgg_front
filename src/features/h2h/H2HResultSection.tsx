@@ -45,16 +45,8 @@ const H2HResultSection = ({ data, guildId, meName, meTag, onSelect, onClear }: P
   const isWith = relation === "with";
 
   return (
-    <div className="w-full flex flex-col gap-4">
-      {/* Section title row */}
-      <div className="flex items-baseline justify-between flex-wrap gap-3">
-        <div className="flex items-baseline gap-3 flex-wrap">
-          <h2 className="text-primary1 m-0 text-[22px] font-normal">상대전적</h2>
-          <span className="text-primary2 text-[13px]">
-            <b className="text-primary1">{data.oppo.riotName}</b>
-            <span className="text-primary2">#{data.oppo.riotNameTag}</span> 와 만난 모든 기록
-          </span>
-        </div>
+    <div className="flex w-full flex-col gap-3">
+      <div className="flex justify-end">
         <div className="min-w-[280px] flex-[0_1_360px]">
           <OpponentSearchInput
             guildId={guildId}
@@ -123,7 +115,7 @@ const H2HResultSection = ({ data, guildId, meName, meTag, onSelect, onClear }: P
         .h2h-mid-grid {
           display: grid;
           grid-template-columns: 1.2fr 1fr 0.9fr;
-          gap: 16px;
+          gap: 12px;
           align-items: stretch;
         }
         @media (max-width: 900px) {

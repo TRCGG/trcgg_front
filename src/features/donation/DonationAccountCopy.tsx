@@ -1,28 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { TOSS_DONATION_ACCOUNT } from "@/constants/links";
+import copyText from "@/utils/clipboard";
 
 const COPIED_MS = 2000;
 const { bank, accountNo } = TOSS_DONATION_ACCOUNT;
 // 은행 앱 대부분이 클립보드에서 '은행명 계좌번호'를 읽어 받는 계좌를 자동으로 채운다.
 const COPY_TEXT = `${bank} ${accountNo}`;
 const DISPLAY_ACCOUNT = `${accountNo.slice(0, 3)}-${accountNo.slice(3, 9)}-${accountNo.slice(9)}`;
-
-// clipboard API는 HTTPS(보안 컨텍스트)에서만 열려 있어, 그 밖에서는 선택 후 복사로 대신한다.
-const copyText = async (text: string) => {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.setAttribute("readonly", "");
-  textarea.className = "fixed -left-[9999px] opacity-0";
-  document.body.appendChild(textarea);
-  textarea.select();
-  const ok = document.execCommand("copy");
-  textarea.remove();
-  if (!ok) throw new Error("copy failed");
-};
 
 const ICON_PROPS = {
   "aria-hidden": true,
@@ -86,7 +70,7 @@ const DonationAccountCopy = () => {
           title={status === "copied" ? "복사됨" : "계좌번호 복사"}
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${
             status === "copied"
-              ? "border-blueText bg-blue text-blueText"
+              ? "border-surface-accentBorder bg-surface-accentBg text-surface-accentText"
               : "border-donation-outline bg-donation-chip text-donation-label hover:border-donation-muted hover:text-donation-heading"
           }`}
         >

@@ -56,10 +56,10 @@ const BoardHeader = ({
   ];
 
   return (
-    <div className="flex flex-col gap-4 rounded border border-border2 bg-darkBg2 p-5 lg:flex-row lg:items-center lg:gap-5">
+    <div className="flex flex-col gap-4 rounded-xl border border-surface-cardBorder bg-surface-card p-5 lg:flex-row lg:items-center lg:gap-5">
       <div
-        className={`hidden h-16 w-16 shrink-0 items-center justify-center rounded text-[22px] font-bold sm:flex ${
-          isClosed ? "bg-rankBg2 text-primary3" : "bg-blueText/10 text-blueText"
+        className={`hidden h-16 w-16 shrink-0 items-center justify-center rounded text-[22px] font-semibold sm:flex ${
+          isClosed ? "bg-surface-tableHead text-primary3" : "bg-blueText/10 text-blueText"
         }`}
       >
         {competitionInitial(competition.name)}
@@ -67,9 +67,9 @@ const BoardHeader = ({
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xl font-bold text-primary1">{competition.name}</span>
+          <span className="text-xl font-semibold text-primary1">{competition.name}</span>
           <span
-            className={`rounded px-2 py-0.5 text-[11px] font-bold ${status.textClass} ${status.bgClass}`}
+            className={`rounded px-2 py-0.5 text-[11px] font-semibold ${status.textClass} ${status.bgClass}`}
           >
             {status.label}
           </span>
@@ -82,12 +82,12 @@ const BoardHeader = ({
         </div>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-primary2">
           <span>생성 {formatDate(competition.createDate)}</span>
-          <span className="text-border2">|</span>
+          <span className="text-surface-chipBorder">|</span>
           <span>
             참가 <span className="text-primary1">{competition.participantCount}명</span> ·{" "}
             {competition.teamCount}팀
           </span>
-          <span className="text-border2">|</span>
+          <span className="text-surface-chipBorder">|</span>
           <span>
             본선 <span className="text-primary1">{competition.mainCount}</span> · 예선{" "}
             <span className="text-primary1">{competition.preliminaryCount}</span> · 스크림{" "}
@@ -95,7 +95,7 @@ const BoardHeader = ({
           </span>
           {isRecruiting && competition.pendingCount > 0 && (
             <>
-              <span className="text-border2">|</span>
+              <span className="text-surface-chipBorder">|</span>
               <span className="text-yellow">대기 신청 {competition.pendingCount}건</span>
             </>
           )}
@@ -110,7 +110,7 @@ const BoardHeader = ({
               type="button"
               onClick={onCloseApplications}
               disabled={busy}
-              className="h-[38px] whitespace-nowrap rounded bg-bluePrimary px-4 text-sm text-white disabled:opacity-40"
+              className="h-[38px] whitespace-nowrap rounded-lg bg-surface-accent hover:bg-surface-accentHover px-4 text-sm text-white disabled:opacity-40"
             >
               신청 마감하고 시작
             </button>
@@ -120,7 +120,7 @@ const BoardHeader = ({
               type="button"
               onClick={onEnd}
               disabled={busy}
-              className="h-[38px] whitespace-nowrap rounded border border-yellow/40 bg-darkBg1 px-3.5 text-[13px] text-yellow disabled:opacity-40"
+              className="h-[38px] whitespace-nowrap rounded-lg border border-yellow/40 bg-surface-chip px-3.5 text-[13px] text-yellow disabled:opacity-40"
             >
               대회 종료
             </button>
@@ -131,10 +131,10 @@ const BoardHeader = ({
             <button
               type="button"
               onClick={onApplications}
-              className={`h-[38px] whitespace-nowrap rounded border bg-darkBg1 px-3.5 text-[13px] ${
+              className={`h-[38px] whitespace-nowrap rounded-lg border bg-surface-chip px-3.5 text-[13px] ${
                 competition.pendingCount > 0
                   ? "border-blueText text-blueText"
-                  : "border-border2 text-primary1"
+                  : "border-surface-cardBorder text-primary1"
               }`}
             >
               {competition.pendingCount > 0
@@ -146,7 +146,7 @@ const BoardHeader = ({
             <button
               type="button"
               onClick={onUpload}
-              className="flex h-[38px] items-center gap-1.5 whitespace-nowrap rounded bg-bluePrimary px-4 text-sm text-white"
+              className="flex h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-accent hover:bg-surface-accentHover px-4 text-sm text-white"
             >
               <svg
                 className="h-4 w-4"
@@ -171,7 +171,7 @@ const BoardHeader = ({
             <button
               type="button"
               onClick={onRoster}
-              className="h-[38px] whitespace-nowrap rounded border border-border2 bg-darkBg1 px-3.5 text-[13px] text-primary1"
+              className="h-[38px] whitespace-nowrap rounded-lg border border-surface-chipBorder bg-surface-chip px-3.5 text-[13px] text-primary1"
             >
               로스터 편성
             </button>

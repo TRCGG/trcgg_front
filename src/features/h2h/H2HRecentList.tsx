@@ -95,8 +95,8 @@ const DetailStatCell = ({
   const mineBetter = betterIs === "high" ? mine > oppo : mine < oppo;
   const oppoBetter = betterIs === "high" ? oppo > mine : oppo < mine;
   return (
-    <div className="bg-darkBg1 border border-border2 rounded py-2 px-2.5 flex flex-col gap-1">
-      <div className="text-primary2 text-[10px]">{label}</div>
+    <div className="flex flex-col gap-1 rounded-lg border border-surface-rowLine bg-surface-rowHover px-2.5 py-2">
+      <div className="text-[11px] text-surface-muted">{label}</div>
       <div className="flex items-baseline justify-between gap-1.5 tabular-nums">
         <span
           className={`text-[13px] ${
@@ -105,10 +105,10 @@ const DetailStatCell = ({
         >
           {fmt(mine)}
         </span>
-        <span className="text-primary2 text-[9px]">vs</span>
+        <span className="text-[11px] text-surface-muted">vs</span>
         <span
           className={`text-[13px] ${
-            oppoBetter ? "font-bold text-yellow" : "font-normal text-primary1"
+            oppoBetter ? "font-bold text-redText" : "font-normal text-primary1"
           }`}
         >
           {fmt(oppo)}
@@ -126,17 +126,17 @@ const H2HRecentDetail = ({ row }: { row: H2HRecent }) => {
   const statSet = DETAIL_STAT_SETS[row.myLane] || DETAIL_STAT_SETS.ADC;
   return (
     <div
-      className="bg-darkBg2 border border-border2 ml-5 rounded py-3 px-3.5 flex flex-col gap-2.5"
+      className="ml-5 flex flex-col gap-2.5 rounded-lg border border-surface-rowLine bg-surface-field px-3.5 py-3"
       style={{ borderLeft: `3px solid ${accentText}` }}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span className="text-primary1 text-xs font-bold">이 경기 1:1 비교</span>
-          <span className="bg-rankBg2 border border-border2 text-primary1 text-[10px] py-px px-2 rounded-full inline-flex items-center gap-1">
+          <span className="text-xs font-semibold text-surface-heading">이 경기 1:1 비교</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-surface-chipBorder bg-surface-chip px-2 py-px text-[11px] text-primary1">
             <LaneIcon position={row.myLane} size={11} />
             <span>{POSITION_LABELS[row.myLane]} 지표 세트</span>
           </span>
-          <span className="text-primary2 text-[10px]">
+          <span className="text-[11px] text-surface-muted">
             {formatPlayedDate(row.playedDate)} · {formatGameLen(row.gameLen)} · 왼쪽 — 나 / 오른쪽 —
             상대
           </span>
@@ -173,7 +173,7 @@ const H2HRecentRow = ({ row, mode, open, onToggle }: RowProps) => {
   return (
     <div className="flex flex-col">
       <div
-        className="bg-darkBg1 border border-border2 flex items-center gap-2 rounded px-3 py-2.5 sm:grid sm:grid-cols-[8px_80px_50px_auto_1fr_auto_auto] sm:gap-3 sm:px-3.5"
+        className="flex items-center gap-2 rounded-lg border border-surface-rowLine bg-surface-rowHover px-3 py-2.5 sm:grid sm:grid-cols-[8px_80px_50px_auto_1fr_auto_auto] sm:gap-3 sm:px-3.5"
         style={{ borderLeft: `3px solid ${accentText}` }}
       >
         <span className="hidden sm:block" />
@@ -181,9 +181,9 @@ const H2HRecentRow = ({ row, mode, open, onToggle }: RowProps) => {
           <div className="text-[13px] font-bold" style={{ color: accentText }}>
             {isWin ? "승리" : "패배"}
           </div>
-          <div className="text-primary2 text-[10px]">{formatAgo(row.playedDate)}</div>
+          <div className="text-[11px] text-surface-muted">{formatAgo(row.playedDate)}</div>
         </div>
-        <div className="text-primary2 hidden sm:block text-[11px]">
+        <div className="hidden text-xs text-surface-muted sm:block">
           {formatGameLen(row.gameLen)}
         </div>
 
@@ -191,8 +191,8 @@ const H2HRecentRow = ({ row, mode, open, onToggle }: RowProps) => {
           <LaneIcon position={row.myLane} size={16} />
           <ChampIcon en={row.myChamp} size={32} mine />
           <span
-            className={`text-[10px] my-0 mx-0.5 ${
-              mode === "with" ? "font-bold text-blueText" : "font-normal text-primary2"
+            className={`text-[11px] my-0 mx-0.5 ${
+              mode === "with" ? "font-bold text-blueText" : "font-normal text-surface-muted"
             }`}
           >
             {mode === "with" ? "+" : "vs"}
@@ -201,11 +201,11 @@ const H2HRecentRow = ({ row, mode, open, onToggle }: RowProps) => {
           <LaneIcon position={row.oppoLane} size={16} />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-0.5 text-[11px]">
+        <div className="flex min-w-0 flex-col gap-0.5 text-xs">
           <span className="text-primary1 truncate tabular-nums">
             <b className="text-blueText">나</b> · {row.myKda}
           </span>
-          <span className="text-primary2 truncate tabular-nums">
+          <span className="truncate tabular-nums text-surface-muted">
             {mode === "with" ? "팀원" : "상대"} · {row.oppoKda}
           </span>
         </div>
@@ -215,15 +215,16 @@ const H2HRecentRow = ({ row, mode, open, onToggle }: RowProps) => {
           onClick={onToggle}
           disabled={noDetail}
           title={isCrossLane ? "교차 라인 게임은 세부 비교를 제공하지 않아요" : undefined}
-          className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] whitespace-nowrap ${
+          aria-expanded={open}
+          className={`h-7 shrink-0 whitespace-nowrap rounded-full border px-2.5 text-xs transition-colors ${
             open
-              ? "border-blueText bg-blue text-blueText"
-              : "border-border2 bg-rankBg2 text-primary2"
+              ? "border-surface-accentBorder bg-surface-accentBg text-surface-accentText"
+              : "border-surface-chipBorder bg-surface-chip text-surface-subtle hover:border-surface-hoverBorder hover:text-surface-heading"
           } ${noDetail ? "invisible cursor-default" : "cursor-pointer"}`}
         >
           {open ? "접기" : "세부 보기"}
         </button>
-        <span className="text-primary2 hidden sm:inline text-[10px] whitespace-nowrap">
+        <span className="hidden whitespace-nowrap text-[11px] text-surface-muted sm:inline">
           {formatPlayedDate(row.playedDate)}
         </span>
       </div>
@@ -300,7 +301,7 @@ const H2HRecentList = ({ rows, mode, sameLaneOnly, onToggleSameLane }: Props) =>
             );
           })
         ) : (
-          <div className="text-primary2 p-6 text-center text-[13px]">최근 기록이 없어요</div>
+          <div className="p-6 text-center text-[13px] text-surface-muted">최근 기록이 없어요</div>
         )}
         {remaining > 0 && (
           <LoadMoreButton onClick={() => setVisible((v) => v + PAGE_SIZE)} remaining={remaining} />

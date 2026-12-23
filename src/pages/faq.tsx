@@ -211,7 +211,7 @@ const FaqCard = ({ item }: { item: FaqItem }) => (
 );
 
 const Faq: NextPage = () => (
-  <div className="w-full bg-landing-bg text-landing-body">
+  <div className="w-full text-landing-body">
     <Head>
       <title>자주 묻는 질문 - GMOK</title>
       <meta

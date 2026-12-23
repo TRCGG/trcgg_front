@@ -1,7 +1,7 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { PostEditorSkeleton } from "@/features/board/BoardSkeletons";
 import { NextPageWithLayout } from "@/data/types/next";
 import useAdminPostDetail from "@/hooks/post/useAdminPostDetail";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
@@ -16,11 +16,11 @@ const EditPost = () => {
   const postId = router.isReady ? parsePostId(router.query.postId) : null;
   const { post, isNotFound, isError, isLoading } = useAdminPostDetail(postId, isSiteAdmin);
 
-  if (!router.isReady || isLoading) return <LoadingSpinner />;
+  if (!router.isReady || isLoading) return <PostEditorSkeleton />;
 
   if (!post) {
     return (
-      <div className="mx-auto max-w-[900px] border-t border-border2 py-20 text-center text-sm text-board-meta">
+      <div className="mx-auto max-w-[900px] border-t border-surface-chipBorder py-20 text-center text-sm text-board-meta">
         <p className="mb-4">
           {isNotFound || postId === null || !isError
             ? "존재하지 않거나 삭제된 글입니다."
@@ -41,7 +41,7 @@ const EditPost = () => {
 };
 
 const EditPostPage: NextPageWithLayout = () => (
-  <AdminGate>
+  <AdminGate loading={<PostEditorSkeleton />}>
     <Head>
       <title>글 수정 - GMOK 게시판</title>
     </Head>

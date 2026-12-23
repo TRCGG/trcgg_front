@@ -1,14 +1,15 @@
 import { useRouter } from "next/router";
 import React, { useEffect } from "react";
 import Head from "next/head";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MatchDashboardData, MultiplePlayerInfo } from "@/data/types/record";
 import { getAllRecords } from "@/services/record";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
+import LinkedNoRecordPanel from "@/features/summonerRecord/LinkedNoRecordPanel";
+import useLinkedRank from "@/hooks/record/useLinkedRank";
 import UserRecordPanel from "@/features/summonerRecord/UserRecordPanel";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
-import SummonerPageHeader from "@/components/layout/SummonerPageHeader";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { SummonerPageSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import TextCard from "@/components/ui/TextCard";
 import { addRecentSearch } from "@/utils/recentSearches";
@@ -17,21 +18,16 @@ import { STALE_TIME } from "@/constants/staleTime";
 
 const RiotProfilePage = () => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { riotName, riotTag } = router.query;
   const riotNameString = Array.isArray(riotName) ? riotName[0] : riotName || "";
   const riotTagString = Array.isArray(riotTag) ? riotTag[0] : riotTag || "";
 
-  // 페이지 로드 시 최근 검색어에 저장
-  useEffect(() => {
-    if (riotNameString && riotTagString) {
-      addRecentSearch({ riotName: riotNameString, riotTag: riotTagString });
-    }
-  }, [riotNameString, riotTagString]);
-
-  const { headerProps, guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
 
   const {
     data: userRecordData,
+    dataUpdatedAt,
     isLoading: isLoadingUserRecord,
     isSuccess: isUserRecordLoaded,
     error: userRecordError,
@@ -69,30 +65,48 @@ const RiotProfilePage = () => {
     return Array.isArray(data);
   };
 
-  // 배경 이미지용 mostChampion 가져오기
   const data = userRecordData;
   const hasRecord = !!data && isMatchDashboardData(data) && hasValidMatchData(data);
 
   // 렌더링 전 HTML에 noindex가 있으면 Google이 렌더링을 건너뛰어, 결과 없음이 확정된 뒤에만 붙인다(404 외 요청 실패는 제외)
   // 클랜에 없는 소환사는 빈 결과가 아니라 404로 온다
   const isNotGuildMember = isApiError(userRecordError) && userRecordError.status === 404;
+  const { data: linkedRank, isLoading: isLoadingLinkedRank } = useLinkedRank(
+    riotNameString,
+    riotTagString,
+    isNotGuildMember
+  );
+
+  // 서버는 대소문자·띄어쓰기가 달라도 찾아 준다. 그때는 실제 롤 아이디 주소로 바꾼다.
+  const member = hasRecord ? data.member : null;
+  const isTypedDifferently =
+    !!member && (member.riotName !== riotNameString || member.riotNameTag !== riotTagString);
+
+  useEffect(() => {
+    if (!member || !isTypedDifferently) return;
+    // 주소가 바뀌면 같은 전적을 다시 받게 되므로, 받은 것을 새 주소의 키에 미리 넣는다. 더 최신 전적이 있으면 둔다.
+    const key = ["userRecords", member.riotName, member.riotNameTag, guildId];
+    if ((queryClient.getQueryState(key)?.dataUpdatedAt ?? 0) < dataUpdatedAt) {
+      queryClient.setQueryData(key, data, { updatedAt: dataUpdatedAt });
+    }
+    router.replace({
+      pathname: router.pathname,
+      query: { ...router.query, riotName: member.riotName, riotTag: member.riotNameTag },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- router는 그릴 때마다 새로 만들어져, 넣으면 이동이 겹친다
+  }, [isTypedDifferently, member?.riotName, member?.riotNameTag]);
+
+  // 오타로 검색한 아이디가 남지 않도록 찾은 소환사만 최근 검색어에 저장한다.
+  const isFound = (hasRecord && !isTypedDifferently) || (isNotGuildMember && !!linkedRank);
+  useEffect(() => {
+    if (isFound) addRecentSearch({ riotName: riotNameString, riotTag: riotTagString });
+  }, [isFound, riotNameString, riotTagString]);
+
+  const guildName = guilds.find((guild) => guild.id === guildId)?.name;
   const isConfirmedEmpty =
     router.isReady &&
     !isLoadingGuilds &&
     (guilds.length === 0 || (isUserRecordLoaded && !hasRecord) || isNotGuildMember);
-  const mostChampion =
-    data && isMatchDashboardData(data) && data.mostPicks && data.mostPicks.length > 0
-      ? data.mostPicks[0].champNameEng
-      : "";
-
-  useEffect(() => {
-    if (!mostChampion) return undefined;
-    document.body.style.background = `linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${mostChampion}_0.jpg) center/cover fixed`;
-    return () => {
-      document.body.style.background = "";
-    };
-  }, [mostChampion]);
-
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gmok.kr";
   const pageTitle = riotNameString
     ? `${riotNameString}#${riotTagString} - GMOK`
@@ -114,9 +128,8 @@ const RiotProfilePage = () => {
         <meta property="og:url" content={pageUrl} />
       </Head>
       <div className="w-full min-h-screen pb-10">
-        <div className="w-full md:max-w-[1080px] mx-auto">
-          <SummonerPageHeader {...headerProps} />
-
+        {/* _app이 모바일에 주는 px-2를 되돌려, 좌우 여백을 헤더와 같은 site-container 값으로 맞춘다. */}
+        <div className="site-container max-md:-mx-2 max-md:w-[calc(100%+16px)]">
           {/* 메인 콘텐츠 */}
           {(() => {
             // 공개 길드가 있으면 비로그인도 볼 수 있어, 볼 수 있는 길드가 없을 때만 막는다
@@ -126,12 +139,8 @@ const RiotProfilePage = () => {
               );
             }
 
-            if (!riotName || !guildId || isLoadingUserRecord) {
-              return (
-                <main>
-                  <LoadingSpinner />
-                </main>
-              );
+            if (!riotName || !guildId || isLoadingUserRecord || isTypedDifferently) {
+              return <SummonerPageSkeleton />;
             }
 
             // 다중 검색 결과인 경우
@@ -148,6 +157,21 @@ const RiotProfilePage = () => {
                   riotTag={riotTagString}
                   data={data}
                   onRefreshRecords={refetchUserRecords}
+                />
+              );
+            }
+
+            if (isNotGuildMember && isLoadingLinkedRank) {
+              return <SummonerPageSkeleton />;
+            }
+
+            if (isNotGuildMember && linkedRank) {
+              return (
+                <LinkedNoRecordPanel
+                  riotName={riotNameString}
+                  riotTag={riotTagString}
+                  guildName={guildName}
+                  rank={linkedRank}
                 />
               );
             }

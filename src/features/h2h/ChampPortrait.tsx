@@ -19,11 +19,11 @@ const ChampPortrait = ({ en, lane, size = 40, mine = false, ringColor }: Props) 
     <ChampIcon en={en} size={size} mine={mine} />
     {lane && (
       <div
-        className="bg-darkBg2 absolute -right-1 -bottom-1 rounded-full flex items-center justify-center"
+        className="absolute -bottom-1 -right-1 flex items-center justify-center rounded-full bg-surface-card"
         style={{
           width: size * 0.5,
           height: size * 0.5,
-          border: `1px solid ${ringColor || colors.border1}`,
+          border: `1px solid ${ringColor || colors.surface.chipBorder}`,
         }}
       >
         <LaneIcon position={lane} size={size * 0.32} />

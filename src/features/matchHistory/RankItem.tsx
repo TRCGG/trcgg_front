@@ -1,6 +1,7 @@
 import SpriteImage from "@/components/ui/SpriteImage";
 import { getChampionSprite } from "@/utils/spriteLoader";
 import { getKdaColor, getWinRateColor } from "@/utils/statColors";
+import { formatKda } from "@/utils/kda";
 
 // RankItem 컴포넌트의 props 타입 정의
 interface RankItemProps {
@@ -21,9 +22,9 @@ const RankItem: React.FC<RankItemProps> = ({
   games,
 }) => {
   return (
-    <div className="flex items-center gap-2 px-1.5 py-[9px]">
+    <div className="flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-surface-rowHover">
       {/* 순위 */}
-      <div className="w-3.5 shrink-0 text-center text-[13px] font-bold text-primary2 tabular-nums">
+      <div className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-surface-muted">
         {rank}
       </div>
 
@@ -34,21 +35,23 @@ const RankItem: React.FC<RankItemProps> = ({
         width={40}
         height={40}
         fallbackSrc={`https://ddragon.leagueoflegends.com/cdn/${process.env.NEXT_PUBLIC_DDRAGON_VERSION}/img/champion/${championNameEng}.png`}
-        className="w-10 h-10 shrink-0 rounded-lg border border-border1"
+        className="h-10 w-10 shrink-0 rounded-lg"
       />
 
       {/* 이름 + 판수 */}
       <div className="flex-1 min-w-0">
-        <div className="text-sm text-primary1 truncate">{championName}</div>
-        <div className="text-[11px] text-primary2 tabular-nums">{games}판</div>
+        <div className="truncate text-sm font-medium text-primary1">{championName}</div>
+        <div className="text-[11px] tabular-nums text-surface-muted">{games}판</div>
       </div>
 
       {/* KDA */}
-      <div className={`shrink-0 text-xs tabular-nums ${getKdaColor(kda)}`}>{kda} KDA</div>
+      <div className={`shrink-0 text-xs tabular-nums ${getKdaColor(kda)}`}>
+        {formatKda(kda)} KDA
+      </div>
 
       {/* 승률 */}
       <div
-        className={`min-w-[44px] shrink-0 text-right text-sm font-bold tabular-nums ${getWinRateColor(winRate)}`}
+        className={`min-w-[48px] shrink-0 text-right text-sm font-semibold tabular-nums ${getWinRateColor(winRate)}`}
       >
         {winRate}%
       </div>

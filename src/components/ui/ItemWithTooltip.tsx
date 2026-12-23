@@ -29,16 +29,16 @@ const ItemWithTooltip = ({ itemId, width, height, className = "", alt = "아이�
 
   const tooltipContent = itemInfo ? (
     <>
-      <div className="font-bold text-yellow mb-2">{itemInfo.name}</div>
+      <div className="font-semibold text-yellow mb-1.5">{itemInfo.name}</div>
       {itemInfo.plaintext && (
-        <div className="text-gray-300 mb-2 leading-relaxed">{itemInfo.plaintext}</div>
+        <div className="text-surface-subtle mb-2 leading-relaxed">{itemInfo.plaintext}</div>
       )}
       {itemInfo.description && (
-        <div className="text-gray-400 leading-relaxed mt-2">{itemInfo.description}</div>
+        <div className="text-surface-muted leading-relaxed mt-2">{itemInfo.description}</div>
       )}
       <div className="mt-2">
-        <span className="text-gray-300">가격: </span>
-        <span className="text-yellow font-bold">{itemInfo.gold.total}G</span>
+        <span className="text-surface-subtle">가격: </span>
+        <span className="text-yellow font-semibold">{itemInfo.gold.total}G</span>
       </div>
     </>
   ) : null;

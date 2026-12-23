@@ -6,6 +6,8 @@ import LaneMidLogo from "@/assets/images/lane-mid.png";
 import LaneSupportLogo from "@/assets/images/lane-support.png";
 import LaneBottomLogo from "@/assets/images/lane-bottom.png";
 import { getKdaColor, getWinRateColor } from "@/utils/statColors";
+import { formatKda } from "@/utils/kda";
+import { RANK_ROW } from "./StatRankTable";
 
 interface Props {
   rank: number;
@@ -46,12 +48,12 @@ const UserRankItem = ({
 }: Props) => {
   return (
     <div
-      className={`bg-darkBg2 rounded-md border border-cardBorder px-3 sm:px-3.5 py-[11px] flex items-center gap-1.5 sm:gap-3.5 ${
+      className={`${RANK_ROW} h-[60px] border-t border-surface-rowLine transition-colors first:border-t-0 hover:bg-surface-rowHover ${
         className || ""
       }`}
     >
       {/* 순위 (균일 — 1위 강조 없음) */}
-      <div className="w-5 shrink-0 text-center text-[15px] font-bold text-primary2 tabular-nums">
+      <div className="w-5 shrink-0 text-center text-[13px] font-semibold tabular-nums text-surface-muted">
         {rank}
       </div>
 
@@ -61,9 +63,9 @@ const UserRankItem = ({
           <Image
             src={laneImageMap[position] || LaneMidLogo}
             alt={position}
-            width={36}
-            height={36}
-            className="w-full h-full object-contain"
+            width={28}
+            height={28}
+            className="h-7 w-7 object-contain opacity-90"
           />
         )}
       </div>
@@ -76,31 +78,36 @@ const UserRankItem = ({
         >
           {/* 크롤러가 소환사 페이지를 따라가도록 실제 <a href>로 둔다. href는 passHref가 주입한다 */}
           {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="block text-[15px] text-primary1 truncate w-full text-left hover:text-primary2 transition-colors">
+          <a className="block w-full truncate text-left text-sm font-medium text-primary1 transition-colors hover:text-surface-heading hover:underline hover:underline-offset-4">
             {riotName}
           </a>
         </Link>
-        <div className="absolute bottom-full left-0 mb-2 hidden group-hover:block px-3 py-1 rounded bg-black text-white z-10 whitespace-nowrap">
+        <div className="absolute bottom-full left-0 z-10 mb-2 hidden whitespace-nowrap px-3 py-1.5 text-[13px] group-hover:block rounded-lg border border-surface-toastBorder bg-surface-toast text-primary1 shadow-[0_8px_24px_theme(colors.black/0.45)]">
           <span>{riotName}</span>
-          <span className="text-primary2"> #{riotNameTag}</span>
-          <div className="absolute top-full left-4 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-black" />
+          <span className="text-surface-muted"> #{riotNameTag}</span>
+          <div
+            aria-hidden="true"
+            className="absolute left-4 top-full -mt-[5px] h-2.5 w-2.5 rotate-45 border-b border-r border-surface-toastBorder bg-surface-toast"
+          />
         </div>
       </div>
 
       {/* KDA */}
       <div className="shrink-0 w-12 sm:w-16 text-center">
-        <div className={`text-[15px] font-bold tabular-nums ${getKdaColor(kda)}`}>{kda}</div>
+        <div className={`text-sm font-semibold tabular-nums ${getKdaColor(kda)}`}>
+          {formatKda(kda)}
+        </div>
       </div>
 
       {/* 전적 (n전 n승 n패) */}
-      <div className="shrink-0 w-[92px] sm:w-40 text-center text-[11px] sm:text-[13px] text-primary2 tabular-nums whitespace-nowrap overflow-hidden">
+      <div className="shrink-0 w-[92px] sm:w-40 text-center text-[11px] sm:text-[13px] text-surface-muted tabular-nums whitespace-nowrap overflow-hidden">
         {formatNumber(totalGames)}전 {formatNumber(wins)}승 {formatNumber(losses)}패
       </div>
 
       {/* 승률 pill */}
       <div className="shrink-0 w-14 sm:w-16 flex justify-center">
         <span
-          className={`inline-flex items-center rounded-md px-2 py-[3px] text-sm font-bold tabular-nums ${getWinRateColor(
+          className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[13px] font-semibold tabular-nums ${getWinRateColor(
             winRate
           )} ${parseFloat(winRate) > 50 ? "bg-yellow/10" : "bg-primary2/10"}`}
         >

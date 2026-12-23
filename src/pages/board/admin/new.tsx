@@ -1,6 +1,6 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { PostEditorSkeleton } from "@/features/board/BoardSkeletons";
 import { NextPageWithLayout } from "@/data/types/next";
 import { isPostCategory } from "@/data/types/post";
 import AdminGate from "@/features/board/AdminGate";
@@ -13,7 +13,7 @@ const NewPostPage: NextPageWithLayout = () => {
   const fromCategory = isPostCategory(category) ? category : null;
 
   return (
-    <AdminGate>
+    <AdminGate loading={<PostEditorSkeleton />}>
       <Head>
         <title>글쓰기 - GMOK 게시판</title>
       </Head>
@@ -23,7 +23,7 @@ const NewPostPage: NextPageWithLayout = () => {
           listHref={fromCategory ? `/board/admin?category=${fromCategory}` : "/board/admin"}
         />
       ) : (
-        <LoadingSpinner />
+        <PostEditorSkeleton />
       )}
     </AdminGate>
   );

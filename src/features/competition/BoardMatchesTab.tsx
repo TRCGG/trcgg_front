@@ -82,7 +82,9 @@ const CheckBox = ({ state }: { state: CheckState }) => (
   <span
     aria-hidden="true"
     className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border ${
-      state === "none" ? "border-border1 bg-darkBg1" : "border-bluePrimary bg-bluePrimary"
+      state === "none"
+        ? "border-surface-chipBorder bg-surface-chip"
+        : "border-surface-accent bg-surface-accent hover:bg-surface-accentHover"
     }`}
   >
     {state !== "none" && (
@@ -104,7 +106,7 @@ const CheckBox = ({ state }: { state: CheckState }) => (
 const GameTypeResultNotice = ({ result }: { result: GameTypeChangeResult }) => {
   const { label } = getGameTypeMeta(result.gameType);
   return (
-    <div className="flex flex-wrap items-center gap-x-2 rounded border border-neonGreen/30 bg-neonGreen/[0.06] px-3.5 py-3 text-sm text-neonGreen">
+    <div className="flex flex-wrap items-center gap-x-2 rounded-lg border border-neonGreen/30 bg-neonGreen/[0.06] px-3.5 py-3 text-sm text-neonGreen">
       {result.changed > 0
         ? `${result.changed}경기를 ${label}으로 바꿨습니다`
         : "바뀐 경기가 없습니다"}
@@ -205,9 +207,9 @@ const BoardMatchesTab = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-lg border border-border2 bg-darkBg2 p-3 sm:p-4">
+      <div className="flex flex-col gap-3 rounded-lg border border-surface-cardBorder bg-surface-card p-3 sm:p-4">
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex rounded-md bg-darkBg1 p-1">
+          <div className="inline-flex rounded-md bg-surface-chip p-1">
             {VIEWS.map((item) => (
               <button
                 key={item.key}
@@ -216,7 +218,7 @@ const BoardMatchesTab = ({
                 aria-pressed={view === item.key}
                 className={`rounded px-4 py-1.5 text-[13px] transition-colors ${
                   view === item.key
-                    ? "bg-rankBg2 font-bold text-primary1"
+                    ? "bg-surface-tableHead font-semibold text-primary1"
                     : "text-primary3 hover:text-primary1"
                 }`}
               >
@@ -225,11 +227,11 @@ const BoardMatchesTab = ({
             ))}
           </div>
           <span className="text-xs text-primary2">
-            총 <span className="font-bold tabular-nums text-primary1">{rows.length}</span>경기
+            총 <span className="font-semibold tabular-nums text-primary1">{rows.length}</span>경기
           </span>
         </div>
 
-        <div className="h-px bg-border2" aria-hidden="true" />
+        <div className="h-px bg-surface-chipBorder" aria-hidden="true" />
 
         <div className="flex flex-wrap items-center gap-2">
           {FILTERS.map((item) => {
@@ -241,7 +243,9 @@ const BoardMatchesTab = ({
             const isTeamFilter = item.key === "UNASSIGNED";
             return (
               <Fragment key={item.key}>
-                {isTeamFilter && <span className="mx-1 h-5 w-px bg-border2" aria-hidden="true" />}
+                {isTeamFilter && (
+                  <span className="mx-1 h-5 w-px bg-surface-chipBorder" aria-hidden="true" />
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -254,8 +258,8 @@ const BoardMatchesTab = ({
                     isTeamFilter ? "border-dashed" : ""
                   } ${
                     active
-                      ? `${item.activeClass} font-bold text-primary1`
-                      : "border-border2 bg-darkBg1 text-primary2 hover:border-border1 hover:text-primary1"
+                      ? `${item.activeClass} font-semibold text-primary1`
+                      : "border-surface-chipBorder bg-surface-chip text-primary2 hover:border-surface-hoverBorder hover:text-primary1"
                   }`}
                 >
                   {item.dotClass && (
@@ -302,7 +306,7 @@ const BoardMatchesTab = ({
       {view === "MATCHUPS" && <BoardMatchupList matches={rows} teams={teams} guildId={guildId} />}
 
       {view === "GAMES" && rows.length === 0 && (
-        <div className="rounded border border-border2 bg-darkBg2 py-11 text-center text-[13px] text-primary3">
+        <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-primary3">
           등록된 경기가 없습니다
         </div>
       )}
@@ -330,9 +334,9 @@ const BoardMatchesTab = ({
         <div
           role="region"
           aria-label="선택한 경기 유형 바꾸기"
-          className="sticky bottom-4 z-10 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-lg border border-bluePrimary/55 bg-darkBg1 px-4 py-3 shadow-[0_10px_30px_theme(colors.black/0.55)]"
+          className="sticky bottom-4 z-10 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-lg border border-surface-accent/55 bg-surface-chip px-4 py-3 shadow-[0_10px_30px_theme(colors.black/0.55)]"
         >
-          <span className="text-[13px] font-bold tabular-nums text-primary1">
+          <span className="text-[13px] font-semibold tabular-nums text-primary1">
             {selectedMatches.length}경기 선택
           </span>
           <span className="flex flex-wrap items-center gap-2 text-xs text-primary2">
@@ -344,7 +348,7 @@ const BoardMatchesTab = ({
                 <span key={type} className="flex items-center gap-1">
                   <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} aria-hidden="true" />
                   {meta.label}
-                  <span className="font-bold tabular-nums text-primary1">{count}</span>
+                  <span className="font-semibold tabular-nums text-primary1">{count}</span>
                 </span>
               );
             })}
@@ -372,8 +376,8 @@ const BoardMatchesTab = ({
                   aria-busy={pending}
                   className={`inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors disabled:cursor-not-allowed ${
                     pending
-                      ? "border-bluePrimary/55 bg-bluePrimary/10 text-primary1"
-                      : "border-border2 bg-darkBg2 text-primary2 hover:border-border1 hover:text-primary1 disabled:opacity-35 disabled:hover:border-border2 disabled:hover:text-primary2"
+                      ? "border-surface-accent/55 bg-surface-accentBg text-primary1"
+                      : "border-surface-cardBorder bg-surface-card text-primary2 hover:border-surface-hoverBorder hover:text-primary1 disabled:opacity-35 disabled:hover:border-surface-cardBorder disabled:hover:text-primary2"
                   }`}
                 >
                   {pending ? (

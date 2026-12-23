@@ -17,7 +17,7 @@ const H2HLaneMatrix = ({ matrix }: Props) => (
         {POSITIONS.map((p) => (
           <div key={p} className="flex flex-col items-center gap-0.5 py-1 px-0">
             <LaneIcon position={p} size={18} />
-            <span className="text-primary2 text-[10px]">{POSITION_LABELS[p]}</span>
+            <span className="text-[11px] text-surface-muted">{POSITION_LABELS[p]}</span>
           </div>
         ))}
         {/* body rows */}
@@ -25,7 +25,7 @@ const H2HLaneMatrix = ({ matrix }: Props) => (
           <React.Fragment key={myL}>
             <div className="flex flex-col items-center justify-center gap-0.5">
               <LaneIcon position={myL} size={18} />
-              <span className="text-primary2 text-[10px]">{POSITION_LABELS[myL]}</span>
+              <span className="text-[11px] text-surface-muted">{POSITION_LABELS[myL]}</span>
             </div>
             {POSITIONS.map((opL) => {
               const cell = matrix[myL]?.[opL] ?? { c: 0, w: 0 };
@@ -33,11 +33,11 @@ const H2HLaneMatrix = ({ matrix }: Props) => (
               return (
                 <div
                   key={opL}
-                  className="border border-border2 aspect-square rounded flex flex-col items-center justify-center"
+                  className="flex aspect-square flex-col items-center justify-center rounded-md border border-surface-rowLine"
                   style={{ background: v2MatrixCellBg(cell.c, wr) }}
                 >
                   {cell.c === 0 ? (
-                    <span className="text-primary2 text-sm">·</span>
+                    <span className="text-sm text-surface-muted">·</span>
                   ) : (
                     <>
                       <div
@@ -46,7 +46,7 @@ const H2HLaneMatrix = ({ matrix }: Props) => (
                       >
                         {wr}%
                       </div>
-                      <div className="text-primary2 text-[10px]">
+                      <div className="text-[11px] text-surface-muted">
                         {cell.w}-{cell.c - cell.w}
                       </div>
                     </>
@@ -57,13 +57,13 @@ const H2HLaneMatrix = ({ matrix }: Props) => (
           </React.Fragment>
         ))}
       </div>
-      <div className="text-primary2 flex items-center gap-2 mt-3 text-[10px]">
+      <div className="mt-3 flex items-center gap-2 text-[11px] text-surface-muted">
         <span>승률</span>
-        <span className="inline-block w-4 h-2 bg-[rgba(255,107,139,0.42)]" />
+        <span className="inline-block w-4 h-2 bg-[theme(colors.redText/0.42)]" />
         <span>0%</span>
-        <span className="inline-block w-4 h-2 bg-[rgba(120,120,120,0.18)]" />
+        <span className="inline-block w-4 h-2 bg-[theme(colors.primary2/0.18)]" />
         <span>50%</span>
-        <span className="inline-block w-4 h-2 bg-[rgba(107,184,255,0.42)]" />
+        <span className="inline-block w-4 h-2 bg-[theme(colors.blueText/0.42)]" />
         <span>100%</span>
         <span className="ml-auto">색상 진하기 = 표본 수</span>
       </div>

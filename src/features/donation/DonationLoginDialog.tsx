@@ -8,6 +8,7 @@ interface DonationLoginDialogProps {
 
 const DonationLoginDialog = ({ isOpen, onClose, onLogin }: DonationLoginDialogProps) => (
   <Modal
+    label="로그인이 필요합니다"
     isOpen={isOpen}
     onClose={onClose}
     animated

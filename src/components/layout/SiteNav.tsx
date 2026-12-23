@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
+
+import Wordmark from "@/components/ui/Wordmark";
 import { useRouter } from "next/router";
-import TextLogo from "@/assets/images/text-logo.png";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import { DISCORD_BOT_INSTALL_URL } from "@/constants/links";
@@ -24,11 +24,11 @@ const SiteNav = () => {
   const { username, isAuthPending } = useGuildManagement();
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-white/[0.06] bg-landing-bg/80 backdrop-blur-md">
+    <nav className="sticky top-0 z-50 w-full bg-transparent backdrop-blur-md">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-5 px-7 py-3.5">
         <Link href="/">
           <a className="flex shrink-0 items-center">
-            <Image src={TextLogo} alt="gmok" width={66} height={34} />
+            <Wordmark title="GMOK" className="h-5 text-surface-heading" />
           </a>
         </Link>
         <div className="flex min-w-0 items-center gap-5 sm:gap-7">

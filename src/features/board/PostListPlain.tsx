@@ -3,7 +3,7 @@ import { PostListItem, POST_CATEGORY_LABEL } from "@/data/types/post";
 import { formatPostDate, isNewPost } from "@/features/board/postMeta";
 
 const PostListPlain = ({ posts }: { posts: PostListItem[] }) => (
-  <div className="border-t border-border2">
+  <div className="border-t border-surface-chipBorder">
     {posts.map((post) => (
       <Link key={post.id} href={`/board/${post.id}`}>
         <a className="flex w-full items-center gap-[18px] border-b border-board-rowLine px-1.5 py-[13px] hover:bg-board-rowHover sm:py-[15px]">

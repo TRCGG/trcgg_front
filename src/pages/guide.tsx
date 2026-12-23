@@ -158,7 +158,7 @@ const CLAN_ADMIN = [
 ];
 
 const Guide: NextPage = () => (
-  <div className="w-full bg-landing-bg text-landing-body">
+  <div className="w-full text-landing-body">
     <Head>
       <title>이용방법 - GMOK</title>
       <meta

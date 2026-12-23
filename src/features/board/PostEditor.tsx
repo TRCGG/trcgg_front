@@ -1,4 +1,4 @@
-import { ChangeEvent, ClipboardEvent, DragEvent, useState } from "react";
+import { ChangeEvent, ClipboardEvent, DragEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
@@ -12,11 +12,13 @@ import {
 import usePostMutations from "@/hooks/post/usePostMutations";
 import useImageUpload, { imageFilesOf } from "@/hooks/post/useImageUpload";
 import { useBoardToast } from "@/features/board/BoardToast";
-import ConfirmDialog from "@/features/board/ConfirmDialog";
+import ConfirmDialog, {
+  DIALOG_BTN_DANGER,
+  DIALOG_BTN_NEUTRAL,
+} from "@/features/board/ConfirmDialog";
 import PostBlocks, { hasPostBlocks } from "@/features/board/PostBlocks";
 import {
   BTN_CANCEL,
-  BTN_DANGER,
   BTN_DANGER_OUTLINE,
   BTN_NEUTRAL,
   BTN_PRIMARY,
@@ -47,12 +49,13 @@ const snapshotOf = (post: AdminPostDetail): PostSnapshot => ({
   sortOrder: post.sortOrder,
 });
 
-const fieldBorder = (error?: string) => (error ? "border-board-dangerBorder" : "border-border2");
+const fieldBorder = (error?: string) =>
+  error ? "border-board-dangerBorder" : "border-surface-chipBorder";
 
 const labelClass = "mb-1.5 block text-[13px] text-landing-bodySecondary";
 const errorClass = "mt-1 text-[12.5px] text-board-dangerText";
 const inputClass =
-  "w-full rounded border bg-darkBg2 px-2.5 text-sm text-board-heading placeholder:text-board-faint";
+  "w-full rounded border bg-surface-field px-2.5 text-sm text-board-heading placeholder:text-board-faint";
 
 type ContentView = "edit" | "preview" | "split";
 
@@ -90,7 +93,9 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
   const diff = original ? diffPostForm(form, original) : {};
   const dirty = Object.keys(diff).length > 0;
   const pending = create.isPending || update.isPending || remove.isPending;
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const { uploadingCount, insertImages } = useImageUpload(
+    contentRef,
     (edit) => setForm((prev) => ({ ...prev, content: edit(prev.content) })),
     toast
   );
@@ -112,11 +117,21 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
     insertImages(e.currentTarget, images);
   };
 
+  const handleContentDragOver = (e: DragEvent<HTMLTextAreaElement>) => {
+    // Firefox는 textarea에 파일을 놓지 못하게 막으므로, 직접 받는다고 알려야 drop이 발생한다.
+    if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+  };
+
   const handleContentDrop = (e: DragEvent<HTMLTextAreaElement>) => {
+    if (e.dataTransfer.files.length === 0) return;
+    // 이미지가 아닌 파일도 막지 않으면 브라우저가 그 파일을 열어 쓰던 글이 사라질 수 있다.
+    e.preventDefault();
     const images = imageFilesOf(e.dataTransfer.files);
     if (images.length === 0) return;
-    e.preventDefault();
-    insertImages(e.currentTarget, images);
+    const textarea = e.currentTarget;
+    // 붙여넣기와 달리 드롭은 선택한 글을 바꾸려는 동작이 아니므로 선택을 풀고 그 뒤에 넣는다.
+    textarea.setSelectionRange(textarea.selectionEnd, textarea.selectionEnd);
+    insertImages(textarea, images);
   };
 
   const validate = () => {
@@ -134,7 +149,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
           toast(isPublished ? "등록되었습니다." : "임시 저장되었습니다.");
           router.push(`/board/admin?category=${created.category}`);
         },
-        onError: (error) => toast(failMessage(error, "저장")),
+        onError: (error) => toast(failMessage(error, "저장"), { tone: "error" }),
       }
     );
   };
@@ -148,7 +163,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
           setOriginal(snapshotOf(saved));
           toast("저장되었습니다.");
         },
-        onError: (error) => toast(failMessage(error, "저장")),
+        onError: (error) => toast(failMessage(error, "저장"), { tone: "error" }),
       }
     );
   };
@@ -162,7 +177,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
           onDone?.();
           toast(isPublished ? "공개했습니다." : "비공개로 전환했습니다.");
         },
-        onError: (error) => toast(failMessage(error, "처리")),
+        onError: (error) => toast(failMessage(error, "처리"), { tone: "error" }),
       }
     );
   };
@@ -174,7 +189,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
         toast("삭제되었습니다.");
         router.push(`/board/admin?category=${post.category}`);
       },
-      onError: (error) => toast(failMessage(error, "삭제")),
+      onError: (error) => toast(failMessage(error, "삭제"), { tone: "error" }),
     });
   };
 
@@ -215,7 +230,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
         )}
       </div>
 
-      <div className="border-t border-border2">
+      <div className="border-t border-surface-chipBorder">
         <div className="flex flex-wrap gap-x-4 gap-y-3 border-b border-board-rowLine py-[18px]">
           <div className="flex-[0_1_200px]">
             <label htmlFor="post-category">
@@ -224,7 +239,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                 id="post-category"
                 value={form.category}
                 onChange={setField("category")}
-                className={`${inputClass} h-10 border-border2 [color-scheme:dark]`}
+                className={`${inputClass} h-10 border-surface-chipBorder [color-scheme:dark]`}
               >
                 {POST_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -270,7 +285,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
             <div
               role="tablist"
               aria-label="본문 보기"
-              className="inline-flex gap-0.5 rounded-md border border-border2 bg-darkBg2 p-[3px]"
+              className="inline-flex gap-0.5 rounded-md border border-surface-chipBorder bg-surface-field p-[3px]"
             >
               {CONTENT_VIEWS.map(({ key, label }) => (
                 <button
@@ -307,13 +322,15 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
               <label htmlFor="post-content" className="block">
                 <span className="sr-only">본문 (마크다운)</span>
                 <textarea
+                  ref={contentRef}
                   id="post-content"
                   maxLength={POST_CONTENT_MAX}
                   value={form.content}
                   onChange={setField("content")}
                   onPaste={handleContentPaste}
+                  onDragOver={handleContentDragOver}
                   onDrop={handleContentDrop}
-                  className={`block min-h-[380px] w-full resize-y rounded border bg-darkBg2 px-3.5 py-3 font-mono text-sm leading-[1.7] text-board-subheading ${fieldBorder(
+                  className={`block min-h-[380px] w-full resize-y rounded border bg-surface-field px-3.5 py-3 font-mono text-sm leading-[1.7] text-board-subheading ${fieldBorder(
                     errors.content
                   )}`}
                 />
@@ -321,7 +338,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
             )}
             {view !== "edit" && (
               <div
-                className={`min-h-[380px] overflow-y-auto rounded border border-border2 bg-darkBg2 px-[18px] py-3.5 ${
+                className={`min-h-[380px] overflow-y-auto rounded border border-surface-chipBorder bg-surface-field px-[18px] py-3.5 ${
                   // 높이는 본문 입력란이 정하고, 미리보기가 길면 그 안에서 스크롤한다.
                   view === "split" ? "md:h-0 md:min-h-full" : ""
                 }`}
@@ -349,7 +366,8 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
               <code className="font-mono">|---|---|</code> 줄을 넣어 만듭니다.
             </li>
             <li>
-              이미지는 본문에 붙여넣거나 끌어다 놓으면 올라갑니다. 업로드 중에는 저장할 수 없습니다.
+              이미지는 본문에 붙여넣거나 끌어다 놓으면 올라갑니다. GIF는 올릴 수 없습니다. 업로드
+              중에는 저장할 수 없습니다.
             </li>
             <li>
               올린 이미지는 글을 저장해야 유지됩니다. 하루 넘게 저장하지 않으면 지워질 수 있으니
@@ -422,8 +440,9 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
         </div>
       </div>
 
-      {post && deleteOpen && (
+      {post && (
         <ConfirmDialog
+          isOpen={deleteOpen}
           title="게시글 삭제"
           onCancel={() => setDeleteOpen(false)}
           actions={
@@ -433,7 +452,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                   type="button"
                   disabled={pending}
                   onClick={() => setPublished(false, () => setDeleteOpen(false))}
-                  className={`${BTN_NEUTRAL} px-3.5 py-2`}
+                  className={DIALOG_BTN_NEUTRAL}
                 >
                   비공개 전환
                 </button>
@@ -442,15 +461,15 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                 type="button"
                 disabled={pending}
                 onClick={confirmDelete}
-                className={`${BTN_DANGER} px-3.5 py-2`}
+                className={DIALOG_BTN_DANGER}
               >
                 삭제
               </button>
             </>
           }
         >
-          <p className="mb-1 truncate text-sm text-landing-body">{post.title}</p>
-          <p className="mb-5 text-sm leading-[1.7] text-landing-caption">
+          <p className="mb-1 truncate text-sm font-medium text-surface-heading">{post.title}</p>
+          <p className="mb-5 text-sm leading-relaxed text-surface-subtle">
             삭제한 글은 복구할 수 없습니다. 노출만 중단하려면 &apos;비공개 전환&apos;을 이용하세요.
           </p>
         </ConfirmDialog>

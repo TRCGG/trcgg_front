@@ -204,6 +204,7 @@ export const dashboard = (
     lines: linesOf(rows),
     mostPicks: mostPicksOf(rows),
     synergy,
+    rank: null,
   };
 };
 

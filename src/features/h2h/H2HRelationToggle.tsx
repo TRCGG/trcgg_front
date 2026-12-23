@@ -12,24 +12,28 @@ const ITEMS: { k: H2HRelation; label: string }[] = [
 ];
 
 const H2HRelationToggle = ({ value, onChange, counts }: Props) => (
-  <div className="bg-darkBg2 border border-border2 inline-flex rounded p-1 gap-1">
+  <div
+    role="group"
+    aria-label="관계 선택"
+    className="inline-flex rounded-lg border border-surface-cardBorder bg-surface-field p-0.5"
+  >
     {ITEMS.map((it) => {
       const active = value === it.k;
-      const accent = it.k === "with" ? "bg-blueButton" : "bg-redButton";
       return (
         <button
           key={it.k}
           type="button"
+          aria-pressed={active}
           onClick={() => onChange(it.k)}
-          className={`flex items-center gap-2 rounded border-none px-4 py-2 text-sm font-normal transition-colors duration-[120ms] ${
-            active ? `${accent} text-white` : "bg-transparent text-primary2"
+          className={`flex h-8 items-center gap-1.5 rounded-md px-3.5 text-[13px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText ${
+            active
+              ? "bg-surface-hoverBg font-semibold text-surface-heading"
+              : "text-surface-muted hover:text-surface-heading"
           }`}
         >
-          <span>{it.label}</span>
+          {it.label}
           <span
-            className={`rounded-full px-1.5 py-px text-xs ${
-              active ? "bg-black/25 text-white/70" : "bg-rankBg2 text-primary2"
-            }`}
+            className={`text-xs tabular-nums ${active ? "text-surface-subtle" : "text-surface-muted"}`}
           >
             {counts[it.k]}
           </span>

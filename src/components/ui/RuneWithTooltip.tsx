@@ -28,9 +28,9 @@ const RuneWithTooltip = ({ iconPath, runeName, width, height, alt = "룬" }: Pro
 
   const tooltipContent = runeInfo ? (
     <>
-      <div className="font-bold text-purple-400 mb-2">{runeInfo.name}</div>
+      <div className="font-semibold text-purple-400 mb-1.5">{runeInfo.name}</div>
       {runeInfo.description && (
-        <div className="text-gray-300 leading-relaxed">{runeInfo.description}</div>
+        <div className="text-surface-subtle leading-relaxed">{runeInfo.description}</div>
       )}
     </>
   ) : (

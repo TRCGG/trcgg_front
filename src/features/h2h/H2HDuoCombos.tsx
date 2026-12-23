@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { H2HDuoChamp, H2HLaneCombo, LanePosition } from "@/data/types/h2h";
 import colors from "@/styles/colors";
 import useChampionKoNames from "@/hooks/useChampionKoNames";
+import { formatKda } from "@/utils/kda";
 import { LanePos, POSITION_LABELS, v2WinRateColor } from "./h2hHelpers";
 import ChampPortrait from "./ChampPortrait";
 import LaneTabs, { LaneTabValue } from "./LaneTabs";
@@ -30,28 +31,30 @@ const DuoChildRow = ({ combo, koName }: ChildRowProps) => {
   const wr = Math.round((combo.wins / combo.count) * 100);
   const winPct = (combo.wins / combo.count) * 100;
   return (
-    <div className="hover:bg-rankBg2 flex items-center gap-3 px-3 py-2 border-t border-border2">
+    <div className="flex items-center gap-3 border-t border-surface-rowLine px-3 py-2 transition-colors hover:bg-surface-hoverBg">
       <span className="text-blueText shrink-0 w-[22px] text-center text-xs font-bold">+</span>
       <ChampPortrait en={combo.oppo} lane={combo.oppoLane} size={30} />
       <div className="min-w-0 flex-1">
         <div className="text-primary1 truncate text-xs">{koName(combo.oppo)}</div>
-        <div className="text-primary2 text-[9px] mt-px">{POSITION_LABELS[combo.oppoLane]}</div>
+        <div className="mt-px text-[11px] text-surface-muted">
+          {POSITION_LABELS[combo.oppoLane]}
+        </div>
       </div>
       <div className="w-16 text-center text-xs tabular-nums">
-        <b className="text-blueText">{combo.wins}</b>
-        <span className="text-primary2">승 </span>
+        <b className="text-teamWin">{combo.wins}</b>
+        <span className="text-surface-muted">승 </span>
         <b className="text-redText">{combo.count - combo.wins}</b>
-        <span className="text-primary2">패</span>
+        <span className="text-surface-muted">패</span>
       </div>
-      <div className="bg-rankBg3 shrink-0 relative w-[84px] h-3.5 rounded-[3px] overflow-hidden">
+      <div className="relative shrink-0 w-[84px] h-3.5 overflow-hidden rounded bg-surface-chip">
         <div className="bg-blueText h-full opacity-[0.55]" style={{ width: `${winPct}%` }} />
-        <span className="text-primary2 absolute right-[5px] top-0 bottom-0 flex items-center text-[9px] tabular-nums">
+        <span className="absolute bottom-0 right-[5px] top-0 flex items-center text-[11px] tabular-nums text-surface-subtle">
           {combo.count}판
         </span>
       </div>
       <div className="w-[54px] text-center">
         <div className="text-primary1 text-xs tabular-nums">{combo.mateKda}</div>
-        <div className="text-primary2 text-[9px]">팀원 KDA</div>
+        <div className="text-[11px] text-surface-muted">팀원 KDA</div>
       </div>
       <div className="w-11 text-right">
         <div className="text-sm font-bold tabular-nums" style={{ color: v2WinRateColor(wr) }}>
@@ -73,40 +76,43 @@ const DuoGroupCard = ({ group, koName, defaultOpen }: GroupProps) => {
   const [open, setOpen] = useState(defaultOpen);
   const wr = Math.round((group.wins / group.games) * 100);
   const winPct = (group.wins / group.games) * 100;
-  const kda = (group.kdaSum / group.games).toFixed(2);
+  const kda = formatKda(group.kdaSum / group.games);
   const children = [...group.children].sort((a, b) => b.count - a.count);
   return (
     <div
-      className="bg-darkBg1 border border-border2 overflow-hidden rounded"
+      className="overflow-hidden rounded-lg border border-surface-rowLine bg-surface-rowHover"
       style={{ borderLeft: `3px solid ${v2WinRateColor(wr)}` }}
     >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="hover:bg-rankBg2 flex w-full items-center gap-3 px-3 py-2.5 text-left"
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-surface-hoverBg"
       >
         <ChampPortrait en={group.champ} lane={group.lane} size={42} mine />
         <div className="min-w-0 flex-1">
-          <div className="text-primary1 truncate text-sm font-bold">{koName(group.champ)}</div>
-        </div>
-        <div className="w-20 text-center shrink-0">
-          <div className="text-primary1 text-xs tabular-nums">{group.games}게임</div>
-          <div className="text-[11px] tabular-nums">
-            <b className="text-blueText">{group.wins}</b>
-            <span className="text-primary2">승 </span>
-            <b className="text-redText">{group.games - group.wins}</b>
-            <span className="text-primary2">패</span>
+          <div className="truncate text-sm font-semibold text-surface-heading">
+            {koName(group.champ)}
           </div>
         </div>
-        <div className="bg-rankBg3 shrink-0 relative w-[84px] h-4 rounded-[3px] overflow-hidden">
+        <div className="w-20 text-center shrink-0">
+          <div className="text-xs tabular-nums text-primary1">{group.games}게임</div>
+          <div className="text-[11px] tabular-nums">
+            <b className="text-teamWin">{group.wins}</b>
+            <span className="text-surface-muted">승 </span>
+            <b className="text-redText">{group.games - group.wins}</b>
+            <span className="text-surface-muted">패</span>
+          </div>
+        </div>
+        <div className="relative shrink-0 w-[84px] h-4 overflow-hidden rounded bg-surface-chip">
           <div className="bg-blueText h-full opacity-[0.6]" style={{ width: `${winPct}%` }} />
-          <span className="text-white absolute left-1.5 top-0 bottom-0 flex items-center text-[9px]">
+          <span className="absolute bottom-0 left-1.5 top-0 flex items-center text-[11px] text-surface-heading">
             {children.length}팀원
           </span>
         </div>
         <div className="w-[54px] text-center shrink-0">
           <div className="text-primary1 text-[13px] tabular-nums">{kda}</div>
-          <div className="text-primary2 text-[9px]">내 KDA</div>
+          <div className="text-[11px] text-surface-muted">내 KDA</div>
         </div>
         <div className="w-11 text-right shrink-0">
           <div className="text-base font-bold tabular-nums" style={{ color: v2WinRateColor(wr) }}>
@@ -118,7 +124,7 @@ const DuoGroupCard = ({ group, koName, defaultOpen }: GroupProps) => {
           height="14"
           viewBox="0 0 24 24"
           fill="none"
-          stroke={colors.primary2}
+          stroke={colors.surface.muted}
           strokeWidth="2"
           className="transition-transform duration-[120ms] shrink-0"
           style={{ transform: open ? "rotate(180deg)" : "none" }}
@@ -133,7 +139,7 @@ const DuoGroupCard = ({ group, koName, defaultOpen }: GroupProps) => {
       >
         <div className="min-h-0 overflow-hidden">
           {open && (
-            <div className="bg-black/25">
+            <div className="bg-surface-field">
               {children.map((c, i) => (
                 // eslint-disable-next-line react/no-array-index-key
                 <DuoChildRow key={i} combo={c} koName={koName} />
@@ -205,8 +211,10 @@ const H2HDuoCombos = ({ combos, topLaneCombo }: Props) => {
     <SectionCard
       title="자주 가는 듀오 픽"
       subtitle="헤더 KDA = 내 챔피언 기준 · 펼친 행 KDA = 함께한 팀원 기준"
-      rightSlot={<LaneTabs value={lane} onChange={setLane} share={laneShare} />}
     >
+      <div className="px-3 pt-3">
+        <LaneTabs value={lane} onChange={setLane} share={laneShare} />
+      </div>
       <div className="p-3 flex flex-col gap-2.5">
         {topLaneCombo && (
           <H2HTopLanePairCard
@@ -232,7 +240,9 @@ const H2HDuoCombos = ({ combos, topLaneCombo }: Props) => {
             );
           })
         ) : (
-          <div className="text-primary2 p-6 text-center text-[13px]">해당 라인 듀오가 없어요</div>
+          <div className="p-6 text-center text-[13px] text-surface-muted">
+            해당 라인 듀오가 없어요
+          </div>
         )}
         {remaining > 0 && (
           <LoadMoreButton onClick={() => setVisible((v) => v + PAGE_SIZE)} remaining={remaining} />

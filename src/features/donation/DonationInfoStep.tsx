@@ -16,7 +16,7 @@ const ERROR_TEXT = "mt-1.5 text-[13px] text-donation-error";
 const chipClass = (isOn: boolean) =>
   `h-11 whitespace-nowrap rounded-lg border text-sm font-bold ${
     isOn
-      ? "border-blueText bg-blue text-white"
+      ? "border-surface-accentBorder bg-surface-accentBg text-surface-heading"
       : "border-donation-fieldBorder bg-donation-chip text-primary1 hover:border-donation-outline"
   }`;
 
@@ -148,12 +148,12 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
                 type="checkbox"
                 checked={values.isAnonymous}
                 onChange={(e) => flow.changeAnonymous(e.target.checked)}
-                className="peer m-0 h-[18px] w-[18px] cursor-pointer appearance-none rounded border border-donation-checkboxBorder bg-donation-field checked:border-blueText checked:bg-blueText focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
+                className="peer m-0 h-[18px] w-[18px] cursor-pointer appearance-none rounded border border-donation-checkboxBorder bg-donation-field checked:border-surface-accent checked:bg-surface-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
               />
               <svg
                 aria-hidden="true"
                 viewBox="0 0 12 12"
-                className="pointer-events-none absolute inset-[3px] hidden text-donation-onAccent peer-checked:block"
+                className="pointer-events-none absolute inset-[3px] hidden text-white peer-checked:block"
               >
                 <path
                   d="M2.5 6.2 4.9 8.6 9.5 3.6"
@@ -223,7 +223,7 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
       <button
         type="button"
         onClick={flow.goToPay}
-        className="h-[50px] w-full rounded-[10px] bg-blueText text-base font-bold text-donation-onAccent hover:opacity-90"
+        className="h-[50px] w-full rounded-[10px] bg-surface-accent text-base font-bold text-white transition-colors hover:bg-surface-accentHover"
       >
         송금 정보 확인
       </button>
