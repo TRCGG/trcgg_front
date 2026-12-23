@@ -404,7 +404,7 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
                 <div className="flex flex-col gap-1">
                   <div
                     aria-hidden="true"
-                    className={`${CHAMPION_ROW_GRID} hidden pb-1 text-xs text-surface-muted sm:grid`}
+                    className={`${CHAMPION_ROW_GRID} hidden pb-1 text-xs text-surface-muted md:grid`}
                   >
                     <span />
                     <span>챔피언</span>

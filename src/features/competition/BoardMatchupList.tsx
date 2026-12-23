@@ -133,7 +133,7 @@ const GameList = ({ games, guildId }: { games: CompetitionMatchTeamItem[]; guild
 );
 
 const SELECT_CLASS =
-  "h-9 min-w-0 flex-1 rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-[13px] text-primary1 outline-none focus:border-blueText2 sm:w-44 sm:flex-none";
+  "h-9 min-w-0 flex-1 rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-base text-primary1 outline-none md:text-[13px] focus:border-blueText2 sm:w-44 sm:flex-none";
 
 const BoardMatchupList = ({ matches, teams, guildId }: Props) => {
   const [teamA, setTeamA] = useState<number | null>(null);

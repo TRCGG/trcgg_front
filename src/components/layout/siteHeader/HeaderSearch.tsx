@@ -52,6 +52,11 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
     router.push(`/summoners/${encodeURIComponent(riotName)}/${encodeURIComponent(riotTag)}`);
   };
 
+  const search = () => {
+    if (searchTerm.trim()) setIsFocused(false);
+    handleSearchButtonClick();
+  };
+
   return (
     <div ref={containerRef} onBlur={handleBlur} className={`relative ${className}`}>
       <label
@@ -69,7 +74,7 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
           onFocus={() => setIsFocused(true)}
           // Esc로 닫으면 포커스는 그대로라, 다시 눌렀을 때 onFocus가 오지 않는다.
           onClick={() => setIsFocused(true)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearchButtonClick()}
+          onKeyDown={(e) => e.key === "Enter" && search()}
           // 모바일에서 검색 아이콘을 눌러 연 경우에만 바로 입력하게 한다.
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={autoFocus}

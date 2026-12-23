@@ -100,7 +100,8 @@ const useRiotLinkFlow = (
   const lookup = useMutation({ mutationFn: lookupRiotAccount });
   const challenge = useMutation({ mutationFn: createRiotLinkChallenge });
 
-  const trimmedName = riotName.trim();
+  // 이름 칸에 "이름#"까지만 치고 태그는 태그 칸에 넣는 경우가 있다.
+  const trimmedName = riotName.replace(/#\s*$/, "").trim();
   // 한국 서버 계정 대부분이 KR1이라 태그를 비우면 KR1로 찾는다.
   const trimmedTag = riotTag.trim().replace(/^#/, "") || DEFAULT_RIOT_TAG;
   const canFind = trimmedName.length > 0 && !lookup.isPending;

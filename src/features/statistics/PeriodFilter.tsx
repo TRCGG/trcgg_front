@@ -31,7 +31,7 @@ const Select = ({
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`h-[42px] cursor-pointer appearance-none rounded-lg border border-surface-cardBorder bg-surface-card pl-3 pr-8 text-[13px] text-primary1 transition-colors hover:border-surface-hoverBorder ${FOCUS_RING}`}
+      className={`h-[42px] cursor-pointer appearance-none rounded-lg border border-surface-cardBorder bg-surface-card pl-3 pr-8 text-base text-primary1 md:text-[13px] transition-colors hover:border-surface-hoverBorder ${FOCUS_RING}`}
     >
       {children}
     </select>

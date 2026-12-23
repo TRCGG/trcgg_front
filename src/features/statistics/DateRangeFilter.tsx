@@ -10,7 +10,7 @@ const SEASON_OPTIONS = Array.from({ length: CURRENT_YEAR - START_YEAR + 1 }, (_,
 
 // 옆의 PositionFilter(높이 40px, 카드 톤)와 한 줄에 놓이므로 높이·테두리·글자 크기를 맞춘다.
 const SELECT_CLASS =
-  "h-10 cursor-pointer appearance-none rounded-lg border border-surface-cardBorder bg-surface-card pl-3 pr-8 text-[13px] text-primary1 transition-colors hover:border-surface-hoverBorder focus:outline-none focus-visible:border-blueText";
+  "h-10 cursor-pointer appearance-none rounded-lg border border-surface-cardBorder bg-surface-card pl-3 pr-8 text-base text-primary1 md:text-[13px] transition-colors hover:border-surface-hoverBorder focus:outline-none focus-visible:border-blueText";
 
 // 최근 / 시즌 전적만 제공 (기간 선택 제외)
 type DateMode = "recent" | "season";
