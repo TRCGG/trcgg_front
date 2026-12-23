@@ -12,6 +12,9 @@ pnpm-lock.yaml
 out/
 build/
 
+# Cloudflare 로컬 서버(wrangler) 상태
+.wrangler/
+
 # TypeScript build output
 dist/
 *.tsbuildinfo
