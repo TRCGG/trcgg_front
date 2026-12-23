@@ -109,8 +109,8 @@ npm run test:e2e:ui  # E2E 테스트를 Playwright UI 모드로 실행
 npx playwright install chromium
 ```
 
-`e2e/*.spec.ts`가 `page.route`로 만든 가짜 응답으로 화면 흐름을 확인합니다. Next 개발 서버를
-`localhost:3100`에 직접 띄우므로 `npm run dev`가 없어도 됩니다. `.next`를 같이 쓰므로 같은 폴더의
+`e2e/*.spec.ts`가 `page.route`로 만든 가짜 응답으로 화면 흐름을 확인합니다. 먼저 빌드한 뒤
+그 결과를 `localhost:3100`에 직접 띄우므로 `npm run dev`가 없어도 됩니다. `.next`를 같이 쓰므로 같은 폴더의
 `npm run dev`나 `npm run build`와 동시에 돌리지 않습니다. 실패한 테스트의 trace와 리포트는
 `test-results/`, `playwright-report/`에 남습니다(`npx playwright show-report`).
 

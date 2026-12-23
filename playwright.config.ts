@@ -17,7 +17,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx next dev -p ${PORT}`,
+    // next dev는 테스트가 여러 페이지를 동시에 열면 컴파일 중인 파일을 내줘 화면이 멈출 때가 있다
+    command: `npx next build && npx next start -p ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
