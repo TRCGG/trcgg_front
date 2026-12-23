@@ -1,0 +1,143 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import useGuildManagement from "@/hooks/auth/useGuildManagement";
+import useDemo from "@/hooks/demo/useDemo";
+import { ApiError } from "@/services/apiError";
+import { createDonation } from "@/services/donation";
+import { queryWrapper } from "@/testUtils/queryWrapper";
+import { startDiscordLoginFrom } from "@/utils/discordLogin";
+import useDonationFlow from "./useDonationFlow";
+
+jest.mock("@/hooks/auth/useGuildManagement");
+jest.mock("@/hooks/demo/useDemo");
+jest.mock("@/services/donation");
+jest.mock("@/utils/discordLogin");
+
+const donate = jest.mocked(createDonation);
+
+const mockAuth = (isLoggedIn: boolean, isAuthPending = false) =>
+  jest
+    .mocked(useGuildManagement)
+    .mockReturnValue({ isLoggedIn, isAuthPending } as ReturnType<typeof useGuildManagement>);
+const mockDemo = (isDemo: boolean) =>
+  jest.mocked(useDemo).mockReturnValue({ isDemo, enterDemo: jest.fn(), exitDemo: jest.fn() });
+
+const setup = () => renderHook(() => useDonationFlow(), { wrapper: queryWrapper() });
+type Result = ReturnType<typeof setup>["result"];
+
+const fill = (result: Result) =>
+  act(() => {
+    result.current.changeDisplayName("가람");
+    result.current.changeDepositorName(" 홍길동 ");
+  });
+
+const toPay = (result: Result) => {
+  fill(result);
+  act(() => result.current.goToPay());
+};
+
+beforeEach(() => {
+  sessionStorage.clear();
+  mockAuth(true);
+  mockDemo(false);
+});
+
+describe("입력 검증", () => {
+  it("송금으로 넘어가려 할 때부터 오류를 보여 준다", () => {
+    const { result } = setup();
+    expect(result.current.errors).toEqual({});
+    act(() => result.current.goToPay());
+    expect(Object.keys(result.current.errors)).toEqual(["displayName", "depositorName"]);
+    expect(result.current.step).toBe("form");
+  });
+
+  it("익명이면 공개 이름이 없어도 된다", () => {
+    const { result } = setup();
+    act(() => {
+      result.current.changeAnonymous(true);
+      result.current.changeDepositorName("홍길동");
+    });
+    act(() => result.current.goToPay());
+    expect(result.current.step).toBe("pay");
+  });
+
+  it("직접 입력한 금액은 숫자만 읽고 범위를 확인한다", () => {
+    const { result } = setup();
+    fill(result);
+    act(() => result.current.changeCustomAmount("1,234원"));
+    expect(result.current.values.amount).toBe(1234);
+    act(() => result.current.changeCustomAmount("999"));
+    act(() => result.current.goToPay());
+    expect(result.current.errors.amount).toContain("1,000원 이상");
+    act(() => result.current.changeCustomAmount("10000001"));
+    expect(result.current.errors.amount).toBeDefined();
+  });
+});
+
+describe("송금 전 로그인 확인", () => {
+  it.each([
+    ["비로그인", false, false],
+    ["데모", true, true],
+  ])("%s이면 송금 화면 대신 로그인을 안내한다", (_name, isLoggedIn, isDemo) => {
+    mockAuth(isLoggedIn);
+    mockDemo(isDemo);
+    const { result } = setup();
+    toPay(result);
+    expect(result.current).toMatchObject({ step: "form", isLoginOpen: true });
+  });
+
+  it("로그인 여부를 아직 모르면 기다렸다가 넘어간다", () => {
+    mockAuth(false, true);
+    const { result, rerender } = setup();
+    toPay(result);
+    expect(result.current).toMatchObject({ step: "form", isLoginOpen: false });
+    mockAuth(true);
+    rerender();
+    expect(result.current.step).toBe("pay");
+  });
+});
+
+describe("접수", () => {
+  it("공백을 빼고 보내고, 성공하면 완료 화면으로 간다", async () => {
+    donate.mockResolvedValue({ id: 1, amount: 5000, status: "pending", createDate: "" });
+    const { result } = setup();
+    toPay(result);
+    act(() => result.current.submit());
+    await waitFor(() => expect(result.current.step).toBe("done"));
+    expect(donate).toHaveBeenCalledWith({
+      amount: 5000,
+      message: null,
+      depositorName: "홍길동",
+      displayName: "가람",
+      isAnonymous: false,
+    });
+  });
+
+  it.each([
+    [429, "3건"],
+    [400, "다시 확인"],
+    [500, "실패했습니다"],
+  ])("%i이면 송금 화면에 남아 이유를 알린다", async (status, text) => {
+    donate.mockRejectedValue(new ApiError(status, null, ""));
+    const { result } = setup();
+    toPay(result);
+    act(() => result.current.submit());
+    await waitFor(() => expect(result.current.submitError).toContain(text));
+    expect(result.current.step).toBe("pay");
+  });
+
+  it("세션이 끊겼으면 로그인하고 돌아와 송금 화면과 입력값을 이어 간다", async () => {
+    donate.mockRejectedValue(new ApiError(401, null, ""));
+    const first = setup();
+    toPay(first.result);
+    act(() => first.result.current.submit());
+    await waitFor(() => expect(first.result.current.isLoginOpen).toBe(true));
+    act(() => first.result.current.login());
+    expect(startDiscordLoginFrom).toHaveBeenCalledWith("/donation");
+    first.unmount();
+
+    const { result } = setup();
+    expect(result.current.step).toBe("pay");
+    expect(result.current.values.displayName).toBe("가람");
+    expect(sessionStorage).toHaveLength(0);
+  });
+});
