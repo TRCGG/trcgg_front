@@ -99,7 +99,8 @@ npm run test:e2e:ui  # E2E 테스트를 Playwright UI 모드로 실행
 ### 단위 테스트 (Jest)
 
 `*.test.ts(x)` 파일을 대상 파일 옆에 둡니다. 환경은 jsdom이고 시간대는 `Asia/Seoul`로 고정돼
-있습니다. 컴포넌트와 훅은 Testing Library로 테스트합니다.
+있습니다. 컴포넌트와 훅은 Testing Library로 테스트합니다. 여러 테스트가 함께 쓰는
+모집 데이터와 React Query 래퍼는 `src/testUtils/`에 있고, 모집 데이터는 E2E도 씁니다.
 
 ### E2E 테스트 (Playwright)
 

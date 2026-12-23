@@ -179,3 +179,56 @@ test.describe("소환사 상세 탭", () => {
     await expect(page.getByText("포지션 승률")).toBeVisible();
   });
 });
+
+test.describe("소환사 주소", () => {
+  const FAKER: MultiplePlayerInfo = {
+    playerCode: "PLR_000003",
+    riotName: "Hide on bush",
+    riotNameTag: "KR1",
+  };
+
+  test("대소문자가 다른 주소로 열면 실제 롤 아이디 주소로 바꾸고, 탭과 뒤로 가기는 그대로다", async ({
+    page,
+  }) => {
+    await page.route(path(`/api/matches/${MOCK_GUILD_KEY}/hide on bush/dashboard`), (route) =>
+      route.fulfill({ json: envelope(dashboardOf(FAKER)) })
+    );
+    await page.goto("/about");
+    await page.goto("/summoners/hide%20on%20bush/kr1?tab=champion");
+
+    await expect(page).toHaveURL(pathIs("/summoners/Hide on bush/KR1"));
+    await expect(page).toHaveURL(/[?&]tab=champion/);
+    await expect(page).toHaveTitle("Hide on bush#KR1 - GMOK");
+    await expect(page.getByText("챔피언 전적", { exact: true })).toBeVisible();
+
+    await page.goBack();
+    await expect(page).toHaveURL(pathIs("/about"));
+  });
+
+  test("탭을 바꾼 뒤 뒤로·앞으로 가면 탭도 따라간다", async ({ page }) => {
+    await mockSummonerApis(page, [KR1]);
+    await page.goto(`/summoners/${NAME}/KR1`);
+    await page.getByRole("tab", { name: "챔피언", exact: true }).click();
+    await expect(page.getByText("챔피언 전적", { exact: true })).toBeVisible();
+
+    await page.goBack();
+    await expect(page.getByText("포지션 승률")).toBeVisible();
+    await expect(page).toHaveURL(pathIs(`/summoners/${NAME}/KR1`));
+
+    await page.goForward();
+    await expect(page.getByText("챔피언 전적", { exact: true })).toBeVisible();
+  });
+
+  test("찾지 못한 소환사만 검색엔진 색인에서 뺀다", async ({ page }) => {
+    await mockSummonerApis(page, [KR1]);
+    const robots = page.locator('meta[name="robots"]');
+
+    await page.goto(`/summoners/${NAME}/KR1`);
+    await expect(page.getByText("포지션 승률")).toBeVisible();
+    await expect(robots).toHaveCount(0);
+
+    await page.goto(`/summoners/${NAME}/KR9`);
+    await expect(page.getByText("검색 결과가 없습니다")).toBeVisible();
+    await expect(robots).toHaveAttribute("content", "noindex");
+  });
+});
