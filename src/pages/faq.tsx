@@ -176,10 +176,11 @@ const CATEGORIES: FaqCategory[] = [
         a: (
           <>
             디스코드 계정 기본 정보와 리플레이 파일에 포함된 경기 데이터입니다. 자세한 항목은{" "}
-            <Link href="/privacy">
-              <span className="cursor-pointer font-bold text-landing-periwinkle hover:text-landing-periwinkleHover">
-                개인정보처리방침
-              </span>
+            <Link
+              href="/privacy"
+              className="font-bold text-landing-periwinkle hover:text-landing-periwinkleHover"
+            >
+              개인정보처리방침
             </Link>
             에서 확인할 수 있습니다.
           </>

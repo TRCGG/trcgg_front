@@ -16,20 +16,21 @@ interface ChipProps {
 
 const HistoryChip = ({ item, starred = false, removeLabel, onRemove }: ChipProps) => (
   <span className="group inline-flex h-[34px] max-w-full shrink-0 items-center rounded-full border border-surface-cardBorder bg-surface-card transition-colors hover:border-surface-chipBorder hover:bg-surface-hoverBg">
-    <Link href={summonerPath(item)}>
-      <a className="flex h-full min-w-0 items-center gap-1.5 rounded-full pl-3 text-[13px] text-surface-heading focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText">
-        {starred && (
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="h-[13px] w-[13px] shrink-0 fill-blueText"
-          >
-            <path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z" />
-          </svg>
-        )}
-        <span className="truncate">{item.riotName}</span>
-        <span className="shrink-0 text-surface-muted">#{item.riotTag}</span>
-      </a>
+    <Link
+      href={summonerPath(item)}
+      className="flex h-full min-w-0 items-center gap-1.5 rounded-full pl-3 text-[13px] text-surface-heading focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText"
+    >
+      {starred && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="h-[13px] w-[13px] shrink-0 fill-blueText"
+        >
+          <path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z" />
+        </svg>
+      )}
+      <span className="truncate">{item.riotName}</span>
+      <span className="shrink-0 text-surface-muted">#{item.riotTag}</span>
     </Link>
     <button
       type="button"

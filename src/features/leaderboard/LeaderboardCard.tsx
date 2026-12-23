@@ -29,15 +29,14 @@ const RowTitle = ({ row, highlighted }: { row: LeaderboardRow; highlighted: bool
         {row.players.map((player, i) => (
           <Fragment key={`${player.riotName}#${player.riotNameTag}`}>
             {i > 0 && <span className="shrink-0 text-xs text-primary3">+</span>}
-            <Link href={summonerHref(player.riotName, player.riotNameTag)} passHref>
-              <a
-                title={`${player.riotName}#${player.riotNameTag} 전적 보기`}
-                className={`relative min-w-0 truncate text-sm transition-colors hover:text-blueText ${
-                  highlighted ? "font-medium text-surface-heading" : "text-primary1"
-                }`}
-              >
-                {player.riotName}
-              </a>
+            <Link
+              href={summonerHref(player.riotName, player.riotNameTag)}
+              title={`${player.riotName}#${player.riotNameTag} 전적 보기`}
+              className={`relative min-w-0 truncate text-sm transition-colors hover:text-blueText ${
+                highlighted ? "font-medium text-surface-heading" : "text-primary1"
+              }`}
+            >
+              {player.riotName}
             </Link>
           </Fragment>
         ))}
@@ -78,10 +77,13 @@ const LeaderboardCard = ({ title, rows, isLoading, isError }: Props) => {
       >
         {row.players?.length === 1 && (
           // 행 전체를 누를 수 있게 덮는다. 같은 곳으로 가는 이름 링크가 있어 탭 순서·스크린리더에서는 뺀다.
-          <Link href={summonerHref(row.players[0].riotName, row.players[0].riotNameTag)}>
-            <a aria-hidden="true" tabIndex={-1} className="absolute inset-0 rounded-lg">
-              <span className="sr-only">{row.players[0].riotName} 전적 보기</span>
-            </a>
+          <Link
+            href={summonerHref(row.players[0].riotName, row.players[0].riotNameTag)}
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 rounded-lg"
+          >
+            <span className="sr-only">{row.players[0].riotName} 전적 보기</span>
           </Link>
         )}
         <span

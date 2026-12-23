@@ -19,10 +19,8 @@ const LegalDocument = ({ title, markdown }: LegalDocumentProps) => (
       <title>{`${title} - GMOK`}</title>
     </Head>
     <div className="mx-auto w-full max-w-[820px] px-5 py-10 md:py-14">
-      <Link href="/">
-        <a className="mb-8 inline-flex opacity-90 hover:opacity-100">
-          <Wordmark title="GMOK" className="h-4 text-surface-heading" />
-        </a>
+      <Link href="/" className="mb-8 inline-flex opacity-90 hover:opacity-100">
+        <Wordmark title="GMOK" className="h-4 text-surface-heading" />
       </Link>
       <article className="legal-doc">
         <ReactMarkdown remarkPlugins={REMARK_PLUGINS} urlTransform={legalUrlTransform}>

@@ -26,10 +26,11 @@ const EditPost = () => {
             ? "존재하지 않거나 삭제된 글입니다."
             : "글을 불러오지 못했습니다."}
         </p>
-        <Link href="/board/admin">
-          <a className="text-landing-bodySecondary underline underline-offset-[3px]">
-            관리 목록으로
-          </a>
+        <Link
+          href="/board/admin"
+          className="text-landing-bodySecondary underline underline-offset-[3px]"
+        >
+          관리 목록으로
         </Link>
       </div>
     );

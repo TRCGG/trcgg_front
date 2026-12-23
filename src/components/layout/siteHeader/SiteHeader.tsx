@@ -102,13 +102,12 @@ const SiteHeader = () => {
       >
         <div className="site-container">
           <div className="flex h-14 items-center gap-6 min-[761px]:h-[60px] lg:gap-9">
-            <Link href="/">
-              <a
-                aria-label="GMOK 홈"
-                className={`flex shrink-0 items-center rounded ${FOCUS_RING}`}
-              >
-                <Wordmark className="h-5 text-surface-heading min-[761px]:h-[22px]" />
-              </a>
+            <Link
+              href="/"
+              aria-label="GMOK 홈"
+              className={`flex shrink-0 items-center rounded ${FOCUS_RING}`}
+            >
+              <Wordmark className="h-5 text-surface-heading min-[761px]:h-[22px]" />
             </Link>
             <div className="hidden h-full shrink-0 min-[761px]:block">
               <MainTabs pathname={activePath} />
@@ -133,21 +132,20 @@ const SiteHeader = () => {
                 </>
               )}
               {canUploadReplay && (
-                <Link href="/replay">
-                  <a
-                    aria-current={replayActive ? "page" : undefined}
-                    aria-label="리플레이 업로드"
-                    title="리플레이 업로드"
-                    className={`hidden h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] lg:px-3 font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg min-[761px]:inline-flex ${FOCUS_RING} ${
-                      replayActive
-                        ? "border-surface-hoverBorder bg-surface-hoverBg"
-                        : "border-nav-buttonBorder"
-                    }`}
-                  >
-                    <UploadIcon className="h-4 w-4 text-blueText" />
-                    {/* 업로드는 주로 PC 넓은 화면에서 하므로 좁을 땐 아이콘만 남긴다. */}
-                    <span className="hidden lg:inline">리플레이 업로드</span>
-                  </a>
+                <Link
+                  href="/replay"
+                  aria-current={replayActive ? "page" : undefined}
+                  aria-label="리플레이 업로드"
+                  title="리플레이 업로드"
+                  className={`hidden h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] lg:px-3 font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg min-[761px]:inline-flex ${FOCUS_RING} ${
+                    replayActive
+                      ? "border-surface-hoverBorder bg-surface-hoverBg"
+                      : "border-nav-buttonBorder"
+                  }`}
+                >
+                  <UploadIcon className="h-4 w-4 text-blueText" />
+                  {/* 업로드는 주로 PC 넓은 화면에서 하므로 좁을 땐 아이콘만 남긴다. */}
+                  <span className="hidden lg:inline">리플레이 업로드</span>
                 </Link>
               )}
               {(showSearch || canUploadReplay) && (

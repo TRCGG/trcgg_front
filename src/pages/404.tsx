@@ -32,12 +32,11 @@ const NotFound: NextPage = () => {
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-2">
-          <Link href="/">
-            <a
-              className={`inline-flex h-11 items-center rounded-xl bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-surface-accentHover ${FOCUS_RING}`}
-            >
-              홈으로
-            </a>
+          <Link
+            href="/"
+            className={`inline-flex h-11 items-center rounded-xl bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-surface-accentHover ${FOCUS_RING}`}
+          >
+            홈으로
           </Link>
           <button
             type="button"
@@ -48,12 +47,11 @@ const NotFound: NextPage = () => {
           </button>
         </div>
 
-        <Link href="/guide">
-          <a
-            className={`mt-5 rounded text-[13px] text-surface-muted transition-colors hover:text-blueText ${FOCUS_RING}`}
-          >
-            GMOK 이용방법 보기 →
-          </a>
+        <Link
+          href="/guide"
+          className={`mt-5 rounded text-[13px] text-surface-muted transition-colors hover:text-blueText ${FOCUS_RING}`}
+        >
+          GMOK 이용방법 보기 →
         </Link>
       </main>
     </>

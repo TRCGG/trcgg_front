@@ -127,7 +127,7 @@ npx playwright install chromium
 
 ## 기술 스택
 
-- **Next.js 12** (Pages Router) · **React 18** · TypeScript
+- **Next.js 13** (Pages Router) · **React 18** · TypeScript
 - **TanStack Query v5** + **axios**
 - **PostHog** — 제품 분석. 이벤트 이름과 호출은 `src/utils/analytics.ts`에 모아 둡니다
 - **Tailwind CSS** — 색상 토큰은 `src/styles/colors.js` 한 곳에서 관리합니다

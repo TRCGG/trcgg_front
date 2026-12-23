@@ -54,10 +54,11 @@ const MyRecruitCard = ({ items, now }: { items: RecruitListItem[]; now: number }
           내 다음 모집{next.startDate && ` · ${untilLabel(next.startDate, now)}`}
         </div>
         <div className="flex flex-wrap items-center gap-x-2.5">
-          <Link href={`/recruits/${next.id}`}>
-            <a className="min-w-0 truncate text-[15px] font-bold text-surface-heading hover:underline">
-              {next.title}
-            </a>
+          <Link
+            href={`/recruits/${next.id}`}
+            className="min-w-0 truncate text-[15px] font-bold text-surface-heading hover:underline"
+          >
+            {next.title}
           </Link>
           <Seat item={next} />
         </div>
@@ -84,21 +85,22 @@ const MyRecruitCard = ({ items, now }: { items: RecruitListItem[]; now: number }
         <ul className="absolute right-0 top-full z-30 mt-2 w-[520px] max-w-full rounded-xl border border-surface-chipBorder bg-surface-card py-1.5 shadow-[0_16px_40px_theme(colors.black/0.5)]">
           {mine.map((item) => (
             <li key={item.id} className="border-b border-surface-rowLine last:border-b-0">
-              <Link href={`/recruits/${item.id}`}>
-                <a className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-[11px] text-[13px] transition-colors hover:bg-surface-hoverBg">
-                  <b className="w-24 shrink-0 tabular-nums text-surface-accentText">
-                    {item.startDate ? dayTimeLabel(item.startDate, now) : "모바시"}
-                  </b>
-                  <span className="min-w-0 truncate font-semibold text-surface-heading">
-                    {item.title}
+              <Link
+                href={`/recruits/${item.id}`}
+                className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-[11px] text-[13px] transition-colors hover:bg-surface-hoverBg"
+              >
+                <b className="w-24 shrink-0 tabular-nums text-surface-accentText">
+                  {item.startDate ? dayTimeLabel(item.startDate, now) : "모바시"}
+                </b>
+                <span className="min-w-0 truncate font-semibold text-surface-heading">
+                  {item.title}
+                </span>
+                <Seat item={item} />
+                {item.myTimeConflicts.length > 0 && (
+                  <span className="ml-auto">
+                    <OverlapBadge />
                   </span>
-                  <Seat item={item} />
-                  {item.myTimeConflicts.length > 0 && (
-                    <span className="ml-auto">
-                      <OverlapBadge />
-                    </span>
-                  )}
-                </a>
+                )}
               </Link>
             </li>
           ))}

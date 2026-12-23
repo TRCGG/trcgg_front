@@ -105,10 +105,11 @@ const ApplyBlocked = ({ title, description, linkLabel }: ApplyBlockedProps) => (
         {description}
       </p>
     </div>
-    <Link href={RIOT_LINK_PATH}>
-      <a className="inline-flex h-10 items-center rounded-lg bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-surface-accentHover">
-        {linkLabel}
-      </a>
+    <Link
+      href={RIOT_LINK_PATH}
+      className="inline-flex h-10 items-center rounded-lg bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-surface-accentHover"
+    >
+      {linkLabel}
     </Link>
   </div>
 );
@@ -262,10 +263,11 @@ const CompetitionApplyPage: NextPage = () => {
           <div className="flex h-[38px] items-center gap-2 rounded-lg border border-surface-chipBorder bg-surface-chip px-3">
             <span className="min-w-0 truncate text-sm text-primary1">{account?.riotId}</span>
             {!isEditing && (
-              <Link href={RIOT_LINK_PATH}>
-                <a className="ml-auto shrink-0 text-xs text-blueText hover:text-primary1">
-                  연동 변경
-                </a>
+              <Link
+                href={RIOT_LINK_PATH}
+                className="ml-auto shrink-0 text-xs text-blueText hover:text-primary1"
+              >
+                연동 변경
               </Link>
             )}
           </div>
@@ -512,8 +514,11 @@ const CompetitionApplyPage: NextPage = () => {
       </Head>
       <div className="mx-auto w-full md:max-w-[1080px]">
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
-          <Link href="/competitions">
-            <a className="self-start text-[13px] text-primary2 hover:text-primary1">← 대회 목록</a>
+          <Link
+            href="/competitions"
+            className="self-start text-[13px] text-primary2 hover:text-primary1"
+          >
+            ← 대회 목록
           </Link>
           <div>
             <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">

@@ -71,11 +71,11 @@ const RiotLinkPage = () => {
       </Head>
       <NoIndex />
       <main className="mt-10">
-        <Link href="/me">
-          <a className="mb-4 inline-flex items-center gap-1 rounded text-[13px] text-surface-muted transition-colors hover:text-surface-heading focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText">
-            <span aria-hidden="true">‹</span>
-            마이페이지
-          </a>
+        <Link
+          href="/me"
+          className="mb-4 inline-flex items-center gap-1 rounded text-[13px] text-surface-muted transition-colors hover:text-surface-heading focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
+        >
+          <span aria-hidden="true">‹</span>마이페이지
         </Link>
         {content}
       </main>

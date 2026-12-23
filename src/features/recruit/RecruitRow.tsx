@@ -82,10 +82,11 @@ const RecruitRow = ({ item }: { item: RecruitListItem }) => {
         <div className="flex items-center gap-1.5">
           <TypeTag>{typeLabel(item)}</TypeTag>
           {/* 링크 영역만 행 전체로 넓혀, 행 안의 툴팁이 링크에 갇히지 않게 한다. */}
-          <Link href={`/recruits/${item.id}`}>
-            <a className="ml-0.5 min-w-0 truncate rounded text-[15px] font-bold text-surface-heading after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-blueText">
-              {item.title}
-            </a>
+          <Link
+            href={`/recruits/${item.id}`}
+            className="ml-0.5 min-w-0 truncate rounded text-[15px] font-bold text-surface-heading after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-blueText"
+          >
+            {item.title}
           </Link>
           {item.prize && <PrizeIcon prize={item.prize} recruitType={item.recruitType} />}
         </div>

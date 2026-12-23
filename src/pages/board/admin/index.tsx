@@ -156,14 +156,13 @@ const AdminPostList = () => {
   );
 
   const renderTitle = (post: AdminPostListItem, className: string) => (
-    <Link href={`/board/admin/${post.id}`}>
-      <a
-        className={`${className} hover:underline ${
-          post.isPublished ? "text-board-title" : "text-landing-bodySecondary"
-        }`}
-      >
-        {post.title}
-      </a>
+    <Link
+      href={`/board/admin/${post.id}`}
+      className={`${className} hover:underline ${
+        post.isPublished ? "text-board-title" : "text-landing-bodySecondary"
+      }`}
+    >
+      {post.title}
     </Link>
   );
 
@@ -284,8 +283,8 @@ const AdminPostList = () => {
         <h1 className="text-[22px] font-bold tracking-[-0.4px] text-board-heading sm:text-[26px]">
           게시판 관리
         </h1>
-        <Link href={newPostHref}>
-          <a className={`${BTN_PRIMARY} px-[18px] py-[9px]`}>글쓰기</a>
+        <Link href={newPostHref} className={`${BTN_PRIMARY} px-[18px] py-[9px]`}>
+          글쓰기
         </Link>
       </div>
 

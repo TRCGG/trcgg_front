@@ -74,13 +74,9 @@ const UserRankItem = ({
       <div className="flex-1 min-w-0 relative group">
         <Link
           href={`/summoners/${encodeURIComponent(riotName)}/${encodeURIComponent(riotNameTag)}`}
-          passHref
+          className="block w-full truncate text-left text-sm font-medium text-primary1 transition-colors hover:text-surface-heading hover:underline hover:underline-offset-4"
         >
-          {/* 크롤러가 소환사 페이지를 따라가도록 실제 <a href>로 둔다. href는 passHref가 주입한다 */}
-          {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
-          <a className="block w-full truncate text-left text-sm font-medium text-primary1 transition-colors hover:text-surface-heading hover:underline hover:underline-offset-4">
-            {riotName}
-          </a>
+          {riotName}
         </Link>
         <div className="absolute bottom-full left-0 z-10 mb-2 hidden whitespace-nowrap px-3 py-1.5 text-[13px] group-hover:block rounded-lg border border-surface-toastBorder bg-surface-toast text-primary1 shadow-[0_8px_24px_theme(colors.black/0.45)]">
           <span>{riotName}</span>

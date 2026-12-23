@@ -46,14 +46,13 @@ const SubTabBar = ({ group, pathname, stuck, showSearch, onSearchClick }: Props)
             stuck ? "mr-2 w-auto opacity-100" : "pointer-events-none w-0 -translate-x-1 opacity-0"
           }`}
         >
-          <Link href="/">
-            <a
-              tabIndex={stuck ? undefined : -1}
-              aria-label="GMOK 홈"
-              className="flex shrink-0 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
-            >
-              <Wordmark className="h-3.5 text-surface-heading" />
-            </a>
+          <Link
+            href="/"
+            tabIndex={stuck ? undefined : -1}
+            aria-label="GMOK 홈"
+            className="flex shrink-0 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
+          >
+            <Wordmark className="h-3.5 text-surface-heading" />
           </Link>
           <span aria-hidden="true" className="mx-3 h-4 w-px bg-nav-fieldBorder" />
           <span className="whitespace-nowrap text-sm font-semibold text-surface-heading">
@@ -71,18 +70,18 @@ const SubTabBar = ({ group, pathname, stuck, showSearch, onSearchClick }: Props)
             {group.children.map((leaf) => {
               const active = isLeafActive(leaf, pathname);
               return (
-                <Link key={leaf.href} href={leaf.href}>
-                  <a
-                    ref={active ? activeRef : undefined}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blueText ${
-                      active
-                        ? "bg-nav-tabActive font-medium text-surface-heading"
-                        : "text-surface-subtle hover:bg-nav-tabHover hover:text-surface-heading"
-                    }`}
-                  >
-                    {leaf.label}
-                  </a>
+                <Link
+                  key={leaf.href}
+                  href={leaf.href}
+                  ref={active ? activeRef : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blueText ${
+                    active
+                      ? "bg-nav-tabActive font-medium text-surface-heading"
+                      : "text-surface-subtle hover:bg-nav-tabHover hover:text-surface-heading"
+                  }`}
+                >
+                  {leaf.label}
                 </Link>
               );
             })}
