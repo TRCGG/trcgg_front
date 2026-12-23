@@ -1,4 +1,4 @@
-import { expect, MOCK_USER, test } from "./fixtures";
+import { expect, MOCK_GUILD, MOCK_USER, path, test } from "./fixtures";
 
 test.describe("로그인한 클랜원", () => {
   test.use({ auth: "member" });
@@ -12,7 +12,12 @@ test.describe("로그인한 클랜원", () => {
   });
 
   test("일반 클랜원의 계정 메뉴에는 클랜 관리가 없다", async ({ page }) => {
+    // 클랜 상세는 역할을 받은 뒤에 요청한다. 그 전에는 매니저여도 클랜 관리가 없다
+    const guildLoaded = page.waitForResponse((res) =>
+      path(`/api/guilds/${MOCK_GUILD.id}`)(new URL(res.url()))
+    );
     await page.goto("/");
+    await guildLoaded;
     await page.getByRole("button", { name: MOCK_USER.global_name }).hover();
 
     await expect(page.getByRole("menuitem", { name: "로그아웃" })).toBeVisible();

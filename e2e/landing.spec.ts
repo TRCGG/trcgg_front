@@ -28,15 +28,15 @@ test.describe("랜딩 (비로그인)", () => {
   });
 
   test("통계 API가 실패하면 LIVE 통계만 빼고 화면은 그대로 보여 준다", async ({ page }) => {
-    await page.route(path("/api/statistics/overview"), (route) =>
-      route.fulfill({ status: 500, json: { title: "Internal Server Error", status: 500 } })
-    );
+    let requestCount = 0;
+    await page.route(path("/api/statistics/overview"), (route) => {
+      requestCount += 1;
+      return route.fulfill({ status: 500, json: { title: "Internal Server Error", status: 500 } });
+    });
 
-    const overviewFailed = page.waitForResponse(
-      (res) => new URL(res.url()).pathname === "/api/statistics/overview"
-    );
     await page.goto("/");
-    await overviewFailed;
+    // 5xx는 두 번 더 시도한다. 그동안은 불러오는 중이라 LIVE가 원래 없다
+    await expect.poll(() => requestCount, { timeout: 15_000 }).toBe(3);
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("LIVE", { exact: true })).toHaveCount(0);
