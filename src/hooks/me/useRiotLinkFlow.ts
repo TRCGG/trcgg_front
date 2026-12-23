@@ -59,6 +59,11 @@ const sameRiotId = (a: RiotIdInput, b: RiotIdInput) =>
   a.riotName.toLowerCase() === b.riotName.toLowerCase() &&
   a.riotTag.toLowerCase() === b.riotTag.toLowerCase();
 
+const splitRiotId = (text: string): RiotIdInput | null => {
+  const [name, tag, ...rest] = text.split("#").map((part) => part.trim());
+  return name && tag && rest.length === 0 ? { riotName: name, riotTag: tag } : null;
+};
+
 // 같은 계정을 다시 인증할 수도 있어, 이름이 같아도 인증 시각이 바뀌어야 이번 인증으로 연동된 것이다.
 const linkedByThisChallenge = (
   link: RiotLinkView | null,
@@ -102,18 +107,20 @@ const useRiotLinkFlow = (
 
   const find = () => {
     if (!canFind) return;
-    lookup.mutate(
-      { riotName: trimmedName, riotTag: trimmedTag },
-      {
-        onSuccess: (account) => setStep({ kind: "confirm", account }),
-        onError: (error) =>
-          setStep(
-            toApiError(error).status === 404
-              ? { kind: "find", fieldError: ACCOUNT_NOT_FOUND, error: null }
-              : { kind: "find", fieldError: null, error: riotLinkErrorMessage(error) }
-          ),
-      }
-    );
+    const typedInName = splitRiotId(riotName);
+    if (typedInName) {
+      setRiotName(typedInName.riotName);
+      setRiotTag(typedInName.riotTag);
+    }
+    lookup.mutate(typedInName ?? { riotName: trimmedName, riotTag: trimmedTag }, {
+      onSuccess: (account) => setStep({ kind: "confirm", account }),
+      onError: (error) =>
+        setStep(
+          toApiError(error).status === 404
+            ? { kind: "find", fieldError: ACCOUNT_NOT_FOUND, error: null }
+            : { kind: "find", fieldError: null, error: riotLinkErrorMessage(error) }
+        ),
+    });
   };
 
   const editName = (value: string) => {
@@ -128,10 +135,10 @@ const useRiotLinkFlow = (
 
   /** "이름#태그"면 두 칸으로 나눠 채우고 true를 돌려준다. */
   const fillRiotId = (text: string) => {
-    const [name, tag, ...rest] = text.split("#").map((part) => part.trim());
-    if (!name || !tag || rest.length > 0) return false;
-    editName(name);
-    editTag(tag);
+    const riotId = splitRiotId(text);
+    if (!riotId) return false;
+    editName(riotId.riotName);
+    editTag(riotId.riotTag);
     return true;
   };
 
