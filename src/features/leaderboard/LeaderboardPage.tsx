@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import AuthCheckError from "@/components/ui/AuthCheckError";
 import TextCard from "@/components/ui/TextCard";
 import useHydrated from "@/hooks/common/useHydrated";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -58,12 +59,12 @@ const formatRange = (days: string[]) => {
 type RankCard = {
   title: string;
   rows: LeaderboardRow[];
-  query: { isPending: boolean; isError: boolean };
+  query: { isPending: boolean; isLoadingError: boolean; refetch: () => void };
 };
 
 const LeaderboardPage = () => {
   const [position, setPosition] = useState<Position>("ALL");
-  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isAuthError, isLoadingGuilds } = usePageHeader();
   const q = useClanLeaderboard(guildId, position);
   // 정오 전에는 어제 정오 집계를 보고 있으므로 기간 끝도 어제다.
   // 정적 HTML에는 빌드한 날짜가 남으므로, 브라우저가 오늘 날짜를 알기 전에는 임시 날짜로 자리만 잡고 숨긴다.
@@ -179,7 +180,11 @@ const LeaderboardPage = () => {
     return (
       <div className="w-full md:max-w-[1080px] mx-auto">
         {pageHead}
-        <TextCard text={isLoggedIn ? "소속된 클랜이 없어요" : "로그인 후 이용할 수 있어요"} />
+        {isAuthError ? (
+          <AuthCheckError className="mt-14" />
+        ) : (
+          <TextCard text={isLoggedIn ? "소속된 클랜이 없어요" : "로그인 후 이용할 수 있어요"} />
+        )}
       </div>
     );
   }
@@ -199,7 +204,8 @@ const LeaderboardPage = () => {
         <ActivityHero
           activity={q.activity.data}
           isLoading={q.activity.isPending}
-          isError={q.activity.isError}
+          isError={q.activity.isLoadingError}
+          onRetry={q.activity.refetch}
           days={days}
           showsDates={isTodayKnown}
         />
@@ -210,7 +216,8 @@ const LeaderboardPage = () => {
         <HighlightCards
           highlights={q.highlights.data}
           isLoading={q.highlights.isPending}
-          isError={q.highlights.isError}
+          isError={q.highlights.isLoadingError}
+          onRetry={q.highlights.refetch}
         />
       </section>
 
@@ -228,7 +235,8 @@ const LeaderboardPage = () => {
               title={card.title}
               rows={card.rows}
               isLoading={card.query.isPending}
-              isError={card.query.isError}
+              isError={card.query.isLoadingError}
+              onRetry={card.query.refetch}
             />
           ))}
         </div>
@@ -243,7 +251,8 @@ const LeaderboardPage = () => {
               title={card.title}
               rows={card.rows}
               isLoading={card.query.isPending}
-              isError={card.query.isError}
+              isError={card.query.isLoadingError}
+              onRetry={card.query.refetch}
             />
           ))}
         </div>

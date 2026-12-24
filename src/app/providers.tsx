@@ -13,7 +13,7 @@ import DemoBanner from "@/features/demo/DemoBanner";
 import AnalyticsTracker from "@/features/analytics/AnalyticsTracker";
 import { GuildProvider } from "@/hooks/auth/GuildContext";
 import { createQueryClient } from "@/hooks/auth/sessionExpiry";
-import { isApiError } from "@/services/apiError";
+import { isRetryableError } from "@/services/apiError";
 
 // 자체 배경으로 화면을 꽉 채우고 푸터까지 직접 렌더링하는 페이지들.
 // 공용 좌우 여백과 공용 푸터를 모두 적용하지 않는다. `/`는 로그인 여부로 화면이 갈려 각자 붙인다.
@@ -29,8 +29,7 @@ const HEADERLESS_PAGES = ["/privacy", "/terms"];
  */
 const shouldRetry = (failureCount: number, error: unknown): boolean => {
   if (failureCount >= 2) return false;
-  if (!isApiError(error)) return false;
-  return error.status >= 500 || error.isNetworkError;
+  return isRetryableError(error);
 };
 
 const AppFrame = ({ children }: { children: ReactNode }) => {
@@ -56,7 +55,13 @@ const Providers = ({ children }: { children: ReactNode }) => {
         // 쓰기는 중복 실행이 부작용을 남길 수 있어 재시도하지 않는다.
         mutations: { retry: false },
       },
-      () => sessionToast.show("로그인이 만료되었습니다. 다시 로그인해 주세요.", { tone: "error" })
+      (isDraftKept) =>
+        sessionToast.show(
+          isDraftKept
+            ? "로그인이 만료되었습니다. 다시 로그인하면 작성하던 내용을 이어서 쓸 수 있습니다."
+            : "로그인이 만료되었습니다. 다시 로그인해 주세요.",
+          { tone: "error" }
+        )
     )
   );
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
+import parsePositiveInt from "@/utils/parsePositiveInt";
 import useQueryParams from "@/hooks/navigation/useQueryParams";
 import useShallowRouter from "@/hooks/navigation/useShallowRouter";
 import { currentPathWithQuery } from "@/utils/urlPath";
@@ -13,6 +14,9 @@ import {
   CompetitionBoardSkeleton,
   CompetitionStatsSkeleton,
 } from "@/features/competition/CompetitionSkeletons";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoginRequired from "@/components/ui/LoginRequired";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import TextCard from "@/components/ui/TextCard";
 import Modal, { SURFACE_PANEL_CLASS } from "@/components/modal/Modal";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
@@ -72,8 +76,7 @@ const CompetitionBoardPage = () => {
   const shallowRouter = useShallowRouter();
   const { params: query } = useQueryParams();
   const { params } = usePathParams("/competitions/[competitionId]");
-  const parsed = Number(params.competitionId);
-  const validId = Number.isFinite(parsed) ? parsed : null;
+  const validId = parsePositiveInt(params.competitionId);
 
   // 탭을 URL 쿼리로 승격 — 딥링크·새로고침·뒤로가기 대응. 잘못된 값은 roster로 폴백.
   const tabParam = query.get("tab");
@@ -105,6 +108,8 @@ const CompetitionBoardPage = () => {
     isMember,
     hasOwnGuild,
     isLoggedIn,
+    isAuthPending,
+    isAuthError,
     uploadNick,
     currentRole,
     canUploadReplay,
@@ -112,7 +117,12 @@ const CompetitionBoardPage = () => {
   } = usePageHeader();
   const isManager = canManageGuild(currentRole);
 
-  const { competition, isLoading: isLoadingDetail } = useCompetitionDetail(guildId, validId);
+  const {
+    competition,
+    isLoading: isLoadingDetail,
+    isLoadFailed: isDetailFailed,
+    refetch: refetchDetail,
+  } = useCompetitionDetail(guildId, validId);
 
   const enabled = !!guildId && validId !== null;
   // 탭을 옮길 때마다 다시 받지 않도록 네 소스를 함께 캐싱한다.
@@ -149,11 +159,12 @@ const CompetitionBoardPage = () => {
   const matches = matchesQuery.data ?? [];
   const standings = standingsQuery.data ?? null;
   const userStats = userStatsQuery.data ?? [];
-  const {
-    champions: championStats,
-    isPending: isPendingChampions,
-    isFetching: isFetchingChampions,
-  } = useCompetitionChampionStats(guildId, validId, championPosition, activeTab === "stats");
+  const championStatsQuery = useCompetitionChampionStats(
+    guildId,
+    validId,
+    championPosition,
+    activeTab === "stats"
+  );
   const currentWinner = teams.find((team) => team.isWinner) ?? null;
   const currentWinnerId = currentWinner?.id ?? null;
 
@@ -355,7 +366,23 @@ const CompetitionBoardPage = () => {
     </label>
   );
 
+  const tabQueries = {
+    roster: [teamsQuery],
+    matches: [teamsQuery, matchesQuery],
+    standing: [standingsQuery],
+    stats: [userStatsQuery],
+  }[activeTab];
+  const failedTabQueries = tabQueries.filter((tabQuery) => tabQuery.isLoadingError);
+
   const renderTab = () => {
+    if (failedTabQueries.length > 0) {
+      return (
+        <LoadErrorCard
+          message="내용을 불러오지 못했습니다."
+          onRetry={() => failedTabQueries.forEach((tabQuery) => tabQuery.refetch())}
+        />
+      );
+    }
     switch (activeTab) {
       case "matches":
         return (
@@ -383,10 +410,13 @@ const CompetitionBoardPage = () => {
         return (
           <BoardStatsTab
             users={userStats}
-            champions={championStats}
+            champions={championStatsQuery.champions}
             championPosition={championPosition}
             onChangeChampionPosition={setChampionPosition}
-            isFetchingChampions={isFetchingChampions || isPendingChampions}
+            isFetchingChampions={championStatsQuery.isFetching || championStatsQuery.isPending}
+            onRetryChampions={
+              championStatsQuery.isLoadingError ? championStatsQuery.refetch : undefined
+            }
             matchCounts={competition ?? null}
           />
         );
@@ -396,12 +426,16 @@ const CompetitionBoardPage = () => {
   };
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <CompetitionBoardSkeleton />;
+    if (isAuthPending || isLoadingGuilds) return <CompetitionBoardSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
+    if (!isLoggedIn) return <LoginRequired />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
     if (isLoadingDetail) return <CompetitionBoardSkeleton />;
+    if (isDetailFailed) {
+      return <LoadErrorCard message="대회 정보를 불러오지 못했습니다." onRetry={refetchDetail} />;
+    }
     if (!competition) return <TextCard text="대회를 찾을 수 없습니다" />;
 
     return (
@@ -499,7 +533,7 @@ const CompetitionBoardPage = () => {
         panelClassName={SURFACE_PANEL_CLASS}
         animated
       >
-        <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
+        <div className="flex w-[min(300px,calc(100vw-64px))] flex-col gap-3 text-left sm:w-[380px]">
           <h2 className="text-base font-semibold text-redText">이 경기를 삭제할까요?</h2>
           <p className="text-[13px] leading-relaxed text-primary2">
             <span className="text-primary1">
@@ -541,7 +575,7 @@ const CompetitionBoardPage = () => {
         panelClassName={SURFACE_PANEL_CLASS}
         animated
       >
-        <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[400px]">
+        <div className="flex w-[min(300px,calc(100vw-64px))] flex-col gap-3 text-left sm:w-[400px]">
           <h2 className="text-base font-semibold text-primary1">경기 팀 배정</h2>
           <p className="text-xs leading-relaxed text-primary2">
             진영별로 대회 팀을 지정합니다. 한쪽만 팀인 경기(용병전)는 저장되지만 순위표에는 집계되지
@@ -623,7 +657,7 @@ const CompetitionBoardPage = () => {
         panelClassName={SURFACE_PANEL_CLASS}
         animated
       >
-        <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
+        <div className="flex w-[min(300px,calc(100vw-64px))] flex-col gap-3 text-left sm:w-[380px]">
           <h2 className="text-base font-semibold text-primary1">대회 수정</h2>
           <label className="flex flex-col gap-1.5" htmlFor="edit-competition-name">
             <span className="text-xs text-primary2">대회 제목</span>
@@ -718,7 +752,7 @@ const CompetitionBoardPage = () => {
         panelClassName={SURFACE_PANEL_CLASS}
         animated
       >
-        <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
+        <div className="flex w-[min(300px,calc(100vw-64px))] flex-col gap-3 text-left sm:w-[380px]">
           <h2 className="text-base font-semibold text-primary1">대회를 종료할까요?</h2>
           <p className="text-[13px] leading-relaxed text-primary2">
             최종 순위가 확정되고 로스터·경기 편집이 잠깁니다. 운영진이 진행중으로 되돌리면 다시
@@ -752,9 +786,9 @@ const CompetitionBoardPage = () => {
         panelClassName={SURFACE_PANEL_CLASS}
         animated
       >
-        <div className="flex w-[300px] flex-col gap-3 text-left sm:w-[380px]">
+        <div className="flex w-[min(300px,calc(100vw-64px))] flex-col gap-3 text-left sm:w-[380px]">
           <h2 className="text-base font-semibold text-redText">대회를 삭제할까요?</h2>
-          <p className="text-[13px] leading-relaxed text-primary2">
+          <p className="break-words text-[13px] leading-relaxed text-primary2">
             대회에 속한 경기까지 함께 삭제됩니다. 되돌릴 수 없습니다. 확인을 위해 대회명{" "}
             <span className="text-primary1">{competition?.name}</span>을 그대로 입력해 주세요.
           </p>
@@ -762,6 +796,7 @@ const CompetitionBoardPage = () => {
             value={confirmName}
             onChange={(e) => setConfirmName(e.target.value)}
             placeholder={competition?.name ?? ""}
+            aria-label="삭제할 대회 이름 확인"
             className="h-10 rounded-xl border border-surface-cardBorder bg-surface-card px-3 text-base text-primary1 outline-none md:text-sm focus:border-redLighten"
           />
           <div className="mt-1 flex items-center gap-2">

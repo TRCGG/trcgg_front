@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LoadError from "@/components/ui/LoadError";
 import { Fragment } from "react";
 import ChampIcon from "@/features/h2h/ChampIcon";
 import { LeaderboardChampion } from "@/data/types/leaderboard";
@@ -17,6 +18,7 @@ interface Props {
   rows: LeaderboardRow[];
   isLoading: boolean;
   isError: boolean;
+  onRetry: () => void;
 }
 
 const summonerHref = (riotName: string, riotNameTag: string) =>
@@ -50,7 +52,7 @@ const RowTitle = ({ row, highlighted }: { row: LeaderboardRow; highlighted: bool
   );
 };
 
-const LeaderboardCard = ({ title, rows, isLoading, isError }: Props) => {
+const LeaderboardCard = ({ title, rows, isLoading, isError, onRetry }: Props) => {
   const body = (() => {
     if (isLoading) {
       return Array.from({ length: 5 }, (_, i) => (
@@ -61,7 +63,7 @@ const LeaderboardCard = ({ title, rows, isLoading, isError }: Props) => {
       ));
     }
     if (isError) {
-      return <p className="py-8 text-center text-sm text-redText">불러오지 못했어요</p>;
+      return <LoadError message="순위를 불러오지 못했어요" onRetry={onRetry} />;
     }
     if (rows.length === 0) {
       return (

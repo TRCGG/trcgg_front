@@ -9,6 +9,8 @@ const usePublicGuilds = () => {
   const { data, isLoading } = useQuery<PublicGuild[]>({
     queryKey: ["publicGuilds"],
     queryFn: () => getPublicGuilds(),
+    // useGuildManagement와 같은 이유로, 실패한 조회를 화면이 바뀔 때마다 다시 하지 않는다.
+    retryOnMount: false,
     staleTime: STALE_TIME.MINUTES_5,
     refetchOnWindowFocus: false,
   });

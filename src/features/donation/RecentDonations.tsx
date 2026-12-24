@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import useRecentDonations from "@/hooks/donation/useRecentDonations";
+import LoadError from "@/components/ui/LoadError";
 import { RecentSkeleton } from "@/features/donation/DonationSkeleton";
 import {
   formatAbsoluteTime,
@@ -16,12 +17,13 @@ const SectionMessage = ({ children }: { children: string }) => (
 );
 
 const RecentDonations = () => {
-  const { donations, isLoading, isError } = useRecentDonations();
+  const { donations, isLoading, isLoadingError, refetch } = useRecentDonations();
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
 
   const renderBody = () => {
     if (isLoading) return <RecentSkeleton />;
-    if (isError) return <SectionMessage>최근 후원을 불러오지 못했습니다.</SectionMessage>;
+    if (isLoadingError)
+      return <LoadError message="최근 후원을 불러오지 못했습니다." onRetry={refetch} />;
     if (donations.length === 0)
       return <SectionMessage>최근 한 달간 승인된 후원이 없습니다.</SectionMessage>;
     return (

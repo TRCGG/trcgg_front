@@ -1,11 +1,20 @@
 import Link from "next/link";
 
 import Wordmark from "@/components/ui/Wordmark";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { legalUrlTransform, remarkHeadingIds } from "@/utils/markdown";
 
 const REMARK_PLUGINS = [remarkGfm, remarkHeadingIds];
+
+const COMPONENTS: Components = {
+  // 표가 휴대폰보다 넓으면 페이지 전체가 아니라 표만 옆으로 넘긴다.
+  table: ({ children }) => (
+    <div className="overflow-x-auto">
+      <table>{children}</table>
+    </div>
+  ),
+};
 
 interface LegalDocumentProps {
   markdown: string;
@@ -17,7 +26,11 @@ const LegalDocument = ({ markdown }: LegalDocumentProps) => (
       <Wordmark title="GMOK" className="h-4 text-surface-heading" />
     </Link>
     <article className="legal-doc">
-      <ReactMarkdown remarkPlugins={REMARK_PLUGINS} urlTransform={legalUrlTransform}>
+      <ReactMarkdown
+        remarkPlugins={REMARK_PLUGINS}
+        urlTransform={legalUrlTransform}
+        components={COMPONENTS}
+      >
         {markdown}
       </ReactMarkdown>
     </article>

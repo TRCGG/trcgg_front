@@ -2,9 +2,11 @@
 
 import React, { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
+import AuthCheckError from "@/components/ui/AuthCheckError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import Toast from "@/components/ui/Toast";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import useLeaveWarning, { UPLOADING_MESSAGE } from "@/hooks/common/useLeaveWarning";
 import useToastMessage from "@/hooks/common/useToastMessage";
 import { isApiError } from "@/services/apiError";
 import { uploadReplays, getReplayList, deleteReplay } from "@/services/replay";
@@ -25,6 +27,7 @@ import {
   UploadUnit,
   buildUploadBatches,
   classifyIncoming,
+  duplicateNotice,
   uploadErrorMessage,
 } from "@/utils/replayUpload";
 import { STALE_TIME } from "@/constants/staleTime";
@@ -51,6 +54,7 @@ const ReplayPage = () => {
   const [uploadResult, setUploadResult] = useState<ReplayUploadData | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [excluded, setExcluded] = useState<ExcludedFile[]>([]);
+  const [duplicates, setDuplicates] = useState<string[]>([]);
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(
     null
   );
@@ -60,12 +64,14 @@ const ReplayPage = () => {
     guildId,
     isLoggedIn,
     isAuthPending,
+    isAuthError,
     isLoadingGuilds,
     isMember,
     hasOwnGuild,
     uploadNick,
     currentRole,
   } = usePageHeader();
+  useLeaveWarning(isUploading, UPLOADING_MESSAGE);
   const isGatePending = isAuthPending || (isLoggedIn && isLoadingGuilds);
   const canDeleteReplay = hasMinRole(currentRole, "userUploader");
   const [confirmingCode, setConfirmingCode] = useState<string | null>(null);
@@ -92,8 +98,9 @@ const ReplayPage = () => {
     (incoming: FileList | null) => {
       if (!incoming) return;
       const taken = new Set([...files.map((f) => f.name), ...excluded.map((e) => e.name)]);
-      const { valid, excluded: rejected } = classifyIncoming(incoming, taken);
+      const { valid, excluded: rejected, duplicates: skipped } = classifyIncoming(incoming, taken);
 
+      setDuplicates(skipped);
       if (valid.length > 0) {
         setFiles((prev) => [...prev, ...valid]);
         setUploadResult(null);
@@ -107,6 +114,7 @@ const ReplayPage = () => {
   const clearFiles = () => {
     setFiles([]);
     setExcluded([]);
+    setDuplicates([]);
   };
 
   const removeFile = (index: number) => {
@@ -152,6 +160,7 @@ const ReplayPage = () => {
     setIsUploading(true);
     setUploadResult(null);
     setUploadError(null);
+    setDuplicates([]);
     const total = files.length;
     setUploadProgress({ done: 0, total });
 
@@ -215,6 +224,7 @@ const ReplayPage = () => {
         </div>
       );
     }
+    if (isAuthError) return <AuthCheckError />;
     if (!isLoggedIn) {
       return (
         <GateCard message="로그인 후 이용해 주세요.">
@@ -244,6 +254,12 @@ const ReplayPage = () => {
             onRemoveExcluded={removeExcluded}
             onClear={clearFiles}
           />
+        )}
+
+        {duplicates.length > 0 && (
+          <p role="status" className="break-words text-[13px] leading-relaxed text-yellow">
+            {duplicateNotice(duplicates)}
+          </p>
         )}
 
         {files.length > 0 && (

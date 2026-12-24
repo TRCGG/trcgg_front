@@ -130,6 +130,7 @@ const RosterPool = ({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="소환사명 검색"
+          aria-label="소환사명 검색"
           className="h-[30px] w-[190px] rounded-xl border border-surface-cardBorder bg-surface-card px-2.5 text-base text-primary1 outline-none md:text-xs"
         />
         <div className="flex flex-wrap gap-1">

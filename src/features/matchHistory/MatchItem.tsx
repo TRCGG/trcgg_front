@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import MatchDetail from "@/features/matchHistory/MatchDetail";
 import { GameParticipant, RecentGameRecord } from "@/data/types/record";
 import { useQuery } from "@tanstack/react-query";
+import LoadError from "@/components/ui/LoadError";
 import { getGameRecords } from "@/services/record";
 import { formatTimeAgo } from "@/utils/parseTime";
 import SpriteImage from "@/components/ui/SpriteImage";
@@ -33,7 +34,12 @@ const MatchItem = ({ matchData, besideSidebar = false }: Props) => {
   const { guildId: selectedGuildId } = useGuildContext();
   const guildId = selectedGuildId || undefined;
 
-  const { data: gameData, isLoading: isLoadingGameData } = useQuery<GameParticipant[]>({
+  const {
+    data: gameData,
+    isLoading: isLoadingGameData,
+    isLoadingError: isGameDataError,
+    refetch: refetchGameData,
+  } = useQuery<GameParticipant[]>({
     queryKey: ["gameData", matchData.gameId, guildId],
     queryFn: () => getGameRecords(matchData.gameId, guildId),
     staleTime: STALE_TIME.MINUTES_3,
@@ -324,6 +330,9 @@ const MatchItem = ({ matchData, besideSidebar = false }: Props) => {
       >
         <div className="min-h-0 overflow-hidden">
           {isLoadingGameData && <MatchDetailSkeleton besideSidebar={besideSidebar} />}
+          {isGameDataError && (
+            <LoadError message="경기 상세를 불러오지 못했습니다." onRetry={refetchGameData} />
+          )}
           {!isLoadingGameData && detailData && (
             <div className="flex w-full min-w-0 animate-fadeIn flex-col pt-1.5 motion-reduce:animate-none">
               <MatchDetail

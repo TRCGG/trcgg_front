@@ -3,6 +3,7 @@ import { useGuildContext } from "@/hooks/auth/GuildContext";
 import usePathParams from "@/hooks/navigation/usePathParams";
 import useQueryParams from "@/hooks/navigation/useQueryParams";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import parsePositiveInt from "@/utils/parsePositiveInt";
 
 /** 주소의 모집 번호를 읽고, 공유 링크에 실린 클랜이 내 클랜이면 그 클랜으로 바꾼다. */
 const useRecruitRoute = () => {
@@ -22,8 +23,7 @@ const useRecruitRoute = () => {
     if (isMyGuild) resolveGuildId(linkedGuild);
   }, [linkedGuild, isLoadingGuilds, isMyGuild, resolveGuildId]);
 
-  const id = Number(params.recruitId);
-  const recruitId = Number.isInteger(id) && id > 0 ? id : null;
+  const recruitId = parsePositiveInt(params.recruitId);
   return { guildId: memberGuildId, recruitId, isInvalidId: isReady && recruitId === null };
 };
 

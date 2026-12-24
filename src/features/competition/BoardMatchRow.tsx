@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import LoadError from "@/components/ui/LoadError";
 import { GameParticipant } from "@/data/types/record";
 import { getGameRecords } from "@/services/record";
 import { CompetitionMatchTeamItem } from "@/data/types/competition";
@@ -49,7 +50,7 @@ const BoardMatchRow = ({
   const [isOpen, setOpen] = useState(false);
   const toggleOpen = () => setOpen((prev) => !prev);
 
-  const { data, isLoading } = useQuery<GameParticipant[]>({
+  const { data, isLoading, isLoadingError, refetch } = useQuery<GameParticipant[]>({
     queryKey: ["gameData", match.customMatchId, guildId],
     queryFn: () => getGameRecords(match.customMatchId, guildId),
     staleTime: STALE_TIME.MINUTES_3,
@@ -215,6 +216,9 @@ const BoardMatchRow = ({
       </div>
 
       {isOpen && isLoading && <MatchDetailSkeleton />}
+      {isOpen && isLoadingError && (
+        <LoadError message="경기 상세를 불러오지 못했습니다." onRetry={refetch} />
+      )}
 
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${

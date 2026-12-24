@@ -49,7 +49,8 @@ const useRecruitSchedules = (guildId: string) => {
   return {
     schedules: query.data ?? [],
     isLoading: query.isLoading,
-    isError: query.isError,
+    isLoadingError: query.isLoadingError,
+    refetch: query.refetch,
     save,
     toggle,
     remove,

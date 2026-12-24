@@ -9,7 +9,7 @@ import { STALE_TIME } from "@/constants/staleTime";
  * @param playerCode 대시보드 응답의 member.playerCode
  */
 const usePlayerCompetitions = (guildId: string, playerCode: string | null, enabled = true) => {
-  const { data, isError, isLoading } = useQuery<PlayerCompetitionItem[]>({
+  const { data, isLoadingError, isLoading, refetch } = useQuery<PlayerCompetitionItem[]>({
     queryKey: ["playerCompetitions", guildId, playerCode],
     queryFn: () => getPlayerCompetitions(guildId, playerCode as string),
     enabled: enabled && !!guildId && !!playerCode,
@@ -18,8 +18,9 @@ const usePlayerCompetitions = (guildId: string, playerCode: string | null, enabl
 
   return {
     competitions: data ?? [],
-    isError,
+    isLoadingError,
     isLoading,
+    refetch,
   };
 };
 

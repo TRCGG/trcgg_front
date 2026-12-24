@@ -15,7 +15,7 @@ import useUserSearchQuery from "@/hooks/searchUserList/useUserSearchQuery";
 import LoadError from "@/components/ui/LoadError";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import { withHash, parseRiotId } from "@/features/clanManage/riot";
-import { toApiError } from "@/services/apiError";
+import { linkErrorMessage, REMOVE_ERROR_MESSAGE } from "@/features/clanManage/subAccountErrors";
 import { STALE_TIME } from "@/constants/staleTime";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import Toast from "@/components/ui/Toast";
@@ -39,21 +39,6 @@ const SEGMENTS: { key: MainSegment; label: string }[] = [
   { key: "all", label: "전체" },
   { key: "withAlts", label: "부계정 보유" },
 ];
-
-/**
- * 부계정 연결 실패 문구. 백엔드 detail이 영문이라 그대로 노출하지 않는다.
- * account-in-competition은 메시지 끝에 대회명 목록이 붙어 오므로 살려서 보여준다.
- */
-const linkErrorMessage = (error: unknown): string => {
-  const res = toApiError(error);
-  if (res.errorType === "account-in-competition") {
-    const names = res.message.split("cancel it first:")[1]?.trim();
-    return names
-      ? `진행 중인 대회에 신청·편성이 남아 있어 연결할 수 없습니다 (${names}). 해당 대회의 신청을 먼저 취소해주세요.`
-      : "진행 중인 대회에 신청·편성이 남아 있어 연결할 수 없습니다. 해당 대회의 신청을 먼저 취소해주세요.";
-  }
-  return res.message || "부계정 연결에 실패했습니다. 잠시 후 다시 시도해주세요.";
-};
 
 const DetailSkeleton = () => (
   <div aria-busy="true" aria-label="부계정 불러오는 중">
@@ -223,10 +208,8 @@ const ClanSubAccountsPage = () => {
           onClick: () => undoRemove(alt),
         },
       });
-    } catch (err) {
-      setErrorMsg(
-        toApiError(err).message || "부계정 연결 해제에 실패했습니다. 잠시 후 다시 시도해주세요."
-      );
+    } catch {
+      setErrorMsg(REMOVE_ERROR_MESSAGE);
     }
     setRemovingKey(null);
   };

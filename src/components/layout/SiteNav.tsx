@@ -21,7 +21,7 @@ const isActive = (pathname: string, href: string) =>
 /** 서비스 소개·이용방법·FAQ·게시판이 함께 쓰는 상단 내비게이션. */
 const SiteNav = () => {
   const pathname = useRoutePath();
-  const { username, isAuthPending } = useGuildManagement();
+  const { username, isAuthPending, isAuthError } = useGuildManagement();
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-transparent backdrop-blur-md">
@@ -57,7 +57,7 @@ const SiteNav = () => {
           </div>
           <div className="relative shrink-0">
             <DiscordLoginButton onClick={startDiscordLogin} username={username} />
-            {!isAuthPending && !username && <LoginHintBubble />}
+            {!isAuthPending && !isAuthError && !username && <LoginHintBubble />}
           </div>
         </div>
       </div>

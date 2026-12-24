@@ -7,7 +7,9 @@ const RANKING_LIMIT = 10;
 
 /** month가 null이면(아직 현재 달을 모름) 요청하지 않는다. */
 const useDonationRanking = (month: string | null) => {
-  const { data, isLoading, isError, isPlaceholderData } = useQuery<DonationRankingItem[]>({
+  const { data, isLoading, isLoadingError, isPlaceholderData, refetch } = useQuery<
+    DonationRankingItem[]
+  >({
     queryKey: ["donation", "ranking", month],
     queryFn: () => getDonationRanking(month ?? "", RANKING_LIMIT),
     enabled: !!month,
@@ -16,7 +18,7 @@ const useDonationRanking = (month: string | null) => {
     placeholderData: keepPreviousData,
   });
 
-  return { ranking: data ?? [], isLoading, isError, isPlaceholderData };
+  return { ranking: data ?? [], isLoading, isLoadingError, isPlaceholderData, refetch };
 };
 
 export default useDonationRanking;

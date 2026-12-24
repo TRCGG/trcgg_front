@@ -3,7 +3,7 @@ import { AdminPostListItem, PostListQuery, PostPage } from "@/data/types/post";
 import { getAdminPosts } from "@/services/post";
 
 const useAdminPostList = (query: PostListQuery, enabled: boolean) => {
-  const { data, isError, isLoading, isFetching, isPlaceholderData } = useQuery<
+  const { data, isLoadingError, isLoading, isFetching, isPlaceholderData, refetch } = useQuery<
     PostPage<AdminPostListItem>
   >({
     queryKey: ["adminPost", "list", query],
@@ -16,10 +16,11 @@ const useAdminPostList = (query: PostListQuery, enabled: boolean) => {
     posts: data?.items ?? [],
     totalCount: data?.totalCount ?? 0,
     totalPages: data?.totalPages ?? 0,
-    isError,
+    isLoadingError,
     isLoading,
     isFetching,
     isPlaceholderData,
+    refetch,
   };
 };
 

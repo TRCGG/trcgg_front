@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode, useState } from "react";
+import AuthCheckError from "@/components/ui/AuthCheckError";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import { useTournamentCodes } from "@/hooks/tournament/useTournamentCodes";
 import { canManageGuild } from "@/data/types/guildMember";
@@ -26,13 +27,14 @@ const Panel = ({ title, aside, children }: PanelProps) => (
 );
 
 const TournamentCodesPage = () => {
-  const { guildId, isLoggedIn, isMember, currentRole } = usePageHeader();
+  const { guildId, isLoggedIn, isMember, currentRole, isAuthError } = usePageHeader();
   const canIssue = isLoggedIn && isMember && canManageGuild(currentRole);
   // 운영진이 아니면 임시 길드 ID로 발급하고, 목록 API는 세션이 필요해 이번에 발급한 코드만 보여 준다.
   const [publicCodes, setPublicCodes] = useState<TournamentCode[]>([]);
   const guildCodes = useTournamentCodes(guildId, canIssue);
   const codes = canIssue ? (guildCodes.data ?? []) : publicCodes;
 
+  const hasList = !canIssue || guildCodes.data !== undefined;
   const pendingCount = codes.filter((code) => code.status === "PENDING").length;
   const completedCount = codes.filter((code) => code.status === "COMPLETED").length;
 
@@ -51,25 +53,33 @@ const TournamentCodesPage = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.6fr]">
-          <Panel title="새 코드 발급">
-            {canIssue ? (
-              <TournamentCodeIssuePanel guildId={guildId} />
-            ) : (
-              <TournamentCodeIssuePanel
-                guildId={PUBLIC_CODE_ISSUE_GUILD_ID}
-                onIssued={handlePublicCodesIssued}
+        {isAuthError ? (
+          <AuthCheckError />
+        ) : (
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.6fr]">
+            <Panel title="새 코드 발급">
+              {canIssue ? (
+                <TournamentCodeIssuePanel guildId={guildId} />
+              ) : (
+                <TournamentCodeIssuePanel
+                  guildId={PUBLIC_CODE_ISSUE_GUILD_ID}
+                  onIssued={handlePublicCodesIssued}
+                />
+              )}
+            </Panel>
+            <Panel
+              title="발급한 코드"
+              aside={hasList && `대기 ${pendingCount} · 완료 ${completedCount}`}
+            >
+              <TournamentCodeList
+                codes={codes}
+                isLoading={canIssue && guildCodes.isLoading}
+                isError={canIssue && guildCodes.isLoadingError}
+                onRetry={guildCodes.refetch}
               />
-            )}
-          </Panel>
-          <Panel title="발급한 코드" aside={`대기 ${pendingCount} · 완료 ${completedCount}`}>
-            <TournamentCodeList
-              codes={codes}
-              isLoading={canIssue && guildCodes.isLoading}
-              isError={canIssue && guildCodes.isError}
-            />
-          </Panel>
-        </div>
+            </Panel>
+          </div>
+        )}
       </main>
     </div>
   );

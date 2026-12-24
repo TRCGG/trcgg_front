@@ -1,12 +1,15 @@
 import { render, screen } from "@testing-library/react";
+import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import RecruitGate from "./RecruitGate";
 
 jest.mock("@/hooks/common/usePageHeader");
+jest.mock("@/hooks/auth/useGuildManagement");
 
 const MEMBER = {
   isLoggedIn: true,
   isAuthPending: false,
+  isAuthError: false,
   isLoadingGuilds: false,
   hasOwnGuild: true,
   isMember: true,
@@ -40,4 +43,19 @@ it.each([
 ])("%o이면 안내하지 않고 기다린다", (state) => {
   renderGate(state);
   expect(screen.getByLabelText("불러오는 중")).toBeInTheDocument();
+});
+
+it("로그인 확인이 실패하면 로그인하라고 하지 않고 다시 확인하게 한다", () => {
+  const retryAuth = jest.fn();
+  jest
+    .mocked(useGuildManagement)
+    .mockReturnValue({ isLoggedIn: false, retryAuth } as unknown as ReturnType<
+      typeof useGuildManagement
+    >);
+  renderGate({ isLoggedIn: false, isAuthError: true });
+
+  expect(screen.getByRole("alert")).toHaveTextContent("로그인 상태를 확인하지 못했습니다");
+  expect(screen.queryByText("로그인 후 이용해 주세요")).not.toBeInTheDocument();
+  screen.getByRole("button", { name: "다시 시도" }).click();
+  expect(retryAuth).toHaveBeenCalledTimes(1);
 });

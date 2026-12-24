@@ -67,7 +67,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
         crossOrigin="anonymous"
       />
     </head>
-    <body className="min-w-[360px]">
+    <body className="min-w-[320px]">
       <StyledJsxRegistry>
         <Providers>{children}</Providers>
       </StyledJsxRegistry>

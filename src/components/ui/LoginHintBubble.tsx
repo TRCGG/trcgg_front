@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { LOGIN_HINT_DISMISSED_KEY, RETURNING_USER_KEY } from "@/constants/authHint";
-
-const readFlag = (storage: Storage, key: string) => {
-  try {
-    return storage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-};
+import { readLocal, readSession } from "@/utils/browserStorage";
 
 /** 예전에 로그인했던 방문자에게 로그인 버튼을 가리키는 말풍선. 로그인 버튼 감싸는 relative 요소 안에 둔다. */
 const LoginHintBubble = () => {
@@ -17,8 +10,7 @@ const LoginHintBubble = () => {
   // 저장소는 브라우저에만 있어 마운트 후 읽는다.
   useEffect(() => {
     setVisible(
-      readFlag(localStorage, RETURNING_USER_KEY) &&
-        !readFlag(sessionStorage, LOGIN_HINT_DISMISSED_KEY)
+      readLocal(RETURNING_USER_KEY) === "1" && readSession(LOGIN_HINT_DISMISSED_KEY) !== "1"
     );
   }, []);
 

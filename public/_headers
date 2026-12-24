@@ -1,2 +1,6 @@
 /_next/static/*
   cache-control: public,max-age=31536000,immutable
+
+/*
+  content-security-policy: frame-ancestors 'none'
+  x-frame-options: DENY

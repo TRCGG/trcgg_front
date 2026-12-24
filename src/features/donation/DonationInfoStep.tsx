@@ -92,7 +92,9 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
               inputMode="numeric"
               // eslint-disable-next-line jsx-a11y/no-autofocus -- '직접 입력'을 누른 직후 바로 입력하게 한다
               autoFocus
-              value={values.amount ? values.amount.toLocaleString("ko-KR") : ""}
+              value={
+                values.amountText || (values.amount ? values.amount.toLocaleString("ko-KR") : "")
+              }
               onChange={(e) => flow.changeCustomAmount(e.target.value)}
               placeholder="금액 입력"
               className="min-w-0 flex-1 border-none bg-transparent text-[17px] font-bold text-donation-heading outline-none placeholder:text-donation-placeholder"
@@ -129,7 +131,7 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
           value={values.message}
           onChange={(e) => flow.changeMessage(e.target.value)}
           placeholder="응원의 한마디를 남겨 주세요"
-          className={`${FIELD} resize-none border-donation-fieldBorder py-3 text-[14.5px] leading-[1.6]`}
+          className={`${FIELD} resize-none border-donation-fieldBorder py-3 text-base leading-[1.6] md:text-[14.5px]`}
         />
       </label>
 
@@ -180,7 +182,7 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
             value={values.displayName}
             onChange={(e) => flow.changeDisplayName(e.target.value)}
             placeholder="랭킹과 최근 후원에 보일 이름"
-            className={`${FIELD} h-[46px] text-[15px] ${borderClass(!!errors.displayName)}`}
+            className={`${FIELD} h-[46px] text-base md:text-[15px] ${borderClass(!!errors.displayName)}`}
           />
         )}
         {errors.displayName && (
@@ -210,7 +212,7 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
             value={values.depositorName}
             onChange={(e) => flow.changeDepositorName(e.target.value)}
             placeholder="송금할 때 쓰는 이름"
-            className={`${FIELD} h-[46px] text-[15px] ${borderClass(!!errors.depositorName)}`}
+            className={`${FIELD} h-[46px] text-base md:text-[15px] ${borderClass(!!errors.depositorName)}`}
           />
         </label>
         {errors.depositorName && (
@@ -219,6 +221,12 @@ const DonationInfoStep = ({ flow }: { flow: DonationFlow }) => {
           </div>
         )}
       </div>
+
+      {flow.submitError && (
+        <div role="alert" className={`mb-3 ${ERROR_TEXT}`}>
+          {flow.submitError}
+        </div>
+      )}
 
       <button
         type="button"

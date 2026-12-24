@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { readLocal, writeLocal } from "@/utils/browserStorage";
 
 interface GuildState {
   /** Base64 인코딩된 선택 길드 ID */
@@ -23,12 +24,12 @@ export const GuildProvider = ({ children }: { children: ReactNode }) => {
 
   // localStorage를 렌더 중 읽으면 SSR에서 터지므로 마운트 후 복원한다.
   useEffect(() => {
-    const saved = localStorage.getItem("guildId");
+    const saved = readLocal("guildId");
     if (saved) setGuildIdState(saved);
   }, []);
 
   const setGuildId = useCallback((encodedGuildId: string) => {
-    localStorage.setItem("guildId", encodedGuildId);
+    writeLocal("guildId", encodedGuildId);
     setGuildIdState(encodedGuildId);
   }, []);
 

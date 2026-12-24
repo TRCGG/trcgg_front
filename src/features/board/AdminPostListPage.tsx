@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Checkbox from "@/components/ui/Checkbox";
+import LoadError from "@/components/ui/LoadError";
 import { PostListSkeleton } from "@/features/board/BoardSkeletons";
 import { AdminPostListItem, POST_CATEGORY_LABEL } from "@/data/types/post";
 import useQueryParams from "@/hooks/navigation/useQueryParams";
@@ -50,10 +51,11 @@ const AdminPostList = () => {
   const ordered = tab !== "all" && usesSortOrder(tab);
   const pageSize = ordered ? ADMIN_ORDERED_PAGE_SIZE : BOARD_PAGE_SIZE;
 
-  const { posts, totalCount, totalPages, isLoading, isPlaceholderData, isError } = useAdminPostList(
-    { category: tab === "all" ? undefined : tab, page, limit: pageSize },
-    isReady && isSiteAdmin
-  );
+  const { posts, totalCount, totalPages, isLoading, isPlaceholderData, isLoadingError, refetch } =
+    useAdminPostList(
+      { category: tab === "all" ? undefined : tab, page, limit: pageSize },
+      isReady && isSiteAdmin
+    );
   const { bulkPublish, bulkRemove, move } = usePostMutations();
 
   const [checked, setChecked] = useState<Set<number>>(new Set());
@@ -400,9 +402,14 @@ const AdminPostList = () => {
             </thead>
             <tbody>{posts.map(renderRow)}</tbody>
           </table>
-          {(isError || posts.length === 0) && (
+          {isLoadingError && (
+            <div className="border-b border-board-rowLine">
+              <LoadError message="글을 불러오지 못했습니다." onRetry={refetch} />
+            </div>
+          )}
+          {!isLoadingError && posts.length === 0 && (
             <div className="border-b border-board-rowLine py-[52px] text-center text-sm text-board-meta">
-              {isError ? "글을 불러오지 못했습니다." : "등록된 글이 없습니다."}
+              등록된 글이 없습니다.
             </div>
           )}
         </div>

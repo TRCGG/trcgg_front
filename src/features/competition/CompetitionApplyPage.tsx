@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
+import parsePositiveInt from "@/utils/parsePositiveInt";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApplyFormSkeleton } from "@/features/competition/CompetitionSkeletons";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
+import { isApiError } from "@/services/apiError";
+import LoginRequired from "@/components/ui/LoginRequired";
 import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import useLeaveWarning, { confirmLeave } from "@/hooks/common/useLeaveWarning";
+import useExpiryDraft from "@/hooks/auth/useExpiryDraft";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
 import useChampions from "@/hooks/competition/useChampions";
 import useMostChampions from "@/hooks/competition/useMostChampions";
@@ -24,6 +31,7 @@ import {
   getMyApplication,
   updateMyApplication,
 } from "@/services/competition";
+import DangerConfirmDialog from "@/features/competition/DangerConfirmDialog";
 import ChampionPicker from "@/features/competition/ChampionPicker";
 import {
   PRACTICE_LEVEL_OPTIONS,
@@ -114,13 +122,33 @@ const ApplyBlocked = ({ title, description, linkLabel }: ApplyBlockedProps) => (
   </div>
 );
 
+interface ApplyDraft {
+  /** null이면 아직 직접 고르지 않은 것이라 연동 계정의 값을 보여 준다. */
+  pickedPositions: PositionDraft | null;
+  pickedChampions: string[] | null;
+  availableTime: string;
+  captainAvailable: boolean | null;
+  practiceLevel: PracticeLevel | null;
+  comment: string;
+}
+
+const draftOf = (application: CompetitionApplicationItem | null): ApplyDraft => ({
+  pickedPositions: application && {
+    mainPosition: application.mainPosition,
+    subPositions: application.subPositions,
+  },
+  pickedChampions: application && application.champions.map((champion) => champion.champNameEng),
+  availableTime: application?.availableTime ?? "",
+  captainAvailable: application?.captainAvailable ?? null,
+  practiceLevel: application?.practiceLevel ?? null,
+  comment: application?.comment ?? "",
+});
+
 const CompetitionApplyPage = () => {
   const router = useRouter();
   const { params } = usePathParams("/competitions/[competitionId]");
-  const parsed = Number(params.competitionId);
-  const validId = Number.isFinite(parsed) ? parsed : null;
+  const validId = parsePositiveInt(params.competitionId);
 
-  // null이면 아직 직접 고르지 않은 것이라 연동 계정의 값을 보여 준다.
   const [pickedPositions, setPickedPositions] = useState<PositionDraft | null>(null);
   // 신청 API는 champNameEng(영문명)을 받는다. 내부 id를 보내면 400 champion-not-found.
   const [pickedChampions, setPickedChampions] = useState<string[] | null>(null);
@@ -129,6 +157,7 @@ const CompetitionApplyPage = () => {
   const [practiceLevel, setPracticeLevel] = useState<PracticeLevel | null>(null);
   const [comment, setComment] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
 
   const invalidateCompetitions = useInvalidateCompetitions();
   const {
@@ -136,36 +165,64 @@ const CompetitionApplyPage = () => {
     isMember,
     hasOwnGuild,
     isLoggedIn,
+    isAuthPending,
+    isAuthError,
     isLoadingGuilds,
   } = usePageHeader();
 
-  const { competition } = useCompetitionDetail(guildId, validId);
+  const {
+    competition,
+    isLoadFailed: isDetailFailed,
+    refetch: refetchDetail,
+  } = useCompetitionDetail(guildId, validId);
   const { champions } = useChampions(!!guildId);
 
-  const { data: myApplicationRes, isLoading: isLoadingMine } =
-    useQuery<CompetitionApplicationItem | null>({
-      queryKey: ["myCompetitionApplication", guildId, validId],
-      queryFn: () => getMyApplication(guildId, validId as number),
-      enabled: !!guildId && validId !== null,
-      staleTime: STALE_TIME.SECONDS_15,
-    });
+  const {
+    data: myApplicationRes,
+    isLoading: isLoadingMine,
+    error: mineError,
+    refetch: refetchMine,
+  } = useQuery<CompetitionApplicationItem | null>({
+    queryKey: ["myCompetitionApplication", guildId, validId],
+    queryFn: () => getMyApplication(guildId, validId as number),
+    enabled: !!guildId && validId !== null,
+    staleTime: STALE_TIME.SECONDS_15,
+  });
   const mine = myApplicationRes ?? null;
   const isEditing = mine !== null;
 
+  const fillForm = (draft: ApplyDraft) => {
+    setPickedPositions(draft.pickedPositions);
+    setPickedChampions(draft.pickedChampions);
+    setAvailableTime(draft.availableTime);
+    setCaptainAvailable(draft.captainAvailable);
+    setPracticeLevel(draft.practiceLevel);
+    setComment(draft.comment);
+  };
+
   // 기존 신청서를 폼에 채운다. 사용자가 편집을 시작한 뒤 덮어쓰지 않도록 id가 바뀔 때만 동작한다.
   useEffect(() => {
-    if (!mine) return;
-    setPickedPositions({ mainPosition: mine.mainPosition, subPositions: mine.subPositions });
-    setPickedChampions(mine.champions.map((champion) => champion.champNameEng));
-    setAvailableTime(mine.availableTime ?? "");
-    setCaptainAvailable(mine.captainAvailable);
-    setPracticeLevel(mine.practiceLevel);
-    setComment(mine.comment ?? "");
+    if (mine) fillForm(draftOf(mine));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mine?.id]);
 
+  const values: ApplyDraft = {
+    pickedPositions,
+    pickedChampions,
+    availableTime,
+    captainAvailable,
+    practiceLevel,
+    comment,
+  };
+  const isLoaded = myApplicationRes !== undefined;
+  const isDirty = isLoaded && JSON.stringify(values) !== JSON.stringify(draftOf(mine));
+
   const isFirstApply = myApplicationRes === null;
-  const { data: profile, isLoading: isLoadingProfile } = useMyProfile(isMember && isFirstApply);
+  const {
+    data: profile,
+    isLoading: isLoadingProfile,
+    refetch: refetchProfile,
+  } = useMyProfile(isMember && isFirstApply);
   const riotLink = profile?.riotLink ?? null;
 
   // state에 복사해 두면 다른 탭에서 연동을 바꿨을 때 이전 계정의 값이 남는다.
@@ -243,7 +300,20 @@ const CompetitionApplyPage = () => {
       await invalidateCompetitions();
       router.push("/competitions");
     },
-    onError: (err) => setErrorMsg(competitionErrorMessage(err)),
+    onError: (err) => {
+      setIsCancelOpen(false);
+      setErrorMsg(competitionErrorMessage(err));
+    },
+  });
+
+  const isDone = submitMutation.isSuccess || cancelMutation.isSuccess;
+  useLeaveWarning(isDirty && isLoggedIn && !isDone);
+  useExpiryDraft({
+    name: `competition-apply:${validId}`,
+    values,
+    isDirty,
+    isReady: isLoaded,
+    onRestore: fillForm,
   });
 
   // 백엔드 updateMyApplication·deleteMyApplication에 assertRecruiting이 걸려 있어
@@ -324,6 +394,7 @@ const CompetitionApplyPage = () => {
           <input
             value={availableTime}
             onChange={(e) => setAvailableTime(e.target.value.slice(0, TIME_MAX))}
+            aria-label="가능 시간대"
             placeholder="예: 평일 8~12시, 주말 프리 / 화요일만 불가"
             disabled={inputsLocked}
             className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-field px-3 text-base text-primary1 outline-none md:text-[13px] focus:border-blueText2"
@@ -380,6 +451,7 @@ const CompetitionApplyPage = () => {
             rows={3}
             value={comment}
             onChange={(e) => setComment(e.target.value.slice(0, COMMENT_MAX))}
+            aria-label="각오 한 마디"
             placeholder="현황판과 팀 편성 화면에 함께 표시됩니다 (최대 100자)"
             disabled={inputsLocked}
             className="resize-none rounded-lg border border-surface-chipBorder bg-surface-field px-3 py-2.5 text-base text-primary1 outline-none md:text-[13px] focus:border-blueText2"
@@ -402,7 +474,7 @@ const CompetitionApplyPage = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => router.push("/competitions")}
+            onClick={() => confirmLeave() && router.push("/competitions")}
             className="h-10 rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary2"
           >
             돌아가기
@@ -410,11 +482,11 @@ const CompetitionApplyPage = () => {
           {isEditing && !readOnly && (
             <button
               type="button"
-              onClick={() => cancelMutation.mutate()}
+              onClick={() => setIsCancelOpen(true)}
               disabled={inputsLocked}
               className="ml-auto h-10 rounded-lg border border-redLighten bg-surface-chip px-4 text-sm text-redText disabled:opacity-40"
             >
-              {cancelMutation.isPending ? "취소 중..." : "신청 취소"}
+              신청 취소
             </button>
           )}
           {!readOnly && (
@@ -470,8 +542,9 @@ const CompetitionApplyPage = () => {
   );
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <ApplyFormSkeleton />;
+    if (isAuthPending || isLoadingGuilds) return <ApplyFormSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
+    if (!isLoggedIn) return <LoginRequired />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
@@ -480,12 +553,19 @@ const CompetitionApplyPage = () => {
       return <TextCard text="종료된 대회입니다" />;
     if (competition && competition.status === "IN_PROGRESS" && !mine)
       return <TextCard text="참가 신청이 마감된 대회입니다" />;
-    if (myApplicationRes === undefined)
-      return <TextCard text="신청 정보를 불러오지 못했습니다. 잠시 후 새로고침해주세요." />;
+    if (isApiError(mineError) && mineError.errorType === "competition-not-found")
+      return <TextCard text="대회를 찾을 수 없습니다" />;
+    if (myApplicationRes === undefined || isDetailFailed) {
+      const retry = () => {
+        if (myApplicationRes === undefined) refetchMine();
+        if (isDetailFailed) refetchDetail();
+      };
+      return <LoadErrorCard message="신청 정보를 불러오지 못했습니다." onRetry={retry} />;
+    }
     if (isFirstApply) {
       if (isLoadingProfile) return <ApplyFormSkeleton />;
       if (!profile)
-        return <TextCard text="프로필을 불러오지 못했습니다. 잠시 후 새로고침해주세요." />;
+        return <LoadErrorCard message="프로필을 불러오지 못했습니다." onRetry={refetchProfile} />;
       if (!riotLink)
         return (
           <ApplyBlocked
@@ -516,7 +596,7 @@ const CompetitionApplyPage = () => {
           ← 대회 목록
         </Link>
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+          <h1 className="break-words text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
             {competition ? `${competition.name} · ` : ""}참가 신청
           </h1>
           <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
@@ -527,6 +607,17 @@ const CompetitionApplyPage = () => {
         </div>
         {renderBody()}
       </main>
+      <DangerConfirmDialog
+        label="신청 취소"
+        title="참가 신청을 취소할까요?"
+        description="작성한 신청서가 삭제되고 되돌릴 수 없습니다. 다시 참가하려면 모집 중에 새로 신청해야 합니다."
+        confirmLabel="신청 취소"
+        pendingLabel="취소 중..."
+        isOpen={isCancelOpen}
+        isPending={cancelMutation.isPending}
+        onClose={() => setIsCancelOpen(false)}
+        onConfirm={() => cancelMutation.mutate()}
+      />
     </div>
   );
 };

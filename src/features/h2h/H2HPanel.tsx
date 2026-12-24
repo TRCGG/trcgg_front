@@ -3,6 +3,8 @@ import useQueryParams from "@/hooks/navigation/useQueryParams";
 import useShallowRouter from "@/hooks/navigation/useShallowRouter";
 import { currentPathWithQuery } from "@/utils/urlPath";
 import { useQuery } from "@tanstack/react-query";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
+import { isApiError } from "@/services/apiError";
 import { FrequentOpponent, H2HCandidate, H2HDetail } from "@/data/types/h2h";
 import { getFrequentOpponents, getH2HDetail } from "@/services/h2h";
 import { STALE_TIME } from "@/constants/staleTime";
@@ -57,7 +59,12 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
 
   const pushVs = (vs: string | null) => push(currentPathWithQuery({ rel: null, vs: vs || null }));
 
-  const { data: frequentData, isLoading: isLoadingFrequent } = useQuery<FrequentOpponent[]>({
+  const {
+    data: frequentData,
+    isLoading: isLoadingFrequent,
+    isLoadingError: isFrequentError,
+    refetch: refetchFrequent,
+  } = useQuery<FrequentOpponent[]>({
     queryKey: ["h2hFrequent", guildId, riotName, riotTag],
     queryFn: () => getFrequentOpponents(guildId!, riotName, { riotNameTag: riotTag, limit: 12 }),
     staleTime: STALE_TIME.MINUTES_5,
@@ -68,6 +75,9 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
     data: detailData,
     isLoading: isLoadingDetail,
     isFetching: isFetchingDetail,
+    isLoadingError: isDetailError,
+    error: detailError,
+    refetch: refetchDetail,
   } = useQuery<H2HDetail | H2HCandidate[] | null>({
     queryKey: ["h2hDetail", guildId, riotName, riotTag, opponent],
     queryFn: () =>
@@ -92,6 +102,7 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
       <H2HEmptyState
         frequent={frequent}
         isLoadingFrequent={isLoadingFrequent}
+        onRetryFrequent={isFrequentError ? refetchFrequent : undefined}
         guildId={guildId}
         meName={riotName}
         meTag={riotTag}
@@ -147,7 +158,17 @@ const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
     );
   }
 
-  // 멤버 없음 / 오류
+  // 없는 상대는 404로 온다
+  if (isDetailError && !(isApiError(detailError) && detailError.status === 404)) {
+    return (
+      <div className="flex flex-col gap-4">
+        <BackToSearchButton onClick={handleClear} />
+        <LoadErrorCard message="상대전적을 불러오지 못했습니다." onRetry={refetchDetail} />
+      </div>
+    );
+  }
+
+  // 멤버 없음
   return (
     <div className="flex flex-col gap-4">
       <BackToSearchButton onClick={handleClear} />

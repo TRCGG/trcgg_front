@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
+import LoadError from "@/components/ui/LoadError";
 import { ClanActivity } from "@/data/types/leaderboard";
 
 interface Props {
   activity: ClanActivity | undefined;
   isLoading: boolean;
   isError: boolean;
+  onRetry: () => void;
   /** buildRecentDays()의 결과 */
   days: string[];
   showsDates: boolean;
@@ -41,7 +43,7 @@ const longLabel = (date: string) => {
   return `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${WEEKDAYS[dt.getDay()]})`;
 };
 
-const ActivityHero = ({ activity, isLoading, isError, days, showsDates }: Props) => {
+const ActivityHero = ({ activity, isLoading, isError, onRetry, days, showsDates }: Props) => {
   const [hovered, setHovered] = useState(-1);
 
   const chart = useMemo(() => {
@@ -81,8 +83,8 @@ const ActivityHero = ({ activity, isLoading, isError, days, showsDates }: Props)
 
   if (isError) {
     return (
-      <div className="flex items-center justify-center h-[220px] mt-4 rounded-xl border border-surface-cardBorder bg-surface-card text-sm text-redText">
-        내전 기록을 불러오지 못했어요
+      <div className="flex items-center justify-center h-[220px] mt-4 rounded-xl border border-surface-cardBorder bg-surface-card">
+        <LoadError message="내전 기록을 불러오지 못했어요" onRetry={onRetry} />
       </div>
     );
   }

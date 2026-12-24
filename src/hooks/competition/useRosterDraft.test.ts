@@ -114,3 +114,18 @@ describe("저장 전 검증", () => {
     expect(result.current.validate()).toContain("중복");
   });
 });
+
+it("서버에 저장된 편성과 다를 때만 저장하지 않은 것으로 본다", () => {
+  const { result, rerender } = setup([team(1, [member("a", "TOP"), member("b", "TOP")])]);
+  expect(result.current.isDirty).toBe(false);
+
+  act(() => result.current.place(member("a", "TOP"), 0));
+  expect(codes(result)).toEqual([["b", "a"]]);
+  expect(result.current.isDirty).toBe(false);
+
+  act(() => result.current.removeMember(0, "a"));
+  expect(result.current.isDirty).toBe(true);
+
+  rerender({ server: [team(1, [member("b", "TOP")])], ready: true });
+  expect(result.current.isDirty).toBe(false);
+});

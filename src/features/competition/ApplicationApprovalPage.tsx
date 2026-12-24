@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
+import parsePositiveInt from "@/utils/parsePositiveInt";
 import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ApplicationListSkeleton } from "@/features/competition/CompetitionSkeletons";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoginRequired from "@/components/ui/LoginRequired";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
@@ -64,8 +68,7 @@ const BULK_ACTIONS: Record<
 const ApplicationApprovalPage = () => {
   const router = useRouter();
   const { params } = usePathParams("/competitions/[competitionId]");
-  const parsed = Number(params.competitionId);
-  const validId = Number.isFinite(parsed) ? parsed : null;
+  const validId = parsePositiveInt(params.competitionId);
 
   const [tab, setTab] = useState<CompetitionApplicationStatus>("PENDING");
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set());
@@ -78,6 +81,8 @@ const ApplicationApprovalPage = () => {
     isMember,
     hasOwnGuild,
     isLoggedIn,
+    isAuthPending,
+    isAuthError,
     currentRole,
     isLoadingGuilds,
   } = usePageHeader();
@@ -86,8 +91,9 @@ const ApplicationApprovalPage = () => {
   const { competition } = useCompetitionDetail(guildId, validId);
   const {
     applications,
-    isError: listError,
+    isLoadingError: listError,
     isLoading: isLoadingApplications,
+    refetch: refetchApplications,
   } = useCompetitionApplications(guildId, validId);
 
   const counts = useMemo(() => {
@@ -196,14 +202,19 @@ const ApplicationApprovalPage = () => {
   const anyChecked = selectedIds.length > 0;
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <ApplicationListSkeleton />;
+    if (isAuthPending || isLoadingGuilds) return <ApplicationListSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
+    if (!isLoggedIn) return <LoginRequired />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (!isManager) return <TextCard text="운영진 전용 화면입니다. 접근 권한이 없습니다." />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
     if (isLoadingApplications) return <ApplicationListSkeleton />;
-    if (listError) return <TextCard text="신청 목록을 불러오지 못했습니다" />;
+    if (listError) {
+      return (
+        <LoadErrorCard message="신청 목록을 불러오지 못했습니다." onRetry={refetchApplications} />
+      );
+    }
 
     return (
       <>
@@ -312,11 +323,11 @@ const ApplicationApprovalPage = () => {
             ← 대회 목록
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
                 참가 신청 승인
               </h1>
-              <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
+              <p className="mt-2 break-words text-sm leading-[1.6] text-surface-muted">
                 {competition ? `${competition.name} · ` : ""}대기 {counts.PENDING}건 · 체크한
                 신청서를 한 번에 처리합니다.
               </p>

@@ -1,7 +1,6 @@
-export interface FavoriteSearch {
-  riotName: string;
-  riotTag: string;
-}
+import { parseSavedPlayers, SavedPlayer } from "./savedPlayers";
+
+export type FavoriteSearch = SavedPlayer;
 
 const STORAGE_KEY = "favoriteSearches";
 
@@ -19,8 +18,7 @@ export const getFavoriteSearches = (): FavoriteSearch[] => {
       return [];
     }
 
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
+    return parseSavedPlayers(stored);
   } catch (error) {
     console.error("Failed to load favorite searches:", error);
     return [];

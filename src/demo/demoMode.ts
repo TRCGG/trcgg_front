@@ -1,3 +1,5 @@
+export const DEMO_USER_ID = "demo";
+
 const STORAGE_KEY = "gmok:demo";
 
 const listeners = new Set<() => void>();

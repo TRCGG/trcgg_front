@@ -15,7 +15,9 @@ const useCompetitionChampionStats = (
   position: Position,
   enabled: boolean
 ) => {
-  const { data, isPending, isFetching } = useQuery<CompetitionChampionStat[]>({
+  const { data, isPending, isFetching, isLoadingError, refetch } = useQuery<
+    CompetitionChampionStat[]
+  >({
     queryKey: ["competitionChampionStats", guildId, competitionId, position],
     // 전체는 position을 빼야 라인 구분 없이 챔피언별로 합산된다(ALL은 챔피언×라인 행을 준다).
     queryFn: () =>
@@ -28,7 +30,7 @@ const useCompetitionChampionStats = (
     staleTime: STALE_TIME.MINUTE_1,
   });
 
-  return { champions: data ?? [], isPending, isFetching };
+  return { champions: data ?? [], isPending, isFetching, isLoadingError, refetch };
 };
 
 export default useCompetitionChampionStats;

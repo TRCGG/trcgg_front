@@ -5,7 +5,7 @@ import { isApiError } from "@/services/apiError";
 import { STALE_TIME } from "@/constants/staleTime";
 
 const usePostDetail = (id: number | null) => {
-  const { data, error, isError, isLoading } = useQuery<PostDetail>({
+  const { data, error, isLoadingError, isLoading, refetch } = useQuery<PostDetail>({
     queryKey: ["post", "detail", id],
     queryFn: () => getPost(id as number),
     enabled: id !== null,
@@ -16,8 +16,9 @@ const usePostDetail = (id: number | null) => {
     post: data ?? null,
     // 초안·삭제된 글도 404라 "없음"과 "비공개"를 구분하지 않는다.
     isNotFound: isApiError(error) && error.status === 404,
-    isError,
+    isLoadingError,
     isLoading,
+    refetch,
   };
 };
 

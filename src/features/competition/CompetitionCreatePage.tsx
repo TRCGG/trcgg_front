@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ApplyFormSkeleton } from "@/features/competition/CompetitionSkeletons";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoginRequired from "@/components/ui/LoginRequired";
 import TextCard from "@/components/ui/TextCard";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import useLeaveWarning, { confirmLeave } from "@/hooks/common/useLeaveWarning";
+import useExpiryDraft from "@/hooks/auth/useExpiryDraft";
 import { canManageGuild } from "@/data/types/guildMember";
 import { CompetitionInitialStatus } from "@/data/types/competition";
 import { createCompetition } from "@/services/competition";
@@ -61,6 +65,8 @@ const CompetitionCreatePage = () => {
     isMember,
     hasOwnGuild,
     isLoggedIn,
+    isAuthPending,
+    isAuthError,
     currentRole,
     isLoadingGuilds,
   } = usePageHeader();
@@ -77,6 +83,20 @@ const CompetitionCreatePage = () => {
   });
 
   const trimmedName = name.trim();
+  const isDirty =
+    !createMutation.isSuccess && (!!trimmedName || !approvalRequired || status !== "RECRUITING");
+  useLeaveWarning(isDirty && isLoggedIn);
+  useExpiryDraft({
+    name: "competition-new",
+    values: { name, approvalRequired, status },
+    isDirty,
+    onRestore: (draft) => {
+      setName(draft.name);
+      setApprovalRequired(draft.approvalRequired);
+      setStatus(draft.status);
+    },
+  });
+
   const canSubmit = trimmedName.length > 0 && !createMutation.isPending;
 
   const handleSubmit = () => {
@@ -196,7 +216,7 @@ const CompetitionCreatePage = () => {
       <div className="flex items-center gap-2.5">
         <button
           type="button"
-          onClick={() => router.push("/competitions")}
+          onClick={() => confirmLeave() && router.push("/competitions")}
           className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary2"
         >
           취소
@@ -214,8 +234,9 @@ const CompetitionCreatePage = () => {
   );
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <ApplyFormSkeleton />;
+    if (isAuthPending || isLoadingGuilds) return <ApplyFormSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
+    if (!isLoggedIn) return <LoginRequired />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (!isManager) return <TextCard text="운영진만 대회를 만들 수 있습니다" />;

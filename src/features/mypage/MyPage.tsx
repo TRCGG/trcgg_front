@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import Toast from "@/components/ui/Toast";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useToastMessage from "@/hooks/common/useToastMessage";
@@ -14,8 +16,8 @@ import MyPageSkeleton from "@/features/mypage/MyPageSkeleton";
 import MyPageLoginPrompt from "@/features/mypage/MyPageLoginPrompt";
 
 const MyPage = () => {
-  const { isLoggedIn, isAuthPending, username, avatar, guildId } = usePageHeader();
-  const { data: profile, isPending, isError } = useMyProfile(isLoggedIn);
+  const { isLoggedIn, isAuthPending, isAuthError, username, avatar, guildId } = usePageHeader();
+  const { data: profile, isPending, refetch } = useMyProfile(isLoggedIn);
   const toast = useToastMessage();
   const riotLink = profile?.riotLink ?? null;
   const editor = usePositionEditor(riotLink, toast.show);
@@ -29,15 +31,17 @@ const MyPage = () => {
 
   const content = (() => {
     if (isAuthPending) return <MyPageSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
     if (!isLoggedIn) return <MyPageLoginPrompt />;
-    if (isError && !profile) {
+    if (isPending) return <MyPageSkeleton />;
+    if (!profile) {
       return (
-        <p role="alert" className="py-16 text-center text-sm text-surface-muted">
-          내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-        </p>
+        <LoadErrorCard
+          message="내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+          onRetry={refetch}
+        />
       );
     }
-    if (isPending) return <MyPageSkeleton />;
     return (
       <>
         <MyProfileHeader

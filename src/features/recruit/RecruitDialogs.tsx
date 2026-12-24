@@ -453,6 +453,7 @@ export const EntryDialog = ({
     data: card,
     isLoading,
     isError,
+    refetch,
   } = useRecruitEntryCard(guildId, recruitId, entry.memberId);
   const riotName = card?.riotName ?? entry.riotName;
   const riotTag = card?.riotTag ?? entry.riotTag;
@@ -464,9 +465,12 @@ export const EntryDialog = ({
     if (isLoading) return <SkeletonBar className="my-3 h-12 w-full" />;
     if (isError || !card) {
       return (
-        <p className="border-t border-surface-rowLine py-3 text-[13px] text-surface-muted">
-          내전 기록을 불러오지 못했어요.
-        </p>
+        <div className="flex items-center justify-between gap-3 border-t border-surface-rowLine py-3 text-[13px] text-surface-muted">
+          <p role="alert">내전 기록을 불러오지 못했어요.</p>
+          <button type="button" onClick={() => refetch()} className={buttonClass("ghost", "sm")}>
+            다시 시도
+          </button>
+        </div>
       );
     }
     return (
