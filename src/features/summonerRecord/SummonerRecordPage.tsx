@@ -1,7 +1,8 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
 import React, { useEffect } from "react";
-import Head from "next/head";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MatchDashboardData, MultiplePlayerInfo } from "@/data/types/record";
 import { getAllRecords } from "@/services/record";
@@ -115,18 +116,16 @@ const SummonerRecordPage = () => {
 
   return (
     <>
-      <Head>
-        <title>{pageTitle}</title>
-        {isConfirmedEmpty && <meta name="robots" content="noindex" />}
-        <meta property="og:title" content="롤 길드 전적 검색 - 지목 | GMOK.KR" />
-        <meta
-          property="og:description"
-          content="리그 오브 레전드 길드 내 전적 검색 서비스를 제공하는 GMOK입니다."
-        />
-        <meta property="og:url" content={pageUrl} />
-      </Head>
+      <title>{pageTitle}</title>
+      {isConfirmedEmpty && <meta name="robots" content="noindex" />}
+      <meta property="og:title" content="롤 길드 전적 검색 - 지목 | GMOK.KR" />
+      <meta
+        property="og:description"
+        content="리그 오브 레전드 길드 내 전적 검색 서비스를 제공하는 GMOK입니다."
+      />
+      <meta property="og:url" content={pageUrl} />
       <div className="w-full min-h-screen pb-10">
-        {/* _app이 모바일에 주는 px-2를 되돌려, 좌우 여백을 헤더와 같은 site-container 값으로 맞춘다. */}
+        {/* app/providers.tsx가 모바일에 주는 px-2를 되돌려, 좌우 여백을 헤더와 같은 site-container 값으로 맞춘다. */}
         <div className="site-container max-md:-mx-2 max-md:w-[calc(100%+16px)]">
           {/* 메인 콘텐츠 */}
           {(() => {

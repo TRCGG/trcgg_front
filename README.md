@@ -127,7 +127,7 @@ npx playwright install chromium
 
 ## 기술 스택
 
-- **Next.js 16** (Pages Router, 정적 export) · **React 19** · TypeScript
+- **Next.js 16** (App Router, 정적 export) · **React 19** · TypeScript
 - **TanStack Query v5** + **axios**
 - **PostHog** — 제품 분석. 이벤트 이름과 호출은 `src/utils/analytics.ts`에 모아 둡니다
 - **Tailwind CSS** — 색상 토큰은 `src/styles/colors.js` 한 곳에서 관리합니다
@@ -139,8 +139,8 @@ npx playwright install chromium
 ```
 src/
 ├── components/   # 범용 UI (layout, form, modal, ui)
+├── app/          # 라우트 (제목·색인 설정·레이아웃만 두고 본문은 features에서 가져온다)
 ├── features/     # 도메인 단위 컴포넌트, 페이지 본문(*Page.tsx)
-├── pages/        # 라우트 (제목·색인 설정·레이아웃만 두고 본문은 features에서 가져온다)
 ├── services/     # API 레이어
 ├── hooks/        # React Query 훅, 주소·이동 훅(navigation/)
 ├── data/types/   # 타입 정의

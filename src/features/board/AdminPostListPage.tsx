@@ -1,5 +1,6 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import Head from "next/head";
 import Link from "next/link";
 import Checkbox from "@/components/ui/Checkbox";
 import { PostListSkeleton } from "@/features/board/BoardSkeletons";
@@ -453,9 +454,7 @@ const AdminPostList = () => {
 
 const AdminPostListPage = () => (
   <AdminGate loading={<PostListSkeleton />}>
-    <Head>
-      <title>게시판 관리 - GMOK</title>
-    </Head>
+    <title>게시판 관리 - GMOK</title>
     <AdminPostList />
   </AdminGate>
 );

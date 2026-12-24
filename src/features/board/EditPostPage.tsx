@@ -1,4 +1,5 @@
-import Head from "next/head";
+"use client";
+
 import Link from "next/link";
 import { PostEditorSkeleton } from "@/features/board/BoardSkeletons";
 import usePathParams from "@/hooks/navigation/usePathParams";
@@ -41,9 +42,7 @@ const EditPost = () => {
 
 const EditPostPage = () => (
   <AdminGate loading={<PostEditorSkeleton />}>
-    <Head>
-      <title>글 수정 - GMOK 게시판</title>
-    </Head>
+    <title>글 수정 - GMOK 게시판</title>
     <EditPost />
   </AdminGate>
 );

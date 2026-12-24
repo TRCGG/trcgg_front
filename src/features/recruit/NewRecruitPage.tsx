@@ -1,3 +1,5 @@
+"use client";
+
 import RecruitForm from "@/features/recruit/RecruitForm";
 import RecruitGate from "@/features/recruit/RecruitGate";
 import usePageHeader from "@/hooks/common/usePageHeader";

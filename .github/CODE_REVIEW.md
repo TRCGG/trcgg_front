@@ -209,7 +209,7 @@ const guildId = typeof window !== "undefined" ? localStorage.getItem("guildId") 
 
 ### 페이지 추가 시 메타 태그 누락
 
-**탐지 조건** — `src/pages/` 에 새 페이지가 추가되었는데 `next/head`로 `<title>`을 설정하지 않은 경우.
+**탐지 조건** — `src/app/` 에 새 `page.tsx`가 추가되었는데 `metadata.title`도, 본문의 `<title>`도 없는 경우. 둘 다 있으면 제목이 두 개가 되므로 그것도 지적한다.
 
 **참고** — title이 없는 기존 페이지가 남아 있다. 새로 늘리지 않는 것이 목적이다.
 
@@ -221,7 +221,7 @@ const guildId = typeof window !== "undefined" ? localStorage.getItem("guildId") 
 
 ### ddragon 데이터 접근
 
-**탐지 조건 (a)** — `_app.tsx`나 전역 경로에 새로운 ddragon fetch를 추가하는 경우. 모든 페이지 진입 비용이 된다. 이미 `useSpriteLoader`가 약 750KB를 받고 있다.
+**탐지 조건 (a)** — `app/providers.tsx`나 전역 경로에 새로운 ddragon fetch를 추가하는 경우. 모든 페이지 진입 비용이 된다. 이미 `useSpriteLoader`가 약 750KB를 받고 있다.
 
 **탐지 조건 (b)** — ddragon 응답을 캐싱하는 `queryKey`에 `DDRAGON_VERSION`이 없는 경우. 패치 버전이 바뀌어도 같은 키를 쓰게 된다. (기존 불일치: `["lol-items"]`·`["lol-runes"]`·`["lol-spells"]`에는 없고 `["championKoNames", DDRAGON_VERSION]`에만 있다.)
 

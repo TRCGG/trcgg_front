@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import useDonationRanking from "@/hooks/donation/useDonationRanking";
 import SkeletonBar from "@/components/ui/SkeletonBar";

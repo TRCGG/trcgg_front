@@ -7,6 +7,7 @@ interface Props {
   isError: boolean;
   /** buildRecentDays()의 결과 */
   days: string[];
+  showsDates: boolean;
 }
 
 const RECENT_DAYS = 30;
@@ -40,7 +41,7 @@ const longLabel = (date: string) => {
   return `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${WEEKDAYS[dt.getDay()]})`;
 };
 
-const ActivityHero = ({ activity, isLoading, isError, days }: Props) => {
+const ActivityHero = ({ activity, isLoading, isError, days, showsDates }: Props) => {
   const [hovered, setHovered] = useState(-1);
 
   const chart = useMemo(() => {
@@ -178,12 +179,16 @@ const ActivityHero = ({ activity, isLoading, isError, days }: Props) => {
             })}
           </div>
         </div>
-        <div className="mt-1.5 hidden justify-between text-[11px] text-surface-muted md:flex">
+        <div
+          className={`mt-1.5 hidden justify-between text-[11px] text-surface-muted md:flex ${showsDates ? "" : "invisible"}`}
+        >
           {tickIndexes.map((i) => (
             <span key={i}>{shortLabel(days[i])}</span>
           ))}
         </div>
-        <div className="mt-1.5 flex justify-between text-[11px] text-surface-muted md:hidden">
+        <div
+          className={`mt-1.5 flex justify-between text-[11px] text-surface-muted md:hidden ${showsDates ? "" : "invisible"}`}
+        >
           {mobileTickIndexes.map((i) => (
             <span key={i}>{shortLabel(days[i])}</span>
           ))}

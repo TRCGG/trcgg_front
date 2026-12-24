@@ -1,4 +1,5 @@
-import Head from "next/head";
+"use client";
+
 import Link from "next/link";
 import { PostDetailSkeleton } from "@/features/board/BoardSkeletons";
 import { POST_CATEGORY_LABEL } from "@/data/types/post";
@@ -38,9 +39,6 @@ const PostDetailPage = () => {
 
     return (
       <article>
-        <Head>
-          <title>{`${post.title} - GMOK 게시판`}</title>
-        </Head>
         <div className="mb-2 text-[13px] text-landing-caption">
           {POST_CATEGORY_LABEL[post.category]}
         </div>
@@ -58,13 +56,12 @@ const PostDetailPage = () => {
     );
   };
 
+  const showsPost = isReady && !isLoading && !isNotFound && !isError && !!post;
   const listHref = post ? `/board?category=${post.category}` : "/board";
 
   return (
     <div className="mx-auto max-w-[800px]">
-      <Head>
-        <title>게시판 - GMOK</title>
-      </Head>
+      <title>{showsPost ? `${post.title} - GMOK 게시판` : "게시판 - GMOK"}</title>
       <Link
         href={listHref}
         className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-board-meta hover:text-primary1"

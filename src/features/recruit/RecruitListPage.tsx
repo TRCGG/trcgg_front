@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import RecruitBoard from "@/features/recruit/RecruitBoard";
 import RecruitGate from "@/features/recruit/RecruitGate";

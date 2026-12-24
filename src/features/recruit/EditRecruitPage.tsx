@@ -1,3 +1,5 @@
+"use client";
+
 import TextCard from "@/components/ui/TextCard";
 import { recruitErrorMessage } from "@/features/recruit/recruitErrors";
 import RecruitForm from "@/features/recruit/RecruitForm";

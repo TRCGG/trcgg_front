@@ -1,3 +1,5 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
 import React, { useEffect } from "react";

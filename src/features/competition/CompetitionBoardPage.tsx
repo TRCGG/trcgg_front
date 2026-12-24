@@ -1,4 +1,5 @@
-import Head from "next/head";
+"use client";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
@@ -478,9 +479,7 @@ const CompetitionBoardPage = () => {
 
   return (
     <>
-      <Head>
-        <title>{competition ? `${competition.name} - GMOK` : "대회 현황판 - GMOK"}</title>
-      </Head>
+      <title>{competition ? `${competition.name} - GMOK` : "대회 현황판 - GMOK"}</title>
       <div className="mx-auto w-full md:max-w-[1080px]">
         <main className="mb-10 mt-7 flex flex-col gap-4 px-4 md:px-0">
           <Link

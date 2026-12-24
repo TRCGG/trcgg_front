@@ -1,3 +1,5 @@
+"use client";
+
 import { ReactNode, useState } from "react";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import { useTournamentCodes } from "@/hooks/tournament/useTournamentCodes";

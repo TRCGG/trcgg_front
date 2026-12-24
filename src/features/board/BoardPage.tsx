@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { PostListSkeleton } from "@/features/board/BoardSkeletons";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
