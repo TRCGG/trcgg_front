@@ -4,8 +4,6 @@ const baseConfig = {
   agentRules: false, // next dev가 개인용 AGENTS.md에 내용을 끼워 넣지 않게 한다
   experimental: {
     agentUpgrade: false,
-    optimizeCss: true, // Tailwind CSS 최적화
-    staticGenerationMaxConcurrency: 1, // optimizeCss의 critters는 페이지를 동시에 처리하면 인라인 CSS를 빠뜨린다
   },
   images: {
     unoptimized: true, // 정적 export는 기본 이미지 최적화를 지원하지 않는다

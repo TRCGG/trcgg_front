@@ -12,12 +12,10 @@ const pushWithViewTransition = (router: ReturnType<typeof useRouter>, href: stri
     () =>
       new Promise<void>((resolve) => {
         // 새 페이지가 그려진 뒤에 끝 화면을 찍어야 해서, 이동이 끝날 때까지 기다린다.
-        let stop = () => {};
-        const finish = () => {
+        const stop = onRouteChange(() => {
           stop();
           resolve();
-        };
-        stop = onRouteChange(finish, finish);
+        });
         router.push(href);
       })
   );

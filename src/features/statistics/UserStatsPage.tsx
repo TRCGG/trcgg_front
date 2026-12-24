@@ -1,4 +1,5 @@
-import Head from "next/head";
+"use client";
+
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -78,9 +79,7 @@ const UserStatsPage = () => {
 
   return (
     <div className="mx-auto w-full pb-16 md:max-w-[1080px]">
-      <Head>
-        <title>{`${clanName} 유저 분석 - GMOK`}</title>
-      </Head>
+      <title>{`${clanName} 유저 분석 - GMOK`}</title>
 
       <div className="mt-7 flex flex-col gap-5">
         <StatPageTitle

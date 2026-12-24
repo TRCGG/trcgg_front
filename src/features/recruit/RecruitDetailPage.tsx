@@ -1,4 +1,5 @@
-import Head from "next/head";
+"use client";
+
 import TextCard from "@/components/ui/TextCard";
 import RecruitDetailView from "@/features/recruit/RecruitDetailView";
 import { recruitErrorMessage } from "@/features/recruit/recruitErrors";
@@ -19,9 +20,7 @@ const RecruitDetailPage = () => {
 
   return (
     <>
-      <Head>
-        <title>{`${detail?.title ?? "게임모집"} - GMOK`}</title>
-      </Head>
+      <title>{`${detail?.title ?? "게임모집"} - GMOK`}</title>
       <main className="site-container mb-12 mt-7">
         <RecruitGate>{renderBody()}</RecruitGate>
       </main>

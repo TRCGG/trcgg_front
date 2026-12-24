@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import SkeletonBar from "@/components/ui/SkeletonBar";

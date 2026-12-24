@@ -14,10 +14,5 @@ module.exports = createJestConfig({
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testPathIgnorePatterns: ["<rootDir>/e2e/"],
-  collectCoverageFrom: [
-    "src/**/*.{ts,tsx,js}",
-    "!src/**/*.d.ts",
-    "!src/pages/_app.tsx",
-    "!src/pages/_document.tsx",
-  ],
+  collectCoverageFrom: ["src/**/*.{ts,tsx,js}", "!src/**/*.d.ts", "!src/app/**"],
 });

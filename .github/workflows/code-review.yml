@@ -107,7 +107,7 @@ jobs:
           echo "diff: $(wc -l < .code-review/pr.diff) lines"
 
           # 1차 모델이 놓친 것은 의심 목록에 오르지 않는다. 틀렸을 때 피해가 큰 경로는 2차가 직접 읽는다.
-          grep -E '^src/(services|hooks/auth|hooks/donation|features/donation|components|demo)/|^src/pages/(_app|donation)\.tsx$|^src/utils/discordLogin\.ts$' \
+          grep -E '^src/(services|hooks/auth|hooks/donation|features/donation|components|demo)/|^src/pages/(_app|donation)\.tsx$|^src/app/(.*/)?(layout|providers)\.tsx$|^src/app/(.*/)?donation/|^src/utils/discordLogin\.ts$' \
             .code-review/files.txt > .code-review/risky-files.txt || true
           : > .code-review/risky.diff
           if [ -s .code-review/risky-files.txt ]; then

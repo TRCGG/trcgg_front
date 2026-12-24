@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";

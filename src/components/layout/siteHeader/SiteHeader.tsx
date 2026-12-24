@@ -25,7 +25,7 @@ const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText";
 
 /**
- * 모든 페이지가 함께 쓰는 상단 내비게이션(_app에서 한 번 그린다).
+ * 모든 페이지가 함께 쓰는 상단 내비게이션(app/providers.tsx에서 한 번 그린다).
  * 메인 바와 서브탭 바를 형제로 두어야 서브탭 바가 페이지 끝까지 sticky로 붙어 있다.
  */
 const SiteHeader = () => {

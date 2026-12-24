@@ -1,4 +1,5 @@
-import Head from "next/head";
+"use client";
+
 import useQueryParams from "@/hooks/navigation/useQueryParams";
 import { PostEditorSkeleton } from "@/features/board/BoardSkeletons";
 import { isPostCategory } from "@/data/types/post";
@@ -12,9 +13,7 @@ const NewPostPage = () => {
 
   return (
     <AdminGate loading={<PostEditorSkeleton />}>
-      <Head>
-        <title>글쓰기 - GMOK 게시판</title>
-      </Head>
+      <title>글쓰기 - GMOK 게시판</title>
       {isReady ? (
         <PostEditor
           initialCategory={fromCategory ?? "devlog"}

@@ -23,6 +23,12 @@ const nextRouterImport = {
     "app 라우터에서는 동작하지 않습니다. next/navigation이나 src/hooks/navigation의 훅을 쓰세요.",
 };
 
+const nextHeadImport = {
+  name: "next/head",
+  message:
+    "app 라우터에서는 아무 일도 하지 않습니다. page.tsx의 metadata나 본문의 <title>을 쓰세요.",
+};
+
 module.exports = {
   // 저장소 안에 만든 worktree에서 바깥 폴더의 설정까지 읽지 않게 한다
   root: true,
@@ -56,13 +62,9 @@ module.exports = {
     "@typescript-eslint/no-unused-vars": ["error"], // 사용하지 않는 변수 경고
     "prettier/prettier": ["error", { endOfLine: "auto" }], // Prettier 규칙 적용
     "no-restricted-syntax": ["error", ...restrictedSyntax],
-    "no-restricted-imports": ["error", { paths: [lodashImport, nextRouterImport] }],
+    "no-restricted-imports": ["error", { paths: [lodashImport, nextRouterImport, nextHeadImport] }],
   },
   overrides: [
-    {
-      files: ["src/hooks/navigation/**"],
-      rules: { "no-restricted-imports": ["error", { paths: [lodashImport] }] },
-    },
     {
       // airbnb의 허용 목록은 *.spec.ts만 다뤄 Playwright 설정·fixture 파일이 빠진다
       files: ["*.config.ts", "e2e/**"],

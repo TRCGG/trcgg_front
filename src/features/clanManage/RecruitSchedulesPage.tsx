@@ -1,3 +1,5 @@
+"use client";
+
 import RecruitScheduleManager from "@/features/recruit/RecruitScheduleManager";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 

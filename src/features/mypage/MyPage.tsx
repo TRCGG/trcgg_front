@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import Toast from "@/components/ui/Toast";
 import usePageHeader from "@/hooks/common/usePageHeader";

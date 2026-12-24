@@ -1,6 +1,8 @@
-import Head from "next/head";
+"use client";
+
 import { useMemo, useState } from "react";
 import TextCard from "@/components/ui/TextCard";
+import useHydrated from "@/hooks/common/useHydrated";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useClanLeaderboard from "@/hooks/leaderboard/useClanLeaderboard";
 import ActivityHero, { buildRecentDays } from "@/features/leaderboard/ActivityHero";
@@ -64,7 +66,15 @@ const LeaderboardPage = () => {
   const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
   const q = useClanLeaderboard(guildId, position);
   // 정오 전에는 어제 정오 집계를 보고 있으므로 기간 끝도 어제다.
-  const days = useMemo(() => buildRecentDays(new Date(lastLeaderboardRefresh(Date.now()))), []);
+  // 정적 HTML에는 빌드한 날짜가 남으므로, 브라우저가 오늘 날짜를 알기 전에는 임시 날짜로 자리만 잡고 숨긴다.
+  const isTodayKnown = useHydrated();
+  const days = useMemo(
+    () =>
+      buildRecentDays(
+        isTodayKnown ? new Date(lastLeaderboardRefresh(Date.now())) : new Date(2000, 0, 31)
+      ),
+    [isTodayKnown]
+  );
 
   const clanName = guilds.find((guild) => guild.id === guildId)?.name ?? "클랜";
 
@@ -162,11 +172,7 @@ const LeaderboardPage = () => {
     },
   ];
 
-  const pageHead = (
-    <Head>
-      <title>{`${clanName} 리더보드 - GMOK`}</title>
-    </Head>
-  );
+  const pageHead = <title>{`${clanName} 리더보드 - GMOK`}</title>;
 
   // 공개 길드가 있으면 비로그인도 볼 수 있어, 볼 수 있는 길드가 없을 때만 막는다
   if (!isLoadingGuilds && guilds.length === 0) {
@@ -184,13 +190,18 @@ const LeaderboardPage = () => {
       <section className="mt-7">
         <StatPageTitle
           title="리더보드"
-          description={`최근 30일 · ${formatRange(days)} · 매일 정오 갱신`}
+          description={
+            isTodayKnown
+              ? `최근 30일 · ${formatRange(days)} · 매일 정오 갱신`
+              : "최근 30일 · 매일 정오 갱신"
+          }
         />
         <ActivityHero
           activity={q.activity.data}
           isLoading={q.activity.isPending}
           isError={q.activity.isError}
           days={days}
+          showsDates={isTodayKnown}
         />
       </section>
 
