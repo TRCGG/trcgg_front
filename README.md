@@ -138,8 +138,8 @@ npx playwright install chromium
 
 ```
 src/
-├── components/   # 범용 UI (layout, form, modal, ui)
 ├── app/          # 라우트 (제목·색인 설정·레이아웃만 두고 본문은 features에서 가져온다)
+├── components/   # 범용 UI (layout, form, modal, ui)
 ├── features/     # 도메인 단위 컴포넌트, 페이지 본문(*Page.tsx)
 ├── services/     # API 레이어
 ├── hooks/        # React Query 훅, 주소·이동 훅(navigation/)
@@ -147,6 +147,23 @@ src/
 ├── utils/        # 유틸리티
 └── styles/       # 전역 CSS, 색상 팔레트
 ```
+
+### 라우트와 정적 배포
+
+`npm run build`가 페이지마다 HTML을 만들고 Cloudflare가 그 파일을 그대로 내려줍니다. 실행 중인
+Next.js 서버는 없습니다. 모든 페이지에 공통인 태그는 `src/app/layout.tsx`에, 헤더·푸터와
+React Query 설정은 `src/app/providers.tsx`에 있습니다.
+
+`/recruits/[recruitId]` 같은 동적 주소는 빌드할 때 값을 알 수 없어 `_`를 넣은 파일 하나만 만들고,
+`public/_redirects`가 실제 주소를 그 파일로 연결합니다. 동적 주소를 새로 만들 때는 다음을 함께 고칩니다.
+
+1. `page.tsx`에 `generateStaticParams`를 두고 값을 `_`로 돌려줍니다
+2. `public/_redirects`에 화면, 이동용 데이터(`.txt`), 미리 받기(`__next.*`) 규칙을 추가합니다
+3. `e2e/routes.spec.ts`의 주소 목록에 추가합니다
+
+같은 자리에 있는 고정 주소(`/recruits/new` 등)와 목록 페이지의 미리 받기 파일(`/recruits/__next.*`)은
+동적 규칙에 걸리므로, 그보다 위에 자기 자신으로 보내는 규칙을 둡니다. 개발 서버는 이 규칙을 쓰지
+않으므로 `npm run build` 뒤 `npm start`로 확인합니다.
 
 ### API 레이어
 
