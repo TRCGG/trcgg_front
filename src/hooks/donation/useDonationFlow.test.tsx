@@ -14,10 +14,12 @@ jest.mock("@/utils/discordLogin");
 
 const donate = jest.mocked(createDonation);
 
-const mockAuth = (isLoggedIn: boolean, isAuthPending = false) =>
-  jest
-    .mocked(useGuildManagement)
-    .mockReturnValue({ isLoggedIn, isAuthPending } as ReturnType<typeof useGuildManagement>);
+const mockAuth = (isLoggedIn: boolean, isAuthPending = false, userId = "1") =>
+  jest.mocked(useGuildManagement).mockReturnValue({
+    isLoggedIn,
+    isAuthPending,
+    userId: isLoggedIn ? userId : undefined,
+  } as ReturnType<typeof useGuildManagement>);
 const mockDemo = (isDemo: boolean) =>
   jest.mocked(useDemo).mockReturnValue({ isDemo, enterDemo: jest.fn(), exitDemo: jest.fn() });
 
@@ -183,6 +185,47 @@ describe("새로고침", () => {
     const { result } = setup();
     expect(result.current.step).toBe("pay");
     expect(result.current.values.depositorName).toBe(" 홍길동 ");
+  });
+
+  it("로그인을 확인하는 동안에는 송금 화면을 보여 주지 않는다", () => {
+    const first = setup();
+    toPay(first.result);
+    first.unmount();
+
+    mockAuth(false, true);
+    const { result, rerender } = setup();
+    expect(result.current.step).toBe("form");
+    mockAuth(true);
+    rerender();
+    expect(result.current.step).toBe("pay");
+  });
+
+  it.each([
+    ["비로그인", false, false],
+    ["데모", true, true],
+  ])("%s 상태로 돌아오면 송금 화면 대신 로그인을 안내한다", (_, isLoggedIn, isDemo) => {
+    const first = setup();
+    toPay(first.result);
+    first.unmount();
+
+    mockAuth(isLoggedIn);
+    mockDemo(isDemo);
+    const { result } = setup();
+    expect(result.current).toMatchObject({ step: "form", isLoginOpen: true });
+    expect(result.current.values.displayName).toBe("가람");
+  });
+
+  it("다른 사람이 로그인했으면 앞 사람이 쓴 값을 버린다", () => {
+    const first = setup();
+    toPay(first.result);
+    mockAuth(false);
+    first.rerender();
+    first.unmount();
+
+    mockAuth(true, false, "2");
+    const { result } = setup();
+    expect(result.current).toMatchObject({ step: "form", isLoginOpen: false });
+    expect(result.current.values.displayName).toBe("");
   });
 
   it("접수가 끝난 뒤에는 처음부터 시작한다", async () => {

@@ -53,8 +53,9 @@ interface MatchDetailProps {
 }
 
 // 챔피언·빌드 / 소환사·아이템 / KDA / 피해량 / 시야
-// 소환사 열(1fr)이 아이템 6개를 한 줄로 담아야 해서 나머지는 좁게 잡는다. 폭 360px 기기에서 여유가 1px뿐이다.
-const GRID_COLUMNS = "48px minmax(0,1fr) 62px 56px 26px";
+// 폭 360px에서 아이템 6개를 한 줄로 담으면 여유가 1px뿐이라, 더 좁으면 피해량 열을 줄이고 두 줄로 나눈다.
+const GRID_CLASS =
+  "grid grid-cols-[48px_minmax(0,1fr)_62px_46px_26px] items-center gap-[5px] px-2 min-[360px]:grid-cols-[48px_minmax(0,1fr)_62px_56px_26px]";
 
 const MatchDetailTableMobile = ({
   players,
@@ -101,10 +102,7 @@ const MatchDetailTableMobile = ({
       </div>
 
       {/* 열 제목 */}
-      <div
-        className="grid items-center gap-[5px] px-2 py-1 text-[11px] text-surface-muted text-center"
-        style={{ gridTemplateColumns: GRID_COLUMNS }}
-      >
+      <div className={`${GRID_CLASS} py-1 text-[11px] text-surface-muted text-center`}>
         <div />
         <div className="text-left">소환사</div>
         <div>KDA</div>
@@ -116,8 +114,7 @@ const MatchDetailTableMobile = ({
       {players.map((player) => (
         <div
           key={`${player.name}-${player.tag}`}
-          className={`grid items-center gap-[5px] px-2 py-1.5 border-b border-surface-rowLine last:border-b-0 ${rowTintClass}`}
-          style={{ gridTemplateColumns: GRID_COLUMNS }}
+          className={`${GRID_CLASS} py-1.5 border-b border-surface-rowLine last:border-b-0 ${rowTintClass}`}
         >
           {/* 1. 챔피언(+레벨) · 스펠 · 룬 */}
           <div className="flex items-center gap-0.5">
@@ -182,7 +179,7 @@ const MatchDetailTableMobile = ({
               isCenter={false}
               className={`text-[11px] ${nameClass(player.name, player.tag)}`}
             />
-            <div className="mt-0.5 flex gap-px overflow-hidden">
+            <div className="mt-0.5 grid w-fit grid-cols-3 gap-px overflow-hidden min-[360px]:flex">
               {[0, 1, 2, 3, 4, 5].map((slot) =>
                 player.items[slot] !== 0 ? (
                   <ItemWithTooltip

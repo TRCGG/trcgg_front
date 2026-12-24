@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   DONATION_AMOUNT_MAX,
   DONATION_AMOUNT_MIN,
@@ -11,6 +11,7 @@ import useDemo from "@/hooks/demo/useDemo";
 import useCreateDonation from "@/hooks/donation/useCreateDonation";
 import { isApiError } from "@/services/apiError";
 import { startDiscordLoginFrom } from "@/utils/discordLogin";
+import { clearDonationDraft, DONATION_DRAFT_KEY } from "@/utils/donationDraft";
 
 export type DonationStep = "form" | "pay" | "done";
 
@@ -34,9 +35,10 @@ export interface DonationFormErrors {
 interface DonationDraft {
   step: DonationStep;
   values: DonationFormValues;
+  /** 작성한 사람. 로그인하지 않고 쓴 값은 null이다. */
+  userId: string | null;
 }
 
-const DRAFT_KEY = "donation-draft";
 const AMOUNT_INPUT_DIGITS = 9;
 const AMOUNT_TEXT_MAX = 20;
 
@@ -79,26 +81,22 @@ const submitErrorMessage = (error: unknown): string => {
 // 은행 앱에 다녀오는 사이 휴대폰이 페이지를 다시 불러오거나 로그인하러 떠나도 이어 가도록 입력값과 단계를 남긴다.
 const saveDraft = (draft: DonationDraft) => {
   try {
-    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    sessionStorage.setItem(DONATION_DRAFT_KEY, JSON.stringify(draft));
   } catch {
     // 저장소를 못 쓰는 환경(시크릿 창 등)에서는 복원만 포기한다.
   }
 };
 
-const clearDraft = () => {
-  try {
-    sessionStorage.removeItem(DRAFT_KEY);
-  } catch {
-    // 저장소를 못 쓰면 남긴 것도 없다.
-  }
-};
-
 const readDraft = (): DonationDraft | null => {
   try {
-    const raw = sessionStorage.getItem(DRAFT_KEY);
+    const raw = sessionStorage.getItem(DONATION_DRAFT_KEY);
     if (!raw) return null;
     const draft = JSON.parse(raw) as Partial<DonationDraft>;
-    return { step: draft.step ?? "form", values: { ...INITIAL_VALUES, ...draft.values } };
+    return {
+      step: draft.step ?? "form",
+      values: { ...INITIAL_VALUES, ...draft.values },
+      userId: draft.userId ?? null,
+    };
   } catch {
     return null;
   }
@@ -106,7 +104,7 @@ const readDraft = (): DonationDraft | null => {
 
 /** 후원 3단계(정보 입력 → 송금 → 승인 대기)의 입력값·검증·접수·로그인 유도를 묶는다. */
 const useDonationFlow = () => {
-  const { isLoggedIn, isAuthPending, isAuthError } = useGuildManagement();
+  const { isLoggedIn, isAuthPending, isAuthError, userId } = useGuildManagement();
   const { isDemo } = useDemo();
   const createDonation = useCreateDonation();
   const [step, setStep] = useState<DonationStep>("form");
@@ -118,21 +116,32 @@ const useDonationFlow = () => {
 
   const [isDraftRead, setIsDraftRead] = useState(false);
 
+  const draftOwner = useRef<string | null>(null);
+
   useEffect(() => {
-    const draft = readDraft();
+    if (isDraftRead || isAuthPending) return;
     setIsDraftRead(true);
-    if (!draft) return;
+    const draft = readDraft();
+    const isOthers = !!draft?.userId && !!userId && draft.userId !== userId;
+    // 로그인을 확인하는 동안 새로 입력하기 시작했으면 덮어쓰지 않는다.
+    if (!draft || isOthers || values !== INITIAL_VALUES) return;
+    draftOwner.current = draft.userId;
     setValues(draft.values);
-    // 송금 단계였던 사람은 이미 돈을 보냈을 수 있어 첫 단계로 되돌리지 않는다.
-    setStep(draft.step);
-  }, []);
+    // 이미 돈을 보냈을 수 있어 송금 단계로 되돌리되, 로그인 확인은 다시 거친다.
+    if (draft.step === "pay") setIsPayRequested(true);
+  }, [isDraftRead, isAuthPending, userId, values]);
 
   useEffect(() => {
     // 되살리기 전에 저장하면 남겨 둔 값을 빈 값으로 덮어쓴다.
     if (!isDraftRead) return;
-    if (step === "done" || values === INITIAL_VALUES) clearDraft();
-    else saveDraft({ step, values });
-  }, [isDraftRead, step, values]);
+    if (step === "done" || values === INITIAL_VALUES) {
+      clearDonationDraft();
+      return;
+    }
+    // 세션이 끊겨 userId가 사라져도 누가 쓴 값인지는 남긴다.
+    if (userId) draftOwner.current = userId;
+    saveDraft({ step, values, userId: draftOwner.current });
+  }, [isDraftRead, step, values, userId]);
 
   const errors = useMemo(() => validate(values), [values]);
   const visibleErrors: DonationFormErrors = useMemo(() => {

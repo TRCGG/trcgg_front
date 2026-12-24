@@ -10,6 +10,7 @@ import Avatar from "@/components/ui/Avatar";
 import { ACCOUNT_ICON_PROPS, ACCOUNT_MENU_ICONS } from "@/components/ui/accountMenuIcons";
 import useDemo from "@/hooks/demo/useDemo";
 import { resetUser } from "@/utils/analytics";
+import { clearDonationDraft } from "@/utils/donationDraft";
 import { GuildInfo } from "@/data/types/auth";
 
 interface DiscordLoginButtonProps {
@@ -184,6 +185,7 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
     // 백엔드 로그아웃 API 호출
     await logout();
     resetUser();
+    clearDonationDraft();
 
     // 페이지 새로고침하여 상태 초기화
     window.location.href = "/";

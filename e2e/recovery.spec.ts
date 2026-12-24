@@ -375,6 +375,30 @@ test("후원 송금 단계에서 새로고침해도 이어 간다", async ({ pag
   await expect(page.locator("#donation-depositor")).toHaveValue("홍길동");
 });
 
+test.describe("후원 송금 단계", () => {
+  test.use({ auth: "member" });
+
+  test("로그인이 풀린 채 돌아오면 계좌 대신 로그인을 안내한다", async ({ page }) => {
+    await page.goto("/donation");
+    await page.getByPlaceholder("랭킹과 최근 후원에 보일 이름").fill("가람");
+    await page.locator("#donation-depositor").fill("홍길동");
+    await page.getByRole("button", { name: "송금 정보 확인" }).click();
+    const payTitle = page.getByRole("heading", { name: "하나은행으로 송금해 주세요" });
+    await expect(payTitle).toBeVisible();
+
+    await page.reload();
+    await expect(payTitle).toBeVisible();
+
+    await page.route(path("/api/auth/me"), (route) =>
+      route.fulfill({ status: 401, json: { status: 401, title: "Unauthorized", detail: "" } })
+    );
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "로그인이 필요합니다" })).toBeVisible();
+    await expect(payTitle).toHaveCount(0);
+    await expect(page.locator("#donation-depositor")).toHaveValue("홍길동");
+  });
+});
+
 test("다른 사이트가 화면을 끼워 넣지 못하게 하는 헤더를 보낸다", async ({ request }) => {
   const responses = await Promise.all(
     ["/", "/recruits/12", "/privacy"].map((url) => request.get(url))
@@ -394,4 +418,29 @@ test("개인정보처리방침의 넓은 표가 휴대폰 화면을 밀지 않�
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
   );
   expect(overflow).toBe(0);
+});
+
+[320, 359, 360].forEach((width) => {
+  test(`폭 ${width}px에서도 경기 상세의 아이템 6칸이 잘리지 않는다`, async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("gmok:demo", "1"));
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/summoners/%EA%B9%80%EB%AF%BC%EC%A4%80/KR1");
+    await page.getByRole("button", { name: "펼치기" }).first().click();
+    await expect(page.getByText("피해량", { exact: true }).last()).toBeVisible();
+
+    const clipped = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('[class*="grid-cols-[48px"] *'))
+        .filter((el) => el.clientWidth > 0 && getComputedStyle(el).overflowX === "hidden")
+        .filter((el) => el.scrollWidth > el.clientWidth && !el.classList.contains("truncate"))
+        .map((el) => el.className)
+    );
+    expect(clipped).toEqual([]);
+    const items = page.locator('[class*="grid-cols-3"]').last().locator("> *");
+    await expect(items).toHaveCount(6);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+    ).toBe(0);
+  });
 });

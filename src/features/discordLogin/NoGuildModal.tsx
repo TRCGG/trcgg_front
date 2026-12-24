@@ -3,6 +3,7 @@ import Modal from "@/components/modal/Modal";
 import { DISCORD_BOT_INSTALL_URL, DISCORD_SUPPORT_URL } from "@/constants/links";
 import { logout } from "@/services/auth";
 import { resetUser } from "@/utils/analytics";
+import { clearDonationDraft } from "@/utils/donationDraft";
 
 interface NoGuildModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ const NoGuildModal = ({ isOpen, onClose }: NoGuildModalProps) => {
   const handleClose = async () => {
     await logout();
     resetUser();
+    clearDonationDraft();
     onClose();
 
     // 페이지 새로고침으로 로그아웃 상태 반영
