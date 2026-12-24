@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { CompetitionSummary } from "@/data/types/competition";
 import {
   competitionInitial,

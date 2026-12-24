@@ -17,7 +17,9 @@ import {
 } from "@/data/types/record";
 import MatchItem from "@/features/matchHistory/MatchItem";
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { useRouter } from "next/router";
+import useQueryParams from "@/hooks/navigation/useQueryParams";
+import useShallowRouter from "@/hooks/navigation/useShallowRouter";
+import { currentPathWithQuery } from "@/utils/urlPath";
 import { useQuery } from "@tanstack/react-query";
 import { getMostPicks, getRecentRecords } from "@/services/record";
 import PositionStats from "@/features/matchHistory/PositionStats";
@@ -71,8 +73,9 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
   const guildId = selectedGuildId || undefined;
 
   // 탭 상태를 URL 쿼리(?tab=)로 승격 — 딥링크/새로고침/뒤로가기 대응. 잘못된 값은 overview로 폴백.
-  const router = useRouter();
-  const tabParam = router.query.tab;
+  const { push } = useShallowRouter();
+  const { params } = useQueryParams();
+  const tabParam = params.get("tab");
   const activeTab: SummonerTab =
     tabParam === "champion" || tabParam === "h2h" || tabParam === "competition"
       ? tabParam
@@ -228,11 +231,8 @@ const UserRecordPanel = ({ riotName, riotTag, data, onRefreshRecords }: Props) =
 
   const handleTabChange = (tab: SummonerTab) => {
     setDisplayCount(RECORD_DISPLAY_COUNT);
-    // URL만 갱신(데이터 refetch·스크롤 리셋 없이). activeTab은 router.query.tab에서 파생됨.
-    router.push({ pathname: router.pathname, query: { ...router.query, tab } }, undefined, {
-      shallow: true,
-      scroll: false,
-    });
+    // URL만 갱신(데이터 refetch·스크롤 리셋 없이). activeTab은 주소의 tab 쿼리에서 파생됨.
+    push(currentPathWithQuery({ tab }));
   };
 
   return (

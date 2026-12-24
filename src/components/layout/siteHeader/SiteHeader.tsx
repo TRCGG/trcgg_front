@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import Wordmark from "@/components/ui/Wordmark";
-import { useRouter } from "next/router";
+import useCurrentUrl from "@/hooks/navigation/useCurrentUrl";
+import useRoutePath from "@/hooks/navigation/useRoutePath";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import LoginHintBubble from "@/components/ui/LoginHintBubble";
 import SiteLiveTag from "@/features/statistics/SiteLiveTag";
@@ -28,8 +29,8 @@ const FOCUS_RING =
  * 메인 바와 서브탭 바를 형제로 두어야 서브탭 바가 페이지 끝까지 sticky로 붙어 있다.
  */
 const SiteHeader = () => {
-  const router = useRouter();
-  const { pathname } = router;
+  const url = useCurrentUrl();
+  const pathname = useRoutePath();
   const { isLoggedIn, isAuthPending, username, canUploadReplay } = useGuildManagement();
 
   const isHome = pathname === "/";
@@ -70,7 +71,7 @@ const SiteHeader = () => {
 
   useEffect(() => {
     setMobileSearchOpen(false);
-  }, [router.asPath]);
+  }, [url]);
 
   const openSearch = () => {
     window.scrollTo({ top: 0 });

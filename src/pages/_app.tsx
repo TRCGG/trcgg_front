@@ -1,7 +1,7 @@
 import type { AppProps } from "next/app";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { useRouter } from "next/router";
+import useRoutePath from "@/hooks/navigation/useRoutePath";
 import useSpriteLoader from "@/hooks/common/useSpriteLoader";
 import Footer from "@/components/layout/Footer";
 import SiteHeader from "@/components/layout/siteHeader/SiteHeader";
@@ -49,7 +49,7 @@ const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
       () => sessionToast.show("로그인이 만료되었습니다. 다시 로그인해 주세요.", { tone: "error" })
     )
   );
-  const router = useRouter();
+  const routePath = useRoutePath();
 
   // sprite 데이터 로드 최초 1회
   useSpriteLoader();
@@ -57,15 +57,14 @@ const MyApp = ({ Component, pageProps }: AppPropsWithLayout) => {
   // 페이지가 getLayout을 제공하면 그 레이아웃으로 감싸 렌더(라우트 전환 사이 레이아웃 유지)
   const getLayout = Component.getLayout ?? ((page) => page);
 
-  const isFullBleed =
-    FULL_BLEED_PAGES.includes(router.pathname) || router.pathname.startsWith("/board");
+  const isFullBleed = FULL_BLEED_PAGES.includes(routePath) || routePath.startsWith("/board");
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* useGuildManagement가 useQuery를 쓰므로 QueryClientProvider 안쪽이어야 한다. */}
       <GuildProvider>
         <div className="flex min-h-screen flex-col">
-          {!HEADERLESS_PAGES.includes(router.pathname) && <SiteHeader />}
+          {!HEADERLESS_PAGES.includes(routePath) && <SiteHeader />}
           {/* 좌우 여백은 여기서만 준다. 푸터는 이 바깥에 있어야 화면을 꽉 채운다. */}
           <div className={`flex-1 ${isFullBleed ? "" : "px-2 md:px-0"}`}>
             {getLayout(<Component {...pageProps} />)}
