@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   DONATION_AMOUNT_MAX,
   DONATION_AMOUNT_MIN,
@@ -6,6 +6,7 @@ import {
   DONATION_NAME_MAX,
   DONATION_PENDING_LIMIT,
 } from "@/data/types/donation";
+import { DEMO_USER_ID } from "@/demo/demoMode";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import useDemo from "@/hooks/demo/useDemo";
 import useCreateDonation from "@/hooks/donation/useCreateDonation";
@@ -115,33 +116,43 @@ const useDonationFlow = () => {
   const [isPayRequested, setIsPayRequested] = useState(false);
 
   const [isDraftRead, setIsDraftRead] = useState(false);
+  /** 송금 단계였지만 로그인을 아직 확인하지 못해 첫 단계를 보여 주는 중 */
+  const [isPayHeld, setIsPayHeld] = useState(false);
+  const [draftOwner, setDraftOwner] = useState<string | null>(null);
 
-  const draftOwner = useRef<string | null>(null);
+  // isDemo로 보면 안 된다. 로그인하러 떠날 때 데모가 먼저 꺼지고 데모 계정 정보는 잠시 남는다.
+  const writerId = userId && userId !== DEMO_USER_ID ? userId : null;
+  const isOthersDraft = !!draftOwner && !!writerId && draftOwner !== writerId;
 
   useEffect(() => {
-    if (isDraftRead || isAuthPending) return;
-    setIsDraftRead(true);
     const draft = readDraft();
-    const isOthers = !!draft?.userId && !!userId && draft.userId !== userId;
-    // 로그인을 확인하는 동안 새로 입력하기 시작했으면 덮어쓰지 않는다.
-    if (!draft || isOthers || values !== INITIAL_VALUES) return;
-    draftOwner.current = draft.userId;
+    setIsDraftRead(true);
+    if (!draft) return;
     setValues(draft.values);
+    setDraftOwner(draft.userId);
     // 이미 돈을 보냈을 수 있어 송금 단계로 되돌리되, 로그인 확인은 다시 거친다.
-    if (draft.step === "pay") setIsPayRequested(true);
-  }, [isDraftRead, isAuthPending, userId, values]);
+    if (draft.step !== "pay") return;
+    setIsPayHeld(true);
+    setIsPayRequested(true);
+  }, []);
+
+  // 세션이 끊겨 writerId가 사라져도 누가 쓴 값인지는 남긴다.
+  useEffect(() => {
+    if (!isDraftRead || isAuthPending || !writerId) return;
+    setDraftOwner(writerId);
+    if (!isOthersDraft) return;
+    setValues(INITIAL_VALUES);
+    setStep("form");
+    setIsPayHeld(false);
+    setIsPayRequested(false);
+  }, [isDraftRead, isAuthPending, writerId, isOthersDraft]);
 
   useEffect(() => {
     // 되살리기 전에 저장하면 남겨 둔 값을 빈 값으로 덮어쓴다.
     if (!isDraftRead) return;
-    if (step === "done" || values === INITIAL_VALUES) {
-      clearDonationDraft();
-      return;
-    }
-    // 세션이 끊겨 userId가 사라져도 누가 쓴 값인지는 남긴다.
-    if (userId) draftOwner.current = userId;
-    saveDraft({ step, values, userId: draftOwner.current });
-  }, [isDraftRead, step, values, userId]);
+    if (step === "done" || values === INITIAL_VALUES) clearDonationDraft();
+    else saveDraft({ step: isPayHeld ? "pay" : step, values, userId: draftOwner });
+  }, [isDraftRead, step, isPayHeld, values, draftOwner]);
 
   const errors = useMemo(() => validate(values), [values]);
   const visibleErrors: DonationFormErrors = useMemo(() => {
@@ -186,7 +197,7 @@ const useDonationFlow = () => {
 
   // 돈이 오가기 전에 로그인을 확인한다. 송금 뒤에 막히면 접수 없이 돈만 보낸 상태가 된다.
   useEffect(() => {
-    if (!isPayRequested || isAuthPending) return;
+    if (!isPayRequested || isAuthPending || isOthersDraft) return;
     setIsPayRequested(false);
     if (Object.keys(errors).length > 0) return;
     if (!isLoggedIn && isAuthError) {
@@ -201,8 +212,9 @@ const useDonationFlow = () => {
       return;
     }
     setSubmitError("");
+    setIsPayHeld(false);
     setStep("pay");
-  }, [isPayRequested, isAuthPending, isAuthError, isLoggedIn, isDemo, errors]);
+  }, [isPayRequested, isAuthPending, isOthersDraft, isAuthError, isLoggedIn, isDemo, errors]);
 
   const backToForm = () => {
     setSubmitError("");

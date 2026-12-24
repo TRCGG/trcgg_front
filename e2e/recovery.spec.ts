@@ -389,12 +389,42 @@ test.describe("후원 송금 단계", () => {
     await page.reload();
     await expect(payTitle).toBeVisible();
 
+    let isExpired = true;
     await page.route(path("/api/auth/me"), (route) =>
-      route.fulfill({ status: 401, json: { status: 401, title: "Unauthorized", detail: "" } })
+      isExpired
+        ? route.fulfill({ status: 401, json: { status: 401, title: "Unauthorized", detail: "" } })
+        : route.fallback()
     );
     await page.reload();
     await expect(page.getByRole("heading", { name: "로그인이 필요합니다" })).toBeVisible();
     await expect(payTitle).toHaveCount(0);
+    await expect(page.locator("#donation-depositor")).toHaveValue("홍길동");
+
+    isExpired = false;
+    await page.reload();
+    await expect(payTitle).toBeVisible();
+  });
+});
+
+test.describe("데모에서 쓴 후원 내용", () => {
+  test.use({ auth: "member" });
+
+  test("안내대로 로그인하고 돌아와도 남는다", async ({ page }) => {
+    await page.route(path("/api/auth/login"), (route) =>
+      route.fulfill({ status: 302, headers: { location: "/donation" } })
+    );
+    await page.goto("/about");
+    await page.evaluate(() => sessionStorage.setItem("gmok:demo", "1"));
+    await page.goto("/donation");
+    await page.getByPlaceholder("랭킹과 최근 후원에 보일 이름").fill("가람");
+    await page.locator("#donation-depositor").fill("홍길동");
+    await page.getByRole("button", { name: "송금 정보 확인" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /로그인/ }).click();
+
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/donation$/);
+    expect(await page.evaluate(() => sessionStorage.getItem("gmok:demo"))).toBeNull();
     await expect(page.locator("#donation-depositor")).toHaveValue("홍길동");
   });
 });

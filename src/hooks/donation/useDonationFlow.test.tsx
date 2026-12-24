@@ -222,10 +222,65 @@ describe("새로고침", () => {
     first.rerender();
     first.unmount();
 
+    mockAuth(false, true);
+    const { result, rerender } = setup();
     mockAuth(true, false, "2");
-    const { result } = setup();
+    rerender();
     expect(result.current).toMatchObject({ step: "form", isLoginOpen: false });
     expect(result.current.values.displayName).toBe("");
+    expect(sessionStorage.getItem("donation-draft")).toBeNull();
+  });
+
+  it("데모에서 쓴 값은 로그인하고 돌아와도 남는다", () => {
+    mockAuth(true, false, "demo");
+    mockDemo(true);
+    const first = setup();
+    toPay(first.result);
+    expect(first.result.current.isLoginOpen).toBe(true);
+    mockDemo(false);
+    first.rerender();
+    first.unmount();
+
+    mockAuth(true);
+    const { result } = setup();
+    expect(result.current.values.displayName).toBe("가람");
+  });
+
+  it("로그인을 확인하는 동안 금액을 바꿔도 나머지 값과 송금 단계를 잃지 않는다", () => {
+    const first = setup();
+    toPay(first.result);
+    first.unmount();
+
+    mockAuth(false, true);
+    const { result, rerender } = setup();
+    expect(result.current.values.displayName).toBe("가람");
+    act(() => result.current.pickPreset(10000));
+    mockAuth(true);
+    rerender();
+    expect(result.current.step).toBe("pay");
+    expect(result.current.values).toMatchObject({ amount: 10000, displayName: "가람" });
+  });
+
+  it.each([
+    ["세션이 끊긴", false],
+    ["로그인 확인에 실패한", true],
+  ])("%s 채 돌아왔다가 다시 로그인하면 송금 단계로 이어 간다", (_, isAuthError) => {
+    const first = setup();
+    toPay(first.result);
+    first.unmount();
+
+    jest.mocked(useGuildManagement).mockReturnValue({
+      isLoggedIn: false,
+      isAuthPending: false,
+      isAuthError,
+    } as ReturnType<typeof useGuildManagement>);
+    const second = setup();
+    expect(second.result.current.step).toBe("form");
+    second.unmount();
+
+    mockAuth(true);
+    const { result } = setup();
+    expect(result.current.step).toBe("pay");
   });
 
   it("접수가 끝난 뒤에는 처음부터 시작한다", async () => {

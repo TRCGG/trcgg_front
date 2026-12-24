@@ -1,6 +1,7 @@
 import { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { DEMO_FEATURED, DEMO_GUILD_ID, DEMO_GUILD_NAME } from "@/demo/demoData";
 import * as demo from "@/demo/demoAggregates";
+import { DEMO_USER_ID } from "@/demo/demoMode";
 import * as comp from "@/demo/demoCompetitions";
 import type { Position } from "@/services/statistics";
 import type { ChampionCombinationType } from "@/data/types/leaderboard";
@@ -45,7 +46,7 @@ const ROUTES: [string[], Handler][] = [
     ["api", "auth", "me"],
     () => ({
       user: {
-        id: "demo",
+        id: DEMO_USER_ID,
         username: DEMO_FEATURED.riotName,
         global_name: DEMO_FEATURED.riotName,
         avatar: "",
