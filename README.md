@@ -75,15 +75,15 @@ npm run dev             # http://localhost:3000
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog 프로젝트 API 키(`phc_...`) |
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog 수집 주소. 비우면 US 리전(`https://us.i.posthog.com`)을 씁니다 |
 
-로컬에서 dev API를 쓰려면 `.env.local`에 `NEXT_PUBLIC_API_BASE_URL=http://localhost:3000`과 `API_PROXY_TARGET=https://dev-api.gmok.kr`을 넣습니다.
+로컬에서 dev API를 쓰려면 `.env.local`에 `NEXT_PUBLIC_API_BASE_URL=http://localhost:3000`과 `API_PROXY_TARGET=https://dev-api.gmok.kr`을 넣습니다. 이 설정은 `npm run dev`에서만 동작합니다. `npm start`는 `/api` 요청을 넘겨주지 않으므로, 빌드 결과를 확인할 때는 `NEXT_PUBLIC_API_BASE_URL`에 실제 API 주소를 넣고 다시 빌드합니다.
 
 ## 스크립트
 
 ```bash
 npm run dev          # 개발 서버
-npm run build        # 프로덕션 빌드
-npm run build:static # 배포용 정적 파일을 out/에 생성
-npm start            # 빌드 결과 실행
+npm run build        # 배포용 정적 파일을 out/에 생성
+npm run build:static # build와 같음 (Cloudflare 빌드 명령)
+npm start            # 빌드 결과(out/)를 Cloudflare 로컬 서버로 실행
 npm run lint         # ESLint
 npm run format       # Prettier
 npm test             # 단위 테스트 (Jest)
@@ -112,8 +112,8 @@ GitHub Actions(`.github/workflows/test.yml`)가 단위 테스트와 E2E를 돌�
 npx playwright install chromium
 ```
 
-`e2e/*.spec.ts`가 `page.route`로 만든 가짜 응답으로 화면 흐름을 확인합니다. 먼저 빌드한 뒤
-정적 파일로 내보낸 결과(`out/`)를 Cloudflare 로컬 서버(wrangler)로 `localhost:3100`에 직접 띄우므로 `npm run dev`가 없어도 됩니다. `.next`를 같이 쓰므로 같은 폴더의
+`e2e/*.spec.ts`가 `page.route`로 만든 가짜 응답으로 화면 흐름을 확인합니다. 먼저 빌드한
+결과(`out/`)를 Cloudflare 로컬 서버(wrangler)로 `localhost:3100`에 직접 띄우므로 `npm run dev`가 없어도 됩니다. `.next`를 같이 쓰므로 같은 폴더의
 `npm run dev`나 `npm run build`와 동시에 돌리지 않습니다. 실패한 테스트의 trace와 리포트는
 `test-results/`, `playwright-report/`에 남습니다(`npx playwright show-report`).
 
@@ -127,7 +127,7 @@ npx playwright install chromium
 
 ## 기술 스택
 
-- **Next.js 13** (Pages Router) · **React 18** · TypeScript
+- **Next.js 16** (Pages Router, 정적 export) · **React 19** · TypeScript
 - **TanStack Query v5** + **axios**
 - **PostHog** — 제품 분석. 이벤트 이름과 호출은 `src/utils/analytics.ts`에 모아 둡니다
 - **Tailwind CSS** — 색상 토큰은 `src/styles/colors.js` 한 곳에서 관리합니다

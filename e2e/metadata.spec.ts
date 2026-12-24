@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 const titleTag = (title: string) => new RegExp(`<title[^>]*>${title}</title>`);
-const NOINDEX = /<meta name="robots" content="noindex"\s*\/?>/;
+const NOINDEX = /<meta name="robots" content="noindex"[^>]*>/;
 
 // 크롤러는 자바스크립트를 돌리기 전의 HTML을 보므로 서버가 준 원본을 확인한다
 test.describe("서버가 주는 HTML의 제목과 색인 여부", () => {

@@ -7,7 +7,7 @@ const OG_IMAGE = `${SITE_URL}/og-image.png`;
 class MyDocument extends Document {
   render() {
     return (
-      <Html lang="ko">
+      <Html lang="ko" data-scroll-behavior="smooth">
         <Head>
           {/* 브라우저 탭 아이콘(파비콘) */}
           <link rel="icon" type="image/png" href="/og-mini.png" />

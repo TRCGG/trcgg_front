@@ -34,7 +34,7 @@ module.exports = {
     tsconfigRootDir: __dirname,
     project: ["./tsconfig.json"],
   },
-  ignorePatterns: [".eslintrc.js", "playwright-report/", "test-results/"],
+  ignorePatterns: [".eslintrc.js", "next-env.d.ts", "playwright-report/", "test-results/"],
   plugins: ["@typescript-eslint", "react", "jsx-a11y", "prettier"],
   rules: {
     "react/react-in-jsx-scope": "off",

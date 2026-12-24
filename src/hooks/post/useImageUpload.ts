@@ -47,7 +47,7 @@ const uploadImage = async (file: File): Promise<string> => {
  * 업로드 중에도 타이핑이 이어지므로 위치가 아니라 업로드마다 고유한 토큰으로 자리를 찾는다.
  */
 const useImageUpload = (
-  textareaRef: RefObject<HTMLTextAreaElement>,
+  textareaRef: RefObject<HTMLTextAreaElement | null>,
   updateContent: ContentUpdater,
   notify: ShowToast
 ) => {

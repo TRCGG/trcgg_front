@@ -26,8 +26,6 @@ export default defineConfig({
     env: {
       WRANGLER_SEND_METRICS: "false",
       NEXT_PUBLIC_API_BASE_URL: BASE_URL,
-      // .env.local의 dev-api 프록시로 새지 않게 닿지 않는 주소로 덮는다. 빈 문자열은 Next가 .env 값으로 다시 채운다
-      API_PROXY_TARGET: "http://127.0.0.1:9",
     },
   },
 });
