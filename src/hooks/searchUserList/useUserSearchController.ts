@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import useDebouncedRiotNameTag from "@/hooks/searchUserList/useDebouncedRiotNameTag";
 import useUserSearchQuery from "@/hooks/searchUserList/useUserSearchQuery";
 import { handleRiotNameSearch } from "@/utils/parseRiotSearch";
@@ -29,7 +29,7 @@ const useUserSearchController = (searchTerm: string, guildId: string) => {
 
     track("summoner_searched");
 
-    // 태그 없이 검색하면 [riotName].tsx가 결과 1개일 때 태그까지 있는 주소로 넘긴다.
+    // 태그 없이 검색하면 SummonerSearchPage가 결과 1개일 때 태그까지 있는 주소로 넘긴다.
     const namePath = `/summoners/${encodeURIComponent(riotName)}`;
     router.push(riotNameTag ? `${namePath}/${encodeURIComponent(riotNameTag)}` : namePath);
   };

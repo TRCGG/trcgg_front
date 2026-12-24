@@ -1,6 +1,9 @@
 import { useEffect } from "react";
-import { useRouter } from "next/router";
 import { RecruitType } from "@/data/types/recruit";
+import useCurrentUrl from "@/hooks/navigation/useCurrentUrl";
+import useQueryParams from "@/hooks/navigation/useQueryParams";
+import useShallowRouter from "@/hooks/navigation/useShallowRouter";
+import buildQuery from "@/utils/buildQuery";
 
 export type RecruitTab = "open" | "closed";
 export type RecruitTypeFilter = RecruitType | "ALL";
@@ -21,32 +24,28 @@ export const recruitListPath = () => lastListPath;
 
 /** 상세에 다녀와도 남도록 필터를 주소에 둔다. */
 const useRecruitFilter = () => {
-  const { query, asPath, replace } = useRouter();
+  const url = useCurrentUrl();
+  const { params } = useQueryParams();
+  const { replace } = useShallowRouter();
 
   useEffect(() => {
-    lastListPath = asPath;
-  }, [asPath]);
+    lastListPath = url;
+  }, [url]);
 
   const filter: RecruitFilter = {
-    tab: query.tab === "closed" ? "closed" : "open",
-    type: TYPES.find((type) => type === query.type) ?? "ALL",
-    onlyApplicable: query.applicable === "1",
+    tab: params.get("tab") === "closed" ? "closed" : "open",
+    type: TYPES.find((type) => type === params.get("type")) ?? "ALL",
+    onlyApplicable: params.get("applicable") === "1",
   };
 
   const setFilter = (change: Partial<RecruitFilter>) => {
     const next = { ...filter, ...change };
-    replace(
-      {
-        pathname: LIST_PATH,
-        query: {
-          ...(next.tab === "closed" && { tab: next.tab }),
-          ...(next.type !== "ALL" && { type: next.type }),
-          ...(next.onlyApplicable && { applicable: "1" }),
-        },
-      },
-      undefined,
-      { shallow: true, scroll: false }
-    );
+    const query = buildQuery({
+      tab: next.tab === "closed" ? next.tab : undefined,
+      type: next.type === "ALL" ? undefined : next.type,
+      applicable: next.onlyApplicable ? "1" : undefined,
+    });
+    replace(`${LIST_PATH}${query}`);
   };
 
   return { ...filter, setFilter };

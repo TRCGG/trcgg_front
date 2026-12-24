@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { useRouter } from "next/router";
+import useQueryParams from "@/hooks/navigation/useQueryParams";
+import useShallowRouter from "@/hooks/navigation/useShallowRouter";
+import { currentPathWithQuery } from "@/utils/urlPath";
 import { H2HDetail, H2HRelation } from "@/data/types/h2h";
 import { topLaneMatchup } from "./h2hHelpers";
 import OpponentSearchInput from "./OpponentSearchInput";
@@ -25,19 +27,15 @@ interface Props {
 }
 
 const H2HResultSection = ({ data, guildId, meName, meTag, onSelect, onClear }: Props) => {
-  const router = useRouter();
+  const { push } = useShallowRouter();
+  const { params } = useQueryParams();
   // 맞붙은 기록이 없고 함께한 기록만 있으면 "함께한"으로 시작
   const initialRelation: H2HRelation =
     data.against.games === 0 && data.together.games > 0 ? "with" : "against";
-  const relParam = router.query.rel;
+  const relParam = params.get("rel");
   const relation: H2HRelation =
     relParam === "with" || relParam === "against" ? relParam : initialRelation;
-  const handleRelationChange = (next: H2HRelation) => {
-    router.push({ pathname: router.pathname, query: { ...router.query, rel: next } }, undefined, {
-      shallow: true,
-      scroll: false,
-    });
-  };
+  const handleRelationChange = (next: H2HRelation) => push(currentPathWithQuery({ rel: next }));
   // 최근 맞대결 리스트의 "맞라인만" 토글 (매치업 섹션은 자체 상태로 관리)
   const [recentSameLane, setRecentSameLane] = useState(false);
 

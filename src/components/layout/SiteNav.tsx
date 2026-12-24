@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import Wordmark from "@/components/ui/Wordmark";
-import { useRouter } from "next/router";
+import useRoutePath from "@/hooks/navigation/useRoutePath";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import { DISCORD_BOT_INSTALL_URL } from "@/constants/links";
@@ -20,7 +20,7 @@ const isActive = (pathname: string, href: string) =>
 
 /** 서비스 소개·이용방법·FAQ·게시판이 함께 쓰는 상단 내비게이션. */
 const SiteNav = () => {
-  const { pathname } = useRouter();
+  const pathname = useRoutePath();
   const { username, isAuthPending } = useGuildManagement();
 
   return (

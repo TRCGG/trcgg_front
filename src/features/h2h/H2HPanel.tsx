@@ -1,5 +1,7 @@
 import { useMemo } from "react";
-import { useRouter } from "next/router";
+import useQueryParams from "@/hooks/navigation/useQueryParams";
+import useShallowRouter from "@/hooks/navigation/useShallowRouter";
+import { currentPathWithQuery } from "@/utils/urlPath";
 import { useQuery } from "@tanstack/react-query";
 import { FrequentOpponent, H2HCandidate, H2HDetail } from "@/data/types/h2h";
 import { getFrequentOpponents, getH2HDetail } from "@/services/h2h";
@@ -45,23 +47,15 @@ const parseVs = (vs: string): SelectedOpponent => {
 };
 
 const H2HPanel = ({ riotName, riotTag, guildId }: Props) => {
-  const router = useRouter();
-  const vsParam = typeof router.query.vs === "string" ? router.query.vs : null;
+  const { push } = useShallowRouter();
+  const { params } = useQueryParams();
+  const vsParam = params.get("vs");
   const opponent = useMemo<SelectedOpponent | null>(
     () => (vsParam ? parseVs(vsParam) : null),
     [vsParam]
   );
 
-  const pushVs = (vs: string | null) => {
-    const query = { ...router.query };
-    delete query.rel;
-    if (vs) query.vs = vs;
-    else delete query.vs;
-    router.push({ pathname: router.pathname, query }, undefined, {
-      shallow: true,
-      scroll: false,
-    });
-  };
+  const pushVs = (vs: string | null) => push(currentPathWithQuery({ rel: null, vs: vs || null }));
 
   const { data: frequentData, isLoading: isLoadingFrequent } = useQuery<FrequentOpponent[]>({
     queryKey: ["h2hFrequent", guildId, riotName, riotTag],

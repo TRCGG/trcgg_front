@@ -187,7 +187,7 @@ const guildId = typeof window !== "undefined" ? localStorage.getItem("guildId") 
 
 **제안 방향** — 커서/페이지 기반 페이지네이션 + `useInfiniteQuery`.
 
-**참고 위치** — 기존 위반: `src/services/statistics.ts`(100000), `src/services/record.ts`의 최근 전적(200), `src/pages/clan/`의 `status.tsx`·`sub-accounts.tsx`·`upload.tsx`(1000), 대회 통계(500).
+**참고 위치** — 기존 위반: `src/services/statistics.ts`(100000), `src/services/record.ts`의 최근 전적(200), `src/features/clanManage/`의 `ClanMemberStatusPage.tsx`·`ClanSubAccountsPage.tsx`·`ClanUploadPage.tsx`(1000), 대회 통계(500).
 
 ---
 

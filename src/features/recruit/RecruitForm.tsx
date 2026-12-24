@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import useNow from "@/hooks/common/useNow";
 import useSaveRecruit from "@/hooks/recruit/useSaveRecruit";

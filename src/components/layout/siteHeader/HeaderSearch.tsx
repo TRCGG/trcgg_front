@@ -1,5 +1,6 @@
 import { FocusEvent, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
+import useCurrentUrl from "@/hooks/navigation/useCurrentUrl";
 import SearchBarResultList from "@/features/search/SearchBarResultList";
 import RecentSearchList from "@/features/search/RecentSearchList";
 import useClickOutside from "@/hooks/common/useClickOutside";
@@ -16,6 +17,7 @@ interface Props {
 /** 헤더 검색창. 헤더가 페이지를 옮겨도 남아 있어서, 이동하면 입력과 목록을 비운다. */
 const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => {
   const router = useRouter();
+  const url = useCurrentUrl();
   const { guildId } = useGuildManagement();
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocused, setIsFocused] = useState(false);
@@ -30,7 +32,7 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
   useEffect(() => {
     setSearchTerm("");
     setIsFocused(false);
-  }, [router.asPath]);
+  }, [url]);
 
   useEffect(() => {
     if (!isFocused) return undefined;

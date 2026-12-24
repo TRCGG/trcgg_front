@@ -1,11 +1,12 @@
 import { ReactNode } from "react";
 import Head from "next/head";
-import { useRouter } from "next/router";
 import NoIndex from "@/components/layout/NoIndex";
 import SkeletonBar from "@/components/ui/SkeletonBar";
+import useRoutePath from "@/hooks/navigation/useRoutePath";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import { canManageGuild, getRoleMeta } from "@/data/types/guildMember";
 import { startDiscordLoginFrom } from "@/utils/discordLogin";
+import { currentPath } from "@/utils/urlPath";
 import ClanSidebar from "./ClanSidebar";
 import ClanMobileMenu from "./ClanMobileMenu";
 import { CARD_CLASS, ClanListSkeleton } from "./ClanUi";
@@ -42,7 +43,7 @@ const LayoutSkeleton = () => (
 );
 
 const ClanManageLayout = ({ title, description, children }: Props) => {
-  const router = useRouter();
+  const routePath = useRoutePath();
   const { isLoggedIn, isAuthPending, hasOwnGuild, currentRole, isLoadingGuilds } = usePageHeader();
   const canManage = canManageGuild(currentRole);
 
@@ -55,7 +56,7 @@ const ClanManageLayout = ({ title, description, children }: Props) => {
           action={
             <button
               type="button"
-              onClick={() => startDiscordLoginFrom(router.asPath)}
+              onClick={() => startDiscordLoginFrom(currentPath())}
               className="mt-5 h-10 rounded-lg bg-landing-discord px-5 text-sm font-semibold text-white transition-colors hover:bg-landing-discordHover"
             >
               디스코드로 로그인
@@ -70,12 +71,9 @@ const ClanManageLayout = ({ title, description, children }: Props) => {
 
     return (
       <div className="flex items-start gap-6">
-        <ClanSidebar
-          activePath={router.pathname}
-          roleLabel={getRoleMeta(currentRole ?? "").label}
-        />
+        <ClanSidebar activePath={routePath} roleLabel={getRoleMeta(currentRole ?? "").label} />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <ClanMobileMenu activePath={router.pathname} />
+          <ClanMobileMenu activePath={routePath} />
           <div className="pb-2">
             <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
               {title}

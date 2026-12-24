@@ -139,10 +139,10 @@ npx playwright install chromium
 ```
 src/
 ├── components/   # 범용 UI (layout, form, modal, ui)
-├── features/     # 도메인 단위 컴포넌트
-├── pages/        # 라우트
+├── features/     # 도메인 단위 컴포넌트, 페이지 본문(*Page.tsx)
+├── pages/        # 라우트 (제목·색인 설정·레이아웃만 두고 본문은 features에서 가져온다)
 ├── services/     # API 레이어
-├── hooks/        # React Query 훅
+├── hooks/        # React Query 훅, 주소·이동 훅(navigation/)
 ├── data/types/   # 타입 정의
 ├── utils/        # 유틸리티
 └── styles/       # 전역 CSS, 색상 팔레트
