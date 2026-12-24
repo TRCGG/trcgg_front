@@ -1,8 +1,11 @@
+import { ReactNode } from "react";
+
 interface Props {
   text: string;
+  children?: ReactNode;
 }
 
-const TextCard = ({ text }: Props) => (
+const TextCard = ({ text, children }: Props) => (
   <main className="mt-14 flex flex-col gap-3">
     <div className="flex w-full flex-col items-center justify-center gap-3 rounded-xl border border-surface-cardBorder bg-surface-card px-4 py-10 text-center">
       <svg
@@ -19,6 +22,7 @@ const TextCard = ({ text }: Props) => (
         <path d="M12 8h.01M11 12h1v4h1" />
       </svg>
       <p className="text-sm text-surface-muted">{text}</p>
+      {children}
     </div>
   </main>
 );

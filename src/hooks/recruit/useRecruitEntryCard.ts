@@ -44,6 +44,7 @@ const useRecruitEntryCard = (guildId: string, recruitId: number, memberId: strin
     data: card,
     isLoading,
     isError,
+    refetch,
   } = useQuery<RecruitEntryCard>({
     queryKey: recruitKeys.card(guildId, recruitId, memberId),
     queryFn: () => getRecruitEntryCard(guildId, recruitId, memberId as string),
@@ -64,6 +65,7 @@ const useRecruitEntryCard = (guildId: string, recruitId: number, memberId: strin
     data: card && needsRecord ? withRecord(card, recordOf(record.data, card)) : card,
     isLoading: isLoading || record.isLoading,
     isError,
+    refetch,
   };
 };
 

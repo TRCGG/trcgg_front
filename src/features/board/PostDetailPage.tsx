@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoadError from "@/components/ui/LoadError";
 import { PostDetailSkeleton } from "@/features/board/BoardSkeletons";
 import { POST_CATEGORY_LABEL } from "@/data/types/post";
 import usePathParams from "@/hooks/navigation/usePathParams";
@@ -12,7 +13,7 @@ import { BTN_NEUTRAL } from "@/features/board/buttonClass";
 const PostDetailPage = () => {
   const { isReady, params } = usePathParams("/board/[postId]");
   const postId = parsePostId(params.postId);
-  const { post, isNotFound, isError, isLoading } = usePostDetail(postId);
+  const { post, isNotFound, isLoadingError, isLoading, refetch } = usePostDetail(postId);
 
   const renderBody = () => {
     if (!isReady || isLoading) return <PostDetailSkeleton />;
@@ -26,10 +27,10 @@ const PostDetailPage = () => {
         </div>
       );
     }
-    if (isError || !post) {
+    if (isLoadingError || !post) {
       return (
-        <div className="border-t border-surface-chipBorder py-20 text-center text-sm text-board-meta">
-          글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+        <div className="border-t border-surface-chipBorder py-8">
+          <LoadError message="글을 불러오지 못했습니다." onRetry={refetch} />
         </div>
       );
     }
@@ -56,7 +57,7 @@ const PostDetailPage = () => {
     );
   };
 
-  const showsPost = isReady && !isLoading && !isNotFound && !isError && !!post;
+  const showsPost = isReady && !isLoading && !isNotFound && !isLoadingError && !!post;
   const listHref = post ? `/board?category=${post.category}` : "/board";
 
   return (

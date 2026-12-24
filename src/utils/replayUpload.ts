@@ -50,10 +50,11 @@ export const buildUploadBatches = (list: UploadUnit[]): UploadUnit[][] => {
   return batches;
 };
 
-export type ExcludeReason = "extension" | "oversize";
+export type ExcludeReason = "extension" | "empty" | "oversize";
 
 export const EXCLUDE_LABEL: Record<ExcludeReason, string> = {
   extension: ".rofl 아님",
+  empty: "빈 파일",
   oversize: `${MAX_FILE_SIZE_MB}MB 초과`,
 };
 
@@ -63,21 +64,27 @@ export interface ExcludedFile {
   reason: ExcludeReason;
 }
 
-/** 새로 담긴 파일을 확장자·용량으로 갈라낸다. 이미 담긴 이름은 조용히 건너뛴다. */
+/** 새로 담긴 파일을 확장자·용량으로 갈라낸다. 이미 담긴 이름은 duplicates로 돌려준다. */
 export const classifyIncoming = (
   incoming: FileList,
   takenNames: Set<string>
-): { valid: File[]; excluded: ExcludedFile[] } => {
+): { valid: File[]; excluded: ExcludedFile[]; duplicates: string[] } => {
   const seen = new Set(takenNames);
   const valid: File[] = [];
   const excluded: ExcludedFile[] = [];
+  const duplicates: string[] = [];
 
   Array.from(incoming).forEach((file) => {
-    if (seen.has(file.name)) return;
+    if (seen.has(file.name)) {
+      duplicates.push(file.name);
+      return;
+    }
     seen.add(file.name);
     const sizeMB = (file.size / 1024 / 1024).toFixed(1);
     if (!file.name.toLowerCase().endsWith(".rofl")) {
       excluded.push({ name: file.name, sizeMB, reason: "extension" });
+    } else if (file.size === 0) {
+      excluded.push({ name: file.name, sizeMB, reason: "empty" });
     } else if (file.size > MAX_FILE_SIZE) {
       excluded.push({ name: file.name, sizeMB, reason: "oversize" });
     } else {
@@ -85,7 +92,18 @@ export const classifyIncoming = (
     }
   });
 
-  return { valid, excluded };
+  return { valid, excluded, duplicates };
+};
+
+const DUPLICATE_NAMES_SHOWN = 2;
+
+export const duplicateNotice = (names: string[]): string | null => {
+  if (names.length === 0) return null;
+  const rest = names.length - DUPLICATE_NAMES_SHOWN;
+  const shown = names.slice(0, DUPLICATE_NAMES_SHOWN).join(", ");
+  return `목록에 같은 이름이 있어 ${names.length}개를 담지 않았습니다: ${shown}${
+    rest > 0 ? ` 외 ${rest}개` : ""
+  }. 다른 경기라면 파일 이름을 바꿔 다시 담아 주세요.`;
 };
 
 // 대회 업로드는 파일 처리 전에 대회를 검증하고, 실패하면 요청 전체가 400으로 끝난다.

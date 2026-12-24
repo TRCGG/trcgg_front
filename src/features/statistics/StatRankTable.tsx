@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import LoadError from "@/components/ui/LoadError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 
 export type StatRankStatus = "loading" | "error" | "empty" | "ready";
@@ -7,6 +8,7 @@ interface Props {
   header: ReactNode;
   status: StatRankStatus;
   emptyText: string;
+  onRetry: () => void;
   children: ReactNode;
 }
 
@@ -15,18 +17,7 @@ export const RANK_ROW = "flex items-center gap-1.5 px-3 sm:gap-3.5 sm:px-4";
 
 const SKELETON_ROWS = Array.from({ length: 8 }, (_, i) => i);
 
-const Message = ({ tone, children }: { tone: "muted" | "error"; children: ReactNode }) => (
-  <p
-    role={tone === "error" ? "alert" : undefined}
-    className={`px-4 py-12 text-center text-sm ${
-      tone === "error" ? "text-redText" : "text-surface-muted"
-    }`}
-  >
-    {children}
-  </p>
-);
-
-const StatRankTable = ({ header, status, emptyText, children }: Props) => {
+const StatRankTable = ({ header, status, emptyText, onRetry, children }: Props) => {
   const body = (() => {
     if (status === "loading") {
       return (
@@ -45,8 +36,12 @@ const StatRankTable = ({ header, status, emptyText, children }: Props) => {
         </ul>
       );
     }
-    if (status === "error") return <Message tone="error">데이터를 불러오지 못했습니다.</Message>;
-    if (status === "empty") return <Message tone="muted">{emptyText}</Message>;
+    if (status === "error") {
+      return <LoadError message="데이터를 불러오지 못했습니다." onRetry={onRetry} />;
+    }
+    if (status === "empty") {
+      return <p className="px-4 py-12 text-center text-sm text-surface-muted">{emptyText}</p>;
+    }
     return children;
   })();
 

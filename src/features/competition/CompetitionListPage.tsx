@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CompetitionListSkeleton } from "@/features/competition/CompetitionSkeletons";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoginRequired from "@/components/ui/LoginRequired";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
 import useCompetitions from "@/hooks/competition/useCompetitions";
@@ -21,6 +24,8 @@ const CompetitionListPage = () => {
     isMember,
     hasOwnGuild,
     isLoggedIn,
+    isAuthPending,
+    isAuthError,
     currentRole,
     isLoadingGuilds,
   } = usePageHeader();
@@ -30,15 +35,21 @@ const CompetitionListPage = () => {
     competitions,
     isError: isErrorCompetitions,
     isLoading: isLoadingCompetitions,
+    refetch: refetchCompetitions,
   } = useCompetitions(guildId, statusFilter);
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <CompetitionListSkeleton />;
+    if (isAuthPending || isLoadingGuilds) return <CompetitionListSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
+    if (!isLoggedIn) return <LoginRequired />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (isLoadingCompetitions) return <CompetitionListSkeleton />;
-    if (isErrorCompetitions) return <TextCard text="대회 목록을 불러오지 못했습니다" />;
+    if (isErrorCompetitions) {
+      return (
+        <LoadErrorCard message="대회 목록을 불러오지 못했습니다." onRetry={refetchCompetitions} />
+      );
+    }
 
     return (
       <div className="flex flex-col gap-4">

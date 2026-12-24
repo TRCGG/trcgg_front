@@ -4,7 +4,7 @@ import { getAdminPost } from "@/services/post";
 import { isApiError } from "@/services/apiError";
 
 const useAdminPostDetail = (id: number | null, enabled: boolean) => {
-  const { data, error, isError, isLoading } = useQuery<AdminPostDetail>({
+  const { data, error, isLoadingError, isLoading, refetch } = useQuery<AdminPostDetail>({
     queryKey: ["adminPost", "detail", id],
     queryFn: () => getAdminPost(id as number),
     enabled: enabled && id !== null,
@@ -13,8 +13,9 @@ const useAdminPostDetail = (id: number | null, enabled: boolean) => {
   return {
     post: data ?? null,
     isNotFound: isApiError(error) && error.status === 404,
-    isError,
+    isLoadingError,
     isLoading,
+    refetch,
   };
 };
 

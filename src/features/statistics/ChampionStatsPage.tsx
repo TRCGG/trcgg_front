@@ -14,6 +14,7 @@ import ChampionRankItem from "@/features/statistics/ChampionRankItem";
 import { SortBy, SortOrder } from "@/features/statistics/SortHeaderButton";
 import { getChampionStatistics, Position, DatePreset } from "@/services/statistics";
 import { ChampionStatistics } from "@/data/types/statistics";
+import AuthCheckError from "@/components/ui/AuthCheckError";
 import TextCard from "@/components/ui/TextCard";
 import { STALE_TIME } from "@/constants/staleTime";
 
@@ -26,9 +27,11 @@ const ChampionStatsPage = () => {
   const period = usePeriodFilter();
   const { dateMode, season, fromMonth, toMonth } = period.query;
 
-  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isAuthError, isLoadingGuilds } = usePageHeader();
 
-  const { data, isLoading, isFetching, isFetched, isError } = useQuery<ChampionStatistics[]>({
+  const { data, isLoading, isFetching, isFetched, isLoadingError, refetch } = useQuery<
+    ChampionStatistics[]
+  >({
     queryKey: [
       "championStatistics",
       guildId,
@@ -93,7 +96,7 @@ const ChampionStatsPage = () => {
 
   let status: StatRankStatus = "ready";
   if (isLoadingGuilds || isLoading || isFetching) status = "loading";
-  else if (isError) status = "error";
+  else if (isLoadingError) status = "error";
   else if (isFetched && sortedChampions.length === 0) status = "empty";
 
   const tierOf = (rank: number): 1 | 5 | undefined => {
@@ -123,11 +126,14 @@ const ChampionStatsPage = () => {
           />
         </div>
 
-        {noGuild ? (
+        {noGuild && isAuthError && <AuthCheckError />}
+        {noGuild && !isAuthError && (
           <TextCard text={isLoggedIn ? "소속된 클랜이 없습니다" : "로그인 후 이용해주세요"} />
-        ) : (
+        )}
+        {!noGuild && (
           <StatRankTable
             status={status}
+            onRetry={refetch}
             emptyText="5판 이상 플레이한 챔피언이 없어 통계를 보여줄 수 없습니다."
             header={
               <ChampionRankHeader sortBy={sortBy} sortOrder={sortOrder} onSort={handleSort} />

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import Toast from "@/components/ui/Toast";
 import ToggleSwitch from "@/components/ui/ToggleSwitch";
-import { ClanEmpty, ClanErrorBanner, ClanListSkeleton } from "@/features/clanManage/ClanUi";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
+import { ClanEmpty, ClanListSkeleton } from "@/features/clanManage/ClanUi";
 import useToastMessage from "@/hooks/common/useToastMessage";
 import useRecruitSchedules from "@/hooks/recruit/useRecruitSchedules";
 import { RecruitSchedule, RecruitScheduleInput } from "@/data/types/recruit";
@@ -79,7 +80,8 @@ const ScheduleRow = ({ schedule, isToggling, onToggle, onEdit, onDelete }: RowPr
 };
 
 const RecruitScheduleManager = ({ guildId }: { guildId: string }) => {
-  const { schedules, isLoading, isError, save, toggle, remove } = useRecruitSchedules(guildId);
+  const { schedules, isLoading, isLoadingError, refetch, save, toggle, remove } =
+    useRecruitSchedules(guildId);
   const toast = useToastMessage();
   /** "new"는 추가, null이면 목록을 보여 준다 */
   const [editing, setEditing] = useState<RecruitSchedule | "new" | null>(null);
@@ -119,7 +121,7 @@ const RecruitScheduleManager = ({ guildId }: { guildId: string }) => {
     if (isLoading)
       return <ClanListSkeleton rows={3} rowClass="h-[92px]" label="정기 내전 불러오는 중" />;
     if (schedules.length === 0) {
-      return isError ? null : <ClanEmpty>등록된 정기 내전이 없습니다.</ClanEmpty>;
+      return <ClanEmpty>등록된 정기 내전이 없습니다.</ClanEmpty>;
     }
     return (
       <ul>
@@ -166,8 +168,11 @@ const RecruitScheduleManager = ({ guildId }: { guildId: string }) => {
               정기 내전 추가
             </button>
           </div>
-          <ClanErrorBanner message={isError ? "정기 내전을 불러오지 못했습니다." : null} />
-          {!isError && <div className={CARD_CLASS}>{renderRows()}</div>}
+          {isLoadingError ? (
+            <LoadErrorCard message="정기 내전을 불러오지 못했습니다." onRetry={refetch} />
+          ) : (
+            <div className={CARD_CLASS}>{renderRows()}</div>
+          )}
         </section>
       )}
       {deleting && (

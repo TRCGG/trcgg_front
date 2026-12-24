@@ -10,7 +10,10 @@ import usePageHeader from "@/hooks/common/usePageHeader";
 import EmptySearchResultCard from "@/features/summonerRecord/EmptySearchResultCard";
 import { SummonerPageSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import TextCard from "@/components/ui/TextCard";
+import { isApiError } from "@/services/apiError";
 import { STALE_TIME } from "@/constants/staleTime";
 
 const SummonerSearchPage = () => {
@@ -18,11 +21,15 @@ const SummonerSearchPage = () => {
   const { params } = usePathParams("/summoners/[riotName]");
   const riotName = params.riotName ?? "";
 
-  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isAuthError, isLoadingGuilds } = usePageHeader();
 
-  const { data: userRecordData, isLoading: isLoadingUserRecord } = useQuery<
-    MatchDashboardData | MultiplePlayerInfo[]
-  >({
+  const {
+    data: userRecordData,
+    isLoading: isLoadingUserRecord,
+    isLoadingError,
+    error,
+    refetch,
+  } = useQuery<MatchDashboardData | MultiplePlayerInfo[]>({
     queryKey: ["userRecords", riotName, null, guildId],
     queryFn: () => getAllRecords(riotName, null, guildId),
     staleTime: STALE_TIME.MINUTES_3,
@@ -81,6 +88,7 @@ const SummonerSearchPage = () => {
       {(() => {
         // 공개 길드가 있으면 비로그인도 볼 수 있어, 볼 수 있는 길드가 없을 때만 막는다
         if (!isLoadingGuilds && guilds.length === 0) {
+          if (isAuthError) return <AuthCheckError className="mt-14" />;
           return (
             <TextCard text={isLoggedIn ? "소속된 클랜이 없습니다" : "로그인 후 이용해주세요"} />
           );
@@ -115,6 +123,17 @@ const SummonerSearchPage = () => {
 
           // 빈 배열인 경우
           return <EmptySearchResultCard riotName={riotName} />;
+        }
+
+        // 클랜에 없는 소환사는 빈 결과가 아니라 404로 온다
+        if (isLoadingError && !(isApiError(error) && error.status === 404)) {
+          return (
+            <LoadErrorCard
+              className="mt-14"
+              message="전적을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+              onRetry={refetch}
+            />
+          );
         }
 
         // 검색 결과 없음

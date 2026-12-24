@@ -9,5 +9,9 @@ export const getUsers = async (
   guildId?: string
 ): Promise<PlayerInfo[]> => {
   const query = buildQuery({ riotNameTag: riotNameTag ?? undefined });
-  return unwrap(api.get<UserSearchResult>(`/api/guildMember/${guildId ?? ""}/${riotName}${query}`));
+  return unwrap(
+    api.get<UserSearchResult>(
+      `/api/guildMember/${guildId ?? ""}/${encodeURIComponent(riotName)}${query}`
+    )
+  );
 };

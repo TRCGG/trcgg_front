@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import { MyProfile } from "@/data/types/me";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -46,21 +48,23 @@ const FlowSkeleton = () => (
 );
 
 const RiotLinkPage = () => {
-  const { isLoggedIn, isAuthPending } = usePageHeader();
-  const { data: profile, isError } = useMyProfile(isLoggedIn);
+  const { isLoggedIn, isAuthPending, isAuthError } = usePageHeader();
+  const { data: profile, isPending, refetch } = useMyProfile(isLoggedIn);
 
   const content = (() => {
     if (isAuthPending) return <FlowSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
     if (!isLoggedIn) return <MyPageLoginPrompt />;
+    if (isPending) return <FlowSkeleton />;
     // 인증 화면은 프로필을 주기적으로 다시 받으므로, 그중 한 번 실패했다고 진행 중인 화면을 지우지 않는다.
-    if (isError && !profile) {
+    if (!profile) {
       return (
-        <p role="alert" className="py-16 text-center text-sm text-surface-muted">
-          내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-        </p>
+        <LoadErrorCard
+          message="내 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+          onRetry={refetch}
+        />
       );
     }
-    if (!profile) return <FlowSkeleton />;
     return <RiotLinkFlowCard profile={profile} />;
   })();
 

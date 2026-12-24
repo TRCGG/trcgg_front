@@ -1,9 +1,13 @@
 import { ReactNode } from "react";
+import AuthCheckError from "@/components/ui/AuthCheckError";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
+import { startDiscordLoginFrom } from "@/utils/discordLogin";
+import { currentPath } from "@/utils/urlPath";
 
-const Notice = ({ text }: { text: string }) => (
+const Notice = ({ text, children }: { text: string; children?: ReactNode }) => (
   <div className="mx-auto max-w-[960px] border-b border-t border-b-board-rowLine border-t-surface-chipBorder py-20 text-center text-sm text-board-meta">
-    {text}
+    <p>{text}</p>
+    {children}
   </div>
 );
 
@@ -15,12 +19,26 @@ interface Props {
 }
 
 const AdminGate = ({ children, loading }: Props) => {
-  const { isLoggedIn, isSiteAdmin, isLoadingGuilds } = useGuildManagement();
+  const { isLoggedIn, isAuthPending, isAuthError, isSiteAdmin, isLoadingGuilds } =
+    useGuildManagement();
 
   const body = (() => {
-    if (isLoadingGuilds) return loading;
+    if (isLoadingGuilds || isAuthPending) return loading;
     if (isSiteAdmin) return children;
-    if (!isLoggedIn) return <Notice text="로그인 후 이용해 주세요." />;
+    if (isAuthError) return <AuthCheckError className="mx-auto max-w-[960px]" />;
+    if (!isLoggedIn) {
+      return (
+        <Notice text="로그인 후 이용해 주세요.">
+          <button
+            type="button"
+            onClick={() => startDiscordLoginFrom(currentPath())}
+            className="mx-auto mt-5 block h-10 rounded-lg bg-landing-discord px-5 text-sm font-semibold text-white transition-colors hover:bg-landing-discordHover"
+          >
+            디스코드로 로그인
+          </button>
+        </Notice>
+      );
+    }
     return <Notice text="게시판 관리 권한이 없습니다." />;
   })();
 

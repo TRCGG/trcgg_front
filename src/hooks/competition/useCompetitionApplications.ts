@@ -8,7 +8,9 @@ import { STALE_TIME } from "@/constants/staleTime";
  * 화면에서 상태별로 나눈다(신청은 최대 수백 건이라 전량이 부담되지 않는다).
  */
 const useCompetitionApplications = (guildId: string, competitionId: number | null) => {
-  const { data, isError, isLoading, isFetching, refetch } = useQuery<CompetitionApplicationItem[]>({
+  const { data, isLoadingError, isLoading, isFetching, refetch } = useQuery<
+    CompetitionApplicationItem[]
+  >({
     queryKey: ["competitionApplications", guildId, competitionId],
     queryFn: () => getApplications(guildId, competitionId as number),
     enabled: !!guildId && competitionId !== null,
@@ -17,7 +19,7 @@ const useCompetitionApplications = (guildId: string, competitionId: number | nul
 
   return {
     applications: data ?? [],
-    isError,
+    isLoadingError,
     isLoading,
     isFetching,
     refetch,

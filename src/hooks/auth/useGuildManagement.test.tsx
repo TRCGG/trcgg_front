@@ -21,27 +21,30 @@ const guild = (id: string, role?: string): GuildInfo => ({
   role,
 });
 
+const ME = { user: { id: "1", username: "u", global_name: "가람", avatar: "" } };
+
 const setup = async ({
   mine = [],
   publicIds = [],
   loggedIn = true,
   allowAllUploads = false,
+  failing,
 }: {
   mine?: GuildInfo[];
   publicIds?: string[];
   loggedIn?: boolean;
   allowAllUploads?: boolean;
+  failing?: typeof getMe | typeof getGuilds;
 }) => {
   const unauthorized = new ApiError(401, null, "");
   if (loggedIn) {
-    jest.mocked(getMe).mockResolvedValue({
-      user: { id: "1", username: "u", global_name: "가람", avatar: "" },
-    });
+    jest.mocked(getMe).mockResolvedValue(ME);
     jest.mocked(getGuilds).mockResolvedValue(mine);
   } else {
     jest.mocked(getMe).mockRejectedValue(unauthorized);
     jest.mocked(getGuilds).mockRejectedValue(unauthorized);
   }
+  if (failing) jest.mocked(failing).mockRejectedValue(new ApiError(500, null, ""));
   jest
     .mocked(getPublicGuilds)
     .mockResolvedValue(publicIds.map((id) => ({ id, name: `공개${id}`, isPublic: true })));
@@ -124,4 +127,28 @@ it("고른 클랜이 아니어도 한 곳에서 관리자면 사이트 관리자
   expect(admin.current.isSiteAdmin).toBe(true);
   const manager = await setup({ mine: [guild("1", "guildManager")] });
   expect(manager.current.isSiteAdmin).toBe(false);
+});
+
+describe("로그인 확인 실패", () => {
+  const GMOK = [guild("1", "userNormal")];
+
+  it("비로그인(401)은 실패로 보지 않는다", async () => {
+    const result = await setup({ loggedIn: false });
+    expect(result.current).toMatchObject({ isLoggedIn: false, isAuthError: false });
+  });
+
+  it.each([
+    ["로그인 정보", getMe],
+    ["클랜 목록", getGuilds],
+  ])("%s 조회가 실패하면 알리고, 다시 확인하면 풀린다", async (_name, request) => {
+    const failing = await setup({ mine: GMOK, failing: request });
+    expect(failing.current.isAuthError).toBe(true);
+
+    if (request === getMe) jest.mocked(getMe).mockResolvedValue(ME);
+    else jest.mocked(getGuilds).mockResolvedValue(GMOK);
+    act(() => failing.current.retryAuth());
+    await waitFor(() =>
+      expect(failing.current).toMatchObject({ isAuthError: false, isMember: true })
+    );
+  });
 });

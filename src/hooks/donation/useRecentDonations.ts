@@ -7,13 +7,13 @@ const RECENT_LIMIT = 20;
 
 // 페이지 API가 없어 한 번에 받고 '더 보기'는 화면에서 잘라 보여 준다.
 const useRecentDonations = () => {
-  const { data, isLoading, isError } = useQuery<DonationRecentItem[]>({
+  const { data, isLoading, isLoadingError, refetch } = useQuery<DonationRecentItem[]>({
     queryKey: ["donation", "recent", "recent30", RECENT_LIMIT],
     queryFn: () => getRecentDonations(RECENT_LIMIT, "recent30"),
     staleTime: STALE_TIME.MINUTE_1,
   });
 
-  return { donations: data ?? [], isLoading, isError };
+  return { donations: data ?? [], isLoading, isLoadingError, refetch };
 };
 
 export default useRecentDonations;

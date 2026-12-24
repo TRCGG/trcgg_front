@@ -8,6 +8,7 @@ import {
 import { Position } from "@/services/statistics";
 import { getWinRateColor } from "@/utils/statColors";
 import { getChampionSprite } from "@/utils/spriteLoader";
+import LoadError from "@/components/ui/LoadError";
 import SpriteImage from "@/components/ui/SpriteImage";
 import PlayerNameButton from "@/features/matchHistory/PlayerNameButton";
 import PositionFilter from "@/features/statistics/PositionFilter";
@@ -21,6 +22,8 @@ interface Props {
   championPosition: Position;
   onChangeChampionPosition: (position: Position) => void;
   isFetchingChampions?: boolean;
+  /** 챔피언 통계를 받지 못했을 때만 넘긴다. */
+  onRetryChampions?: () => void;
   /** 대회 상세의 유형별 활성 경기 수. 상세를 아직 못 받았으면 null */
   matchCounts: Pick<CompetitionSummary, "scrimCount" | "preliminaryCount" | "mainCount"> | null;
 }
@@ -158,6 +161,7 @@ const BoardStatsTab = ({
   championPosition,
   onChangeChampionPosition,
   isFetchingChampions = false,
+  onRetryChampions,
   matchCounts,
 }: Props) => {
   const eligible = useMemo(() => users.filter((user) => user.totalCount >= MIN_GAMES), [users]);
@@ -269,7 +273,8 @@ const BoardStatsTab = ({
     [champions]
   );
 
-  if (users.length === 0 && champions.length === 0 && championPosition === "ALL") {
+  const isEmpty = users.length === 0 && champions.length === 0 && championPosition === "ALL";
+  if (isEmpty && !onRetryChampions) {
     return (
       <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-primary3">
         집계할 경기가 없습니다
@@ -344,7 +349,10 @@ const BoardStatsTab = ({
           />
         </div>
         {topChampions.length === 0 && isFetchingChampions && <ChampionGridSkeleton />}
-        {topChampions.length === 0 && !isFetchingChampions && (
+        {onRetryChampions && (
+          <LoadError message="챔피언 통계를 불러오지 못했습니다." onRetry={onRetryChampions} />
+        )}
+        {topChampions.length === 0 && !isFetchingChampions && !onRetryChampions && (
           <div className="px-4 py-8 text-center text-xs text-primary3">
             이 라인에서 플레이된 챔피언이 없습니다
           </div>

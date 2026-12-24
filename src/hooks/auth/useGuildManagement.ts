@@ -1,12 +1,16 @@
-import { useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GuildInfo, MeResponse } from "@/data/types/auth";
+import { isApiError } from "@/services/apiError";
 import { getGuilds, getMe } from "@/services/auth";
 import { getGuildById } from "@/services/guildMember";
 import { useGuildContext } from "@/hooks/auth/GuildContext";
 import usePublicGuilds from "@/hooks/auth/usePublicGuilds";
 import { GuildDetail, hasMinRole } from "@/data/types/guildMember";
 import { STALE_TIME } from "@/constants/staleTime";
+
+// 401은 비로그인이라는 정상 답이다. 그 밖의 실패는 로그인 여부를 모르는 상태다.
+const isCheckFailure = (error: unknown) => !!error && !(isApiError(error) && error.status === 401);
 
 const encodeGuildId = (id: string): string => btoa(id);
 
@@ -17,20 +21,32 @@ const mergeGuilds = (myGuilds: GuildInfo[], publicGuilds: GuildInfo[]): GuildInf
 };
 
 const useGuildManagement = () => {
+  const queryClient = useQueryClient();
   const { guildId: selectedGuildId, setGuildId, replaceStaleGuildId } = useGuildContext();
 
-  const { data: guildsData, isLoading: isLoadingMyGuilds } = useQuery<GuildInfo[]>({
+  const {
+    data: guildsData,
+    isLoading: isLoadingMyGuilds,
+    error: guildsError,
+  } = useQuery<GuildInfo[]>({
     queryKey: ["guilds"],
     queryFn: () => getGuilds(),
+    retryOnMount: false,
     staleTime: STALE_TIME.MINUTES_5,
     refetchOnWindowFocus: false,
   });
 
   const { publicGuilds, isLoadingPublicGuilds } = usePublicGuilds();
 
-  const { data: meData, isPending: isAuthPending } = useQuery<MeResponse["data"]>({
+  const {
+    data: meData,
+    isPending: isAuthPending,
+    error: meError,
+  } = useQuery<MeResponse["data"]>({
     queryKey: ["me"],
     queryFn: () => getMe(),
+    // 실패 안내가 뜰 때 이 훅이 새로 붙는다. 그때 다시 조회하면 로딩과 실패 안내가 끝없이 번갈아 나온다.
+    retryOnMount: false,
     staleTime: STALE_TIME.MINUTE_1,
   });
 
@@ -62,6 +78,17 @@ const useGuildManagement = () => {
     return !!meData?.user?.username;
   }, [meData]);
 
+  // 다시 받다가 실패한 경우는 이전 응답이 남아 있어 그대로 쓴다.
+  const isAuthError =
+    (meData === undefined && isCheckFailure(meError)) ||
+    (isLoggedIn && guildsData === undefined && isCheckFailure(guildsError));
+
+  const retryAuth = useCallback(() => {
+    [["me"], ["guilds"], ["publicGuilds"]].forEach((queryKey) =>
+      queryClient.refetchQueries({ queryKey, exact: true })
+    );
+  }, [queryClient]);
+
   const userId = meData?.user?.id;
   const username = meData?.user?.global_name || meData?.user?.username;
   const avatar = meData?.user?.avatar;
@@ -92,16 +119,20 @@ const useGuildManagement = () => {
 
   // useGuildContext로 guildId를 직접 읽는 컴포넌트도 같은 길드를 보도록 맞춘다
   useEffect(() => {
+    // 확인에 실패한 동안 바꾸면, 다시 확인된 뒤에도 원래 고른 클랜으로 돌아가지 못한다.
+    if (isAuthError) return;
     if (!isLoadingGuilds && guildId !== selectedGuildId) {
       replaceStaleGuildId(selectedGuildId, guildId);
     }
-  }, [isLoadingGuilds, guildId, selectedGuildId, replaceStaleGuildId]);
+  }, [isAuthError, isLoadingGuilds, guildId, selectedGuildId, replaceStaleGuildId]);
 
   return {
     guildId,
     guilds,
     isLoggedIn,
     isAuthPending,
+    isAuthError,
+    retryAuth,
     isMember,
     hasOwnGuild,
     memberGuildId: isMember ? guildId : "",

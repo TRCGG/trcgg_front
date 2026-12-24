@@ -8,6 +8,7 @@ import {
 import { RecentGameRecord } from "@/data/types/record";
 import { CompetitionStatus, PlayerCompetitionItem } from "@/data/types/competition";
 import { getRecentRecords } from "@/services/record";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import MatchItem from "@/features/matchHistory/MatchItem";
 import usePlayerCompetitions from "@/hooks/competition/usePlayerCompetitions";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
@@ -43,7 +44,7 @@ const CompetitionGames = ({
   competition: PlayerCompetitionItem;
   onBack: () => void;
 }) => {
-  const { data, isLoading } = useQuery<RecentGameRecord[]>({
+  const { data, isLoading, isLoadingError, refetch } = useQuery<RecentGameRecord[]>({
     queryKey: ["competitionPlayerGames", guildId, riotName, riotTag, competition.competitionId],
     queryFn: () =>
       getRecentRecords(riotName, riotTag, guildId, { competitionId: competition.competitionId }),
@@ -69,6 +70,9 @@ const CompetitionGames = ({
 
   const renderGames = () => {
     if (isLoading) return <MatchListSkeleton count={4} />;
+    if (isLoadingError) {
+      return <LoadErrorCard message="경기 기록을 불러오지 못했습니다." onRetry={refetch} />;
+    }
     if (games.length === 0) {
       return (
         <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-surface-muted">
@@ -95,7 +99,9 @@ const CompetitionGames = ({
         >
           ← 참가 대회
         </button>
-        <span className="text-base font-semibold text-primary1">{competition.name}</span>
+        <span className="min-w-0 break-words text-base font-semibold text-primary1">
+          {competition.name}
+        </span>
         {competition.team && (
           <span className="text-xs text-primary2">
             {competition.team.name} · {positionLabel(competition.team.position)}
@@ -130,7 +136,7 @@ const CompetitionRecordTab = ({ guildId, playerCode, riotName, riotTag }: Props)
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const { isMember } = useGuildManagement();
-  const { competitions, isLoading, isError } = usePlayerCompetitions(
+  const { competitions, isLoading, isLoadingError, refetch } = usePlayerCompetitions(
     guildId ?? "",
     playerCode,
     isMember
@@ -152,12 +158,8 @@ const CompetitionRecordTab = ({ guildId, playerCode, riotName, riotTag }: Props)
     );
   }
   if (isLoading) return <CompetitionListSkeleton />;
-  if (isError) {
-    return (
-      <div className="rounded-xl border border-surface-cardBorder bg-surface-card py-11 text-center text-[13px] text-surface-muted">
-        대회 기록을 불러오지 못했습니다
-      </div>
-    );
+  if (isLoadingError) {
+    return <LoadErrorCard message="대회 기록을 불러오지 못했습니다." onRetry={refetch} />;
   }
 
   if (selected) {

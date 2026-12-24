@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import Modal, { SURFACE_PANEL_CLASS } from "@/components/modal/Modal";
+import useLeaveWarning, { UPLOADING_MESSAGE } from "@/hooks/common/useLeaveWarning";
 import { uploadReplays } from "@/services/replay";
 import { sliceRoflForUpload } from "@/utils/rofl";
 import { ReplayUploadData, ReplayUploadFailed, ReplayUploadSuccess } from "@/data/types/replay";
@@ -10,6 +11,7 @@ import {
   UploadUnit,
   buildUploadBatches,
   classifyIncoming,
+  duplicateNotice,
   failReasonLabel,
   uploadErrorMessage,
 } from "@/utils/replayUpload";
@@ -47,6 +49,7 @@ const ReplayUploadModal = ({
   const [gameType, setGameType] = useState<CompetitionGameType | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [excluded, setExcluded] = useState<ExcludedFile[]>([]);
+  const [duplicates, setDuplicates] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -54,10 +57,13 @@ const ReplayUploadModal = ({
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useLeaveWarning(isUploading, UPLOADING_MESSAGE);
+
   const reset = () => {
     setGameType(null);
     setFiles([]);
     setExcluded([]);
+    setDuplicates([]);
     setIsDragging(false);
     setProgress(null);
     setResult(null);
@@ -73,7 +79,8 @@ const ReplayUploadModal = ({
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
     const taken = new Set([...files.map((f) => f.name), ...excluded.map((e) => e.name)]);
-    const { valid, excluded: rejected } = classifyIncoming(incoming, taken);
+    const { valid, excluded: rejected, duplicates: skipped } = classifyIncoming(incoming, taken);
+    setDuplicates(skipped);
     if (valid.length > 0) {
       setFiles((prev) => [...prev, ...valid]);
       setResult(null);
@@ -87,6 +94,7 @@ const ReplayUploadModal = ({
     setIsUploading(true);
     setResult(null);
     setError(null);
+    setDuplicates([]);
     const total = files.length;
     setProgress({ done: 0, total });
 
@@ -142,9 +150,9 @@ const ReplayUploadModal = ({
       panelClassName={SURFACE_PANEL_CLASS}
       animated
     >
-      <div className="flex w-[300px] flex-col gap-4 text-left sm:w-[460px]">
+      <div className="flex w-[min(300px,calc(100vw-64px))] flex-col gap-4 text-left sm:w-[460px]">
         <div>
-          <h2 className="text-base font-semibold text-primary1">
+          <h2 className="break-words text-base font-semibold text-primary1">
             {competitionName} · 리플레이 업로드
           </h2>
           <p className="mt-1 text-xs text-primary2">
@@ -254,6 +262,12 @@ const ReplayUploadModal = ({
               </div>
             ))}
           </div>
+        )}
+
+        {duplicates.length > 0 && (
+          <p role="status" className="break-words text-xs leading-relaxed text-yellow">
+            {duplicateNotice(duplicates)}
+          </p>
         )}
 
         <p className="rounded-xl border border-surface-cardBorder bg-surface-card px-3 py-2.5 text-[11px] leading-relaxed text-primary2">

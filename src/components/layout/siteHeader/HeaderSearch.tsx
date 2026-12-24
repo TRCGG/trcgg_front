@@ -5,6 +5,7 @@ import SearchBarResultList from "@/features/search/SearchBarResultList";
 import RecentSearchList from "@/features/search/RecentSearchList";
 import useClickOutside from "@/hooks/common/useClickOutside";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
+import { confirmLeave } from "@/hooks/common/useLeaveWarning";
 import useUserSearchController from "@/hooks/searchUserList/useUserSearchController";
 import { SearchIcon } from "./headerIcons";
 
@@ -51,6 +52,7 @@ const HeaderSearch = ({ inputId, autoFocus = false, className = "" }: Props) => 
   const openSummoner = (riotName: string, riotTag: string) => {
     // 지금 보고 있는 소환사를 고르면 주소가 그대로라 목록을 직접 닫아야 한다.
     setIsFocused(false);
+    if (!confirmLeave()) return;
     router.push(`/summoners/${encodeURIComponent(riotName)}/${encodeURIComponent(riotTag)}`);
   };
 

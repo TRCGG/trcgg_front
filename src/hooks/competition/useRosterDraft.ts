@@ -48,6 +48,24 @@ const fromServer = (teams: CompetitionTeamWithRoster[]): DraftTeam[] =>
     ),
   }));
 
+const payloadOf = (teams: DraftTeam[]): RosterSaveInput => ({
+  teams: teams.map((team) => ({
+    id: team.id,
+    name: team.name.trim(),
+    captainPlayerCode: team.captainPlayerCode,
+    members: team.members.map((member) => ({ playerCode: member.playerCode })),
+  })),
+});
+
+// 같은 라인끼리는 놓은 순서가 서버가 주는 순서와 달라, 순서를 맞춰야 저장한 편성을 바뀐 것으로 보지 않는다.
+const comparable = (teams: DraftTeam[]) =>
+  JSON.stringify(
+    payloadOf(teams).teams.map((team) => ({
+      ...team,
+      members: team.members.map((member) => member.playerCode).sort(),
+    }))
+  );
+
 /**
  * 로스터 편성 초안. 저장(PUT /roster)은 전체를 한 번에 보내고 payload에 없는 팀은 삭제되므로,
  * 화면 상태가 곧 저장될 전체 모습이다.
@@ -147,14 +165,11 @@ const useRosterDraft = (serverTeams: CompetitionTeamWithRoster[], ready: boolean
     teams.flatMap((team) => team.members.map((member) => member.playerCode))
   );
 
-  const toPayload = (): RosterSaveInput => ({
-    teams: teams.map((team) => ({
-      id: team.id,
-      name: team.name.trim(),
-      captainPlayerCode: team.captainPlayerCode,
-      members: team.members.map((member) => ({ playerCode: member.playerCode })),
-    })),
-  });
+  const toPayload = (): RosterSaveInput => payloadOf(teams);
+
+  /** 서버에 저장된 편성이 그대로인지 비교하는 값 */
+  const savedVersion = comparable(fromServer(serverTeams));
+  const isDirty = ready && comparable(teams) !== savedVersion;
 
   /** 저장 전 검증 — 백엔드 유니크 제약(팀명)과 필수값을 미리 걸러 400·409를 줄인다. */
   const validate = (): string | null => {
@@ -179,6 +194,9 @@ const useRosterDraft = (serverTeams: CompetitionTeamWithRoster[], ready: boolean
     renameTeam,
     setCaptain,
     clearAll,
+    restore: setTeams,
+    isDirty,
+    savedVersion,
     toPayload,
     validate,
   };

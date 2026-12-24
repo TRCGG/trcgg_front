@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import LoadError from "@/components/ui/LoadError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import { TournamentCode, TournamentCodeStatus } from "@/data/types/tournament";
 import {
@@ -83,9 +84,10 @@ interface TournamentCodeListProps {
   codes: TournamentCode[];
   isLoading: boolean;
   isError: boolean;
+  onRetry: () => void;
 }
 
-const TournamentCodeList = ({ codes, isLoading, isError }: TournamentCodeListProps) => {
+const TournamentCodeList = ({ codes, isLoading, isError, onRetry }: TournamentCodeListProps) => {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const rows = useMemo(() => groupIntoSeries(codes), [codes]);
   const next = useMemo(() => findNextCode(rows), [rows]);
@@ -121,11 +123,7 @@ const TournamentCodeList = ({ codes, isLoading, isError }: TournamentCodeListPro
     );
   }
   if (isError) {
-    return (
-      <div className="py-10 text-center text-sm text-redText">
-        코드 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.
-      </div>
-    );
+    return <LoadError message="코드 목록을 불러오지 못했습니다." onRetry={onRetry} />;
   }
 
   return (

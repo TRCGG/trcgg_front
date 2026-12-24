@@ -1,4 +1,5 @@
 import { FrequentOpponent } from "@/data/types/h2h";
+import LoadError from "@/components/ui/LoadError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import SectionCard from "./SectionCard";
 import OpponentSearchInput from "./OpponentSearchInput";
@@ -12,17 +13,27 @@ interface Selected {
 interface Props {
   frequent: FrequentOpponent[];
   isLoadingFrequent: boolean;
+  /** 자주 만난 상대를 받지 못했을 때만 넘긴다. */
+  onRetryFrequent?: () => void;
   guildId?: string;
   meName: string;
   meTag?: string;
   onSelect: (opponent: Selected) => void;
 }
 
-type FrequentContentProps = Pick<Props, "frequent" | "isLoadingFrequent" | "onSelect">;
+type FrequentContentProps = Pick<
+  Props,
+  "frequent" | "isLoadingFrequent" | "onRetryFrequent" | "onSelect"
+>;
 
 const SKELETON_CARDS = [0, 1, 2, 3, 4, 5];
 
-const FrequentContent = ({ frequent, isLoadingFrequent, onSelect }: FrequentContentProps) => {
+const FrequentContent = ({
+  frequent,
+  isLoadingFrequent,
+  onRetryFrequent,
+  onSelect,
+}: FrequentContentProps) => {
   if (isLoadingFrequent) {
     return (
       <div
@@ -45,6 +56,9 @@ const FrequentContent = ({ frequent, isLoadingFrequent, onSelect }: FrequentCont
       </div>
     );
   }
+  if (onRetryFrequent) {
+    return <LoadError message="자주 만난 상대를 불러오지 못했습니다." onRetry={onRetryFrequent} />;
+  }
   if (frequent.length === 0) {
     return (
       <p className="py-8 text-center text-[13px] text-surface-muted">아직 맞붙은 길드원이 없어요</p>
@@ -62,6 +76,7 @@ const FrequentContent = ({ frequent, isLoadingFrequent, onSelect }: FrequentCont
 const H2HEmptyState = ({
   frequent,
   isLoadingFrequent,
+  onRetryFrequent,
   guildId,
   meName,
   meTag,
@@ -123,6 +138,7 @@ const H2HEmptyState = ({
         <FrequentContent
           frequent={frequent}
           isLoadingFrequent={isLoadingFrequent}
+          onRetryFrequent={onRetryFrequent}
           onSelect={onSelect}
         />
       </div>

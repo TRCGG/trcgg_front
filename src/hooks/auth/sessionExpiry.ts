@@ -10,21 +10,33 @@ import { isApiError } from "@/services/apiError";
 import { getMe } from "@/services/auth";
 
 type Me = MeResponse["data"] | null;
+type OnExpired = (isDraftKept: boolean) => void;
 
 const ME_KEY = ["me"];
 
 /** 로그인한 사용자 기준이라 세션이 끊기면 남아 있으면 안 되는 캐시. */
 const USER_SCOPED_KEYS = ["guild", "adminPost"];
 
+const expiringListeners = new Set<() => boolean>();
+
+/** 로그아웃 상태로 바뀌어 화면이 사라지기 직전에 부른다. 보관한 내용이 있으면 true를 돌려준다. */
+export const onSessionExpiring = (listener: () => boolean) => {
+  expiringListeners.add(listener);
+  return () => {
+    expiringListeners.delete(listener);
+  };
+};
+
 const isLoggedIn = (client: QueryClient) => !!client.getQueryData<Me>(ME_KEY)?.user?.username;
 
-const expireSession = (client: QueryClient, onExpired: () => void) => {
+const expireSession = (client: QueryClient, onExpired: OnExpired) => {
+  const isDraftKept = Array.from(expiringListeners, (listener) => listener()).includes(true);
   client.setQueryData<Me>(ME_KEY, null);
   client.setQueryData(["guilds"], []);
   client.removeQueries({
     predicate: (query) => USER_SCOPED_KEYS.includes(query.queryKey[0] as string),
   });
-  onExpired();
+  onExpired(isDraftKept);
 };
 
 /**
@@ -33,7 +45,7 @@ const expireSession = (client: QueryClient, onExpired: () => void) => {
  */
 const handleUnauthorized = (
   client: QueryClient,
-  onExpired: () => void,
+  onExpired: OnExpired,
   error: unknown,
   queryKey?: QueryKey
 ) => {
@@ -50,7 +62,7 @@ const handleUnauthorized = (
   client.fetchQuery({ queryKey: ME_KEY, queryFn: getMe, staleTime: 0 }).catch(() => undefined);
 };
 
-export const createQueryClient = (defaultOptions: DefaultOptions, onExpired: () => void) => {
+export const createQueryClient = (defaultOptions: DefaultOptions, onExpired: OnExpired) => {
   const client: QueryClient = new QueryClient({
     defaultOptions,
     queryCache: new QueryCache({

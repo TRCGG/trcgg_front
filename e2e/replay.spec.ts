@@ -77,6 +77,19 @@ test.describe("리플레이 업로드 (클랜원)", () => {
     await expect(page.getByRole("button", { name: "1개 업로드" })).toBeVisible();
   });
 
+  test("빈 파일은 빼고, 이름이 같은 파일은 담지 않았다고 알린다", async ({ page }) => {
+    await fileInput(page).setInputFiles([
+      roflFile("game1.rofl"),
+      { name: "empty.rofl", mimeType: "application/octet-stream", buffer: Buffer.alloc(0) },
+    ]);
+    await expect(page.getByText("빈 파일")).toBeVisible();
+    await expect(page.getByRole("button", { name: "1개 업로드" })).toBeVisible();
+
+    await fileInput(page).setInputFiles([roflFile("game1.rofl")]);
+    await expect(page.getByRole("status")).toContainText("1개를 담지 않았습니다: game1.rofl");
+    await expect(page.getByRole("button", { name: "1개 업로드" })).toBeVisible();
+  });
+
   test("업로드 요청에는 재생용 페이로드를 들어낸 바이트만 실린다", async ({ page }) => {
     let uploadRequest: Request | undefined;
     await page.route(path("/api/replays/web"), (route) => {

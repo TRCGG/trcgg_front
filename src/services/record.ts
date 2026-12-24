@@ -22,7 +22,9 @@ export const getAllRecords = async (
 ): Promise<MatchDashboardData | MultiplePlayerInfo[]> => {
   const query = buildQuery({ riotNameTag: riotNameTag ?? undefined });
   return unwrap(
-    api.get<UserRecordResponse>(`/api/matches/${guildId ?? ""}/${riotName}/dashboard${query}`)
+    api.get<UserRecordResponse>(
+      `/api/matches/${guildId ?? ""}/${encodeURIComponent(riotName)}/dashboard${query}`
+    )
   );
 };
 
@@ -47,7 +49,9 @@ export const getRecentRecords = async (
     gameType: scope?.gameType,
   });
   return unwrap(
-    api.get<UserRecentRecordsResponse>(`/api/matches/${guildId ?? ""}/${riotName}/games${query}`)
+    api.get<UserRecentRecordsResponse>(
+      `/api/matches/${guildId ?? ""}/${encodeURIComponent(riotName)}/games${query}`
+    )
   );
 };
 
@@ -80,7 +84,9 @@ export const getMostPicks = async (
     limit: params?.limit ?? 100000,
   });
   return unwrap(
-    api.get<MostPicksResponse>(`/api/matches/${guildId}/${riotName}/most-picks${query}`)
+    api.get<MostPicksResponse>(
+      `/api/matches/${guildId}/${encodeURIComponent(riotName)}/most-picks${query}`
+    )
   );
 };
 

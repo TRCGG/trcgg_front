@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import AuthCheckError from "@/components/ui/AuthCheckError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import useRoutePath from "@/hooks/navigation/useRoutePath";
 import usePageHeader from "@/hooks/common/usePageHeader";
@@ -38,11 +39,13 @@ const LayoutSkeleton = () => (
 
 const ClanManageLayout = ({ children }: { children: ReactNode }) => {
   const routePath = useRoutePath();
-  const { isLoggedIn, isAuthPending, hasOwnGuild, currentRole, isLoadingGuilds } = usePageHeader();
+  const { isLoggedIn, isAuthPending, isAuthError, hasOwnGuild, currentRole, isLoadingGuilds } =
+    usePageHeader();
   const canManage = canManageGuild(currentRole);
 
   const renderBody = () => {
     if (isAuthPending) return <LayoutSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
     if (!isLoggedIn) {
       return (
         <GateCard

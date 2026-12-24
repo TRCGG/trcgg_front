@@ -1,5 +1,10 @@
 import { ApiError } from "@/services/apiError";
-import { buildUploadBatches, classifyIncoming, uploadErrorMessage } from "@/utils/replayUpload";
+import {
+  buildUploadBatches,
+  classifyIncoming,
+  duplicateNotice,
+  uploadErrorMessage,
+} from "@/utils/replayUpload";
 
 const MB = 1024 * 1024;
 
@@ -57,13 +62,13 @@ describe("classifyIncoming", () => {
   it(".rofl 파일은 valid에 담긴다", () => {
     const file = makeFile("game.rofl", 10);
     const result = classifyIncoming(toFileList([file]), new Set());
-    expect(result).toEqual({ valid: [file], excluded: [] });
+    expect(result).toEqual({ valid: [file], excluded: [], duplicates: [] });
   });
 
   it("확장자는 대소문자를 가리지 않는다 (.ROFL)", () => {
     const file = makeFile("game.ROFL", 10);
     const result = classifyIncoming(toFileList([file]), new Set());
-    expect(result).toEqual({ valid: [file], excluded: [] });
+    expect(result).toEqual({ valid: [file], excluded: [], duplicates: [] });
   });
 
   it(".rofl이 아니면 extension 사유로 제외된다", () => {
@@ -72,13 +77,14 @@ describe("classifyIncoming", () => {
     expect(result).toEqual({
       valid: [],
       excluded: [{ name: "game.rof", sizeMB: "10.0", reason: "extension" }],
+      duplicates: [],
     });
   });
 
   it("정확히 50MB인 파일은 valid에 담긴다", () => {
     const file = makeFile("game.rofl", 50);
     const result = classifyIncoming(toFileList([file]), new Set());
-    expect(result).toEqual({ valid: [file], excluded: [] });
+    expect(result).toEqual({ valid: [file], excluded: [], duplicates: [] });
   });
 
   it("50MB를 넘으면 oversize 사유로 제외된다", () => {
@@ -87,6 +93,7 @@ describe("classifyIncoming", () => {
     expect(result).toEqual({
       valid: [],
       excluded: [{ name: "game.rofl", sizeMB: "50.0", reason: "oversize" }],
+      duplicates: [],
     });
   });
 
@@ -96,10 +103,21 @@ describe("classifyIncoming", () => {
     expect(result).toEqual({
       valid: [],
       excluded: [{ name: "game.txt", sizeMB: "60.0", reason: "extension" }],
+      duplicates: [],
     });
   });
 
-  it("이미 담긴 이름은 valid에도 excluded에도 들어가지 않는다", () => {
+  it("0바이트 파일은 empty 사유로 제외된다", () => {
+    const file = makeFile("game.rofl", 0);
+    const result = classifyIncoming(toFileList([file]), new Set());
+    expect(result).toEqual({
+      valid: [],
+      excluded: [{ name: "game.rofl", sizeMB: "0.0", reason: "empty" }],
+      duplicates: [],
+    });
+  });
+
+  it("이미 담긴 이름은 duplicates로 돌려준다", () => {
     const taken = makeFile("game.rofl", 10);
     const takenInvalid = makeFile("notes.txt", 10);
     const fresh = makeFile("new.rofl", 10);
@@ -107,14 +125,18 @@ describe("classifyIncoming", () => {
       toFileList([taken, takenInvalid, fresh]),
       new Set(["game.rofl", "notes.txt"])
     );
-    expect(result).toEqual({ valid: [fresh], excluded: [] });
+    expect(result).toEqual({
+      valid: [fresh],
+      excluded: [],
+      duplicates: ["game.rofl", "notes.txt"],
+    });
   });
 
   it("한 번에 같은 이름이 두 개 들어오면 첫 번째만 처리한다", () => {
     const first = makeFile("game.rofl", 10);
     const second = makeFile("game.rofl", 20);
     const result = classifyIncoming(toFileList([first, second]), new Set());
-    expect(result).toEqual({ valid: [first], excluded: [] });
+    expect(result).toEqual({ valid: [first], excluded: [], duplicates: ["game.rofl"] });
   });
 
   it.each([
@@ -126,6 +148,19 @@ describe("classifyIncoming", () => {
     const file = makeFile("game.txt", sizeMB);
     const result = classifyIncoming(toFileList([file]), new Set());
     expect(result.excluded[0].sizeMB).toBe(expected);
+  });
+});
+
+describe("duplicateNotice", () => {
+  it("겹친 파일이 없으면 안내하지 않는다", () => {
+    expect(duplicateNotice([])).toBeNull();
+  });
+
+  it("이름은 두 개까지만 적는다", () => {
+    expect(duplicateNotice(["a.rofl", "b.rofl"])).toContain(
+      "2개를 담지 않았습니다: a.rofl, b.rofl."
+    );
+    expect(duplicateNotice(["a.rofl", "b.rofl", "c.rofl"])).toContain("a.rofl, b.rofl 외 1개");
   });
 });
 

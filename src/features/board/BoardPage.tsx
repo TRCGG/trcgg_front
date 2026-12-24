@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import LoadError from "@/components/ui/LoadError";
 import { PostListSkeleton } from "@/features/board/BoardSkeletons";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import useQueryParams from "@/hooks/navigation/useQueryParams";
@@ -21,11 +22,12 @@ const BoardPage = () => {
   const page = parsePage(params.get("page"));
   const { isSiteAdmin } = useGuildManagement();
 
-  const { posts, totalCount, totalPages, isLoading, isPlaceholderData, isError } = usePostList(
-    { category: tab === "all" ? undefined : tab, page, limit: BOARD_PAGE_SIZE },
-    // 쿼리스트링을 읽기 전에 1페이지·전체로 한 번 더 요청하지 않도록 기다린다.
-    isReady
-  );
+  const { posts, totalCount, totalPages, isLoading, isPlaceholderData, isLoadingError, refetch } =
+    usePostList(
+      { category: tab === "all" ? undefined : tab, page, limit: BOARD_PAGE_SIZE },
+      // 쿼리스트링을 읽기 전에 1페이지·전체로 한 번 더 요청하지 않도록 기다린다.
+      isReady
+    );
 
   const go = (nextTab: BoardTab, nextPage: number) => {
     const query = buildQuery({
@@ -37,10 +39,10 @@ const BoardPage = () => {
 
   const renderList = () => {
     if (!isReady || isLoading || isPlaceholderData) return <PostListSkeleton />;
-    if (isError) {
+    if (isLoadingError) {
       return (
-        <div className="border-t border-surface-chipBorder py-[60px] text-center text-sm text-board-meta">
-          글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+        <div className="border-t border-surface-chipBorder">
+          <LoadError message="글을 불러오지 못했습니다." onRetry={refetch} />
         </div>
       );
     }

@@ -1,5 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import useLeaveWarning, { confirmLeave } from "@/hooks/common/useLeaveWarning";
+import useExpiryDraft from "@/hooks/auth/useExpiryDraft";
 import useNow from "@/hooks/common/useNow";
 import useSaveRecruit from "@/hooks/recruit/useSaveRecruit";
 import {
@@ -176,12 +178,15 @@ interface Props {
 const RecruitForm = ({ guildId, original }: Props) => {
   const router = useRouter();
   const now = useNow();
-  const [form, setForm] = useState<RecruitFormState>(() =>
+  const [initialForm] = useState<RecruitFormState>(() =>
     original ? editRecruitForm(original, Date.now()) : newRecruitForm(Date.now())
   );
+  const [form, setForm] = useState(initialForm);
   const [isConfirming, setIsConfirming] = useState(false);
   const timeErrorRef = useRef<HTMLDivElement>(null);
   const save = useSaveRecruit(guildId, original?.id ?? null);
+  // isPending은 다음 렌더에야 바뀌어, 거의 동시에 누른 두 번째 클릭을 막지 못한다.
+  const isSubmitted = useRef(false);
 
   const patch = (next: Partial<RecruitFormState>) => setForm((prev) => ({ ...prev, ...next }));
   const isLocked = (field: RecruitLockedField) => original?.lockedFields.includes(field) ?? false;
@@ -189,6 +194,14 @@ const RecruitForm = ({ guildId, original }: Props) => {
   const input = toRecruitInput(form, original);
   const timeError = recruitTimeError(form, original, now);
   const isBusy = save.isPending || save.isSuccess;
+  const isDirty = !save.isSuccess && JSON.stringify(form) !== JSON.stringify(initialForm);
+  useLeaveWarning(isDirty);
+  useExpiryDraft({
+    name: `recruit:${original?.id ?? "new"}`,
+    values: form,
+    isDirty,
+    onRestore: setForm,
+  });
   // 바꾼 사람 본인에게는 DM이 가지 않는다.
   const notifyCount = original
     ? [...original.teams.flatMap((team) => team.entries), ...(original.wait?.entries ?? [])].filter(
@@ -197,11 +210,17 @@ const RecruitForm = ({ guildId, original }: Props) => {
     : 0;
   const isStartChanged = original !== null && input.startDate !== original.startDate;
 
-  const submit = () =>
+  const submit = () => {
+    if (isSubmitted.current) return;
+    isSubmitted.current = true;
     save.mutate(input, {
       onSuccess: (saved) => router.replace(`/recruits/${saved.id}`),
-      onError: () => setIsConfirming(false),
+      onError: () => {
+        isSubmitted.current = false;
+        setIsConfirming(false);
+      },
     });
+  };
 
   return (
     <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -272,7 +291,9 @@ const RecruitForm = ({ guildId, original }: Props) => {
           <div className="flex justify-end gap-2">
             <button
               type="button"
-              onClick={() => router.push(original ? `/recruits/${original.id}` : "/recruits")}
+              onClick={() =>
+                confirmLeave() && router.push(original ? `/recruits/${original.id}` : "/recruits")
+              }
               className={buttonClass("ghost")}
             >
               취소

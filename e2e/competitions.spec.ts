@@ -174,3 +174,24 @@ test("모집이 끝난 대회에서는 낸 신청서를 읽기만 할 수 있다
   await expect(page.getByPlaceholder(/현황판과 팀 편성/)).toBeDisabled();
   await expect(page.getByRole("button", { name: "신청서 수정 저장" })).toHaveCount(0);
 });
+
+test("신청 취소는 한 번 더 확인한 뒤에 보낸다", async ({ page }) => {
+  await setup(page, { application: APPLICATION });
+  const deletes: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() === "DELETE") deletes.push(req.url());
+  });
+  await page.goto("/competitions/1/apply");
+
+  await page.getByRole("button", { name: "신청 취소" }).click();
+  const dialog = page.getByRole("dialog", { name: "신청 취소" });
+  await dialog.getByRole("button", { name: "돌아가기" }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(deletes).toHaveLength(0);
+
+  await page.route(mine, (route) => route.fulfill({ json: envelope(null) }));
+  await page.getByRole("button", { name: "신청 취소" }).click();
+  await dialog.getByRole("button", { name: "신청 취소" }).click();
+  await expect(page).toHaveURL("/competitions");
+  expect(deletes).toHaveLength(1);
+});

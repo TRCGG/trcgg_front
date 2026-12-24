@@ -33,6 +33,10 @@ export class ApiError extends Error {
 
 export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError;
 
+/** 404·403·409처럼 다시 물어도 답이 같은 실패가 아니라, 서버나 연결이 흔들린 실패인지 */
+export const isRetryableError = (error: unknown): boolean =>
+  isApiError(error) && (error.status >= 500 || error.isNetworkError);
+
 /**
  * 알 수 없는 예외를 ApiError로 정규화한다.
  * 서비스 레이어가 예외를 기존 { data, error } 형태로 되돌릴 때 쓴다(마이그레이션 중 임시).

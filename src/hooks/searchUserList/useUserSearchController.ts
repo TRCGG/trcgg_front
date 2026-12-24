@@ -1,4 +1,5 @@
 import { useRouter } from "next/navigation";
+import { confirmLeave } from "@/hooks/common/useLeaveWarning";
 import useDebouncedRiotNameTag from "@/hooks/searchUserList/useDebouncedRiotNameTag";
 import useUserSearchQuery from "@/hooks/searchUserList/useUserSearchQuery";
 import { handleRiotNameSearch } from "@/utils/parseRiotSearch";
@@ -23,7 +24,7 @@ const useUserSearchController = (searchTerm: string, guildId: string) => {
 
     const [riotName, riotNameTag] = handleRiotNameSearch(searchTerm);
 
-    if (!riotName || !guildId) {
+    if (!riotName || !guildId || !confirmLeave()) {
       return;
     }
 

@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import usePathParams from "@/hooks/navigation/usePathParams";
+import parsePositiveInt from "@/utils/parsePositiveInt";
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { RosterSkeleton } from "@/features/competition/CompetitionSkeletons";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoginRequired from "@/components/ui/LoginRequired";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import TextCard from "@/components/ui/TextCard";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import useLeaveWarning, { confirmLeave } from "@/hooks/common/useLeaveWarning";
+import useExpiryDraft from "@/hooks/auth/useExpiryDraft";
 import useCompetitionDetail from "@/hooks/competition/useCompetitionDetail";
 import useCompetitionApplications from "@/hooks/competition/useCompetitionApplications";
 import useRosterDraft, {
@@ -17,6 +23,7 @@ import useRosterDraft, {
 import { canManageGuild } from "@/data/types/guildMember";
 import { CompetitionApplicationItem, CompetitionTeamWithRoster } from "@/data/types/competition";
 import { getTeams, saveRoster } from "@/services/competition";
+import DangerConfirmDialog from "@/features/competition/DangerConfirmDialog";
 import RosterPool from "@/features/competition/RosterPool";
 import RosterTeamCard from "@/features/competition/RosterTeamCard";
 import { competitionErrorMessage } from "@/features/competition/competitionErrors";
@@ -33,11 +40,11 @@ const toSlotMember = (applicant: CompetitionApplicationItem): RosterSlotMember =
 const RosterPage = () => {
   const router = useRouter();
   const { params } = usePathParams("/competitions/[competitionId]");
-  const parsed = Number(params.competitionId);
-  const validId = Number.isFinite(parsed) ? parsed : null;
+  const validId = parsePositiveInt(params.competitionId);
 
   const [picked, setPicked] = useState<CompetitionApplicationItem | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isClearOpen, setIsClearOpen] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   // 드래그 중인 대상. HTML5 dataTransfer에 객체를 담을 수 없어 ref로 들고 간다.
   const draggingRef = useRef<RosterSlotMember | null>(null);
@@ -48,30 +55,65 @@ const RosterPage = () => {
     isMember,
     hasOwnGuild,
     isLoggedIn,
+    isAuthPending,
+    isAuthError,
     currentRole,
     isLoadingGuilds,
   } = usePageHeader();
   const isManager = canManageGuild(currentRole);
 
-  const { competition, isLoading: isLoadingDetail } = useCompetitionDetail(guildId, validId);
-  const { applications, isLoading: isLoadingApplications } = useCompetitionApplications(
-    guildId,
-    validId
-  );
+  const {
+    competition,
+    isLoading: isLoadingDetail,
+    isLoadFailed: isDetailFailed,
+    refetch: refetchDetail,
+  } = useCompetitionDetail(guildId, validId);
+  const {
+    applications,
+    isLoadingError: isApplicationsFailed,
+    isLoading: isLoadingApplications,
+    refetch: refetchApplications,
+  } = useCompetitionApplications(guildId, validId);
 
   const enabled = !!guildId && validId !== null;
-  const { data: teamsRes, isLoading: isLoadingTeams } = useQuery<CompetitionTeamWithRoster[]>({
+  const {
+    data: teamsRes,
+    isLoadingError: isTeamsFailed,
+    refetch: refetchTeams,
+  } = useQuery<CompetitionTeamWithRoster[]>({
     queryKey: ["competitionTeams", guildId, validId],
     queryFn: () => getTeams(guildId, validId as number),
     enabled,
     staleTime: STALE_TIME.SECONDS_30,
   });
-  const serverTeams = teamsRes ?? [];
-
-  const draft = useRosterDraft(serverTeams, !isLoadingTeams && enabled);
+  const draft = useRosterDraft(teamsRes ?? [], !!teamsRes);
   const applicants = approvedApplicants(applications);
   // 종료된 대회는 편집이 잠긴다.
   const locked = competition?.status === "CLOSED";
+
+  useLeaveWarning(draft.isDirty && isLoggedIn);
+  useExpiryDraft({
+    name: `roster:${validId}`,
+    values: { teams: draft.teams, savedVersion: draft.savedVersion },
+    isDirty: draft.isDirty,
+    isReady: !!teamsRes,
+    onRestore: ({ teams, savedVersion }) => {
+      // 그 사이 다른 운영진이 저장했다면, 옛 초안을 저장할 때 새로 생긴 팀이 지워진다.
+      if (savedVersion === draft.savedVersion) draft.restore(teams);
+      else {
+        setErrorMsg(
+          "로그인이 만료된 사이 편성이 바뀌어, 작성하던 내용 대신 저장된 편성을 불러왔습니다."
+        );
+      }
+    },
+  });
+
+  const isLoadFailed = isDetailFailed || isApplicationsFailed || isTeamsFailed;
+  const retryLoad = () => {
+    if (isDetailFailed) refetchDetail();
+    if (isApplicationsFailed) refetchApplications();
+    if (isTeamsFailed) refetchTeams();
+  };
 
   const saveMutation = useMutation({
     mutationFn: () => saveRoster(guildId, validId as number, draft.toPayload()),
@@ -199,15 +241,15 @@ const RosterPage = () => {
       <div className="flex flex-wrap items-center gap-2.5 pt-1">
         <button
           type="button"
-          onClick={() => router.push(`/competitions/${validId}`)}
+          onClick={() => confirmLeave() && router.push(`/competitions/${validId}`)}
           className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary2"
         >
           취소
         </button>
         <button
           type="button"
-          onClick={draft.clearAll}
-          disabled={locked}
+          onClick={() => setIsClearOpen(true)}
+          disabled={locked || draft.placedCount === 0}
           className="h-[38px] rounded-lg border border-surface-chipBorder bg-surface-chip px-4 text-sm text-primary1 disabled:opacity-40"
         >
           전체 비우기
@@ -225,13 +267,19 @@ const RosterPage = () => {
   );
 
   const renderBody = () => {
-    if (!isLoggedIn) return <TextCard text="로그인 후 이용해주세요" />;
-    if (isLoadingGuilds) return <RosterSkeleton />;
+    if (isAuthPending || isLoadingGuilds) return <RosterSkeleton />;
+    if (isAuthError) return <AuthCheckError />;
+    if (!isLoggedIn) return <LoginRequired />;
     if (!hasOwnGuild) return <TextCard text="소속된 클랜이 없습니다" />;
     if (!isMember) return <TextCard text="소속된 클랜에서만 이용할 수 있습니다" />;
     if (!isManager) return <TextCard text="운영진 전용 화면입니다. 접근 권한이 없습니다." />;
     if (validId === null) return <TextCard text="잘못된 대회 주소입니다" />;
-    if (isLoadingDetail || isLoadingTeams || isLoadingApplications) return <RosterSkeleton />;
+    // 저장하면 화면에 없는 팀이 지워지므로, 팀을 받지 못했으면 편성 화면을 열지 않는다.
+    if (isLoadFailed) {
+      return <LoadErrorCard message="편성 정보를 불러오지 못했습니다." onRetry={retryLoad} />;
+    }
+    if (isLoadingDetail || !teamsRes || isLoadingApplications) return <RosterSkeleton />;
+    if (!competition) return <TextCard text="대회를 찾을 수 없습니다" />;
 
     return (
       <>
@@ -269,7 +317,7 @@ const RosterPage = () => {
           ← 대회 현황판
         </Link>
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
+          <h1 className="break-words text-[26px] font-semibold tracking-[-0.4px] text-surface-heading">
             {competition ? `${competition.name} · ` : ""}로스터 편성
           </h1>
           <p className="mt-2 text-sm leading-[1.6] text-surface-muted">
@@ -279,6 +327,18 @@ const RosterPage = () => {
         </div>
         {renderBody()}
       </main>
+      <DangerConfirmDialog
+        label="편성 비우기"
+        title="편성을 모두 비울까요?"
+        description="모든 팀에서 팀원과 팀장이 빠집니다. 팀은 그대로 남고, ‘로스터 확정’을 눌러야 저장됩니다."
+        confirmLabel="전체 비우기"
+        isOpen={isClearOpen}
+        onClose={() => setIsClearOpen(false)}
+        onConfirm={() => {
+          draft.clearAll();
+          setIsClearOpen(false);
+        }}
+      />
     </div>
   );
 };

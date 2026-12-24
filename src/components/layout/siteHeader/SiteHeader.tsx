@@ -31,7 +31,8 @@ const FOCUS_RING =
 const SiteHeader = () => {
   const url = useCurrentUrl();
   const pathname = useRoutePath();
-  const { isLoggedIn, isAuthPending, username, canUploadReplay } = useGuildManagement();
+  const { isLoggedIn, isAuthPending, isAuthError, username, canUploadReplay } =
+    useGuildManagement();
 
   const isHome = pathname === "/";
   // 소개·이용방법·FAQ·게시판(비로그인 `/` 포함)은 자체 상단바(SiteNav)를 쓴다.
@@ -157,7 +158,7 @@ const SiteHeader = () => {
               )}
               <div className="relative min-w-0">
                 <DiscordLoginButton onClick={startDiscordLogin} username={username} />
-                {!isAuthPending && !username && <LoginHintBubble />}
+                {!isAuthPending && !isAuthError && !username && <LoginHintBubble />}
               </div>
             </div>
           </div>

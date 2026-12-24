@@ -50,4 +50,12 @@ describe("저장된 값이 깨졌을 때", () => {
     expect(getRecentSearches()).toEqual([]);
     expect(getFavoriteSearches()).toEqual([]);
   });
+
+  it("소환사가 아닌 값은 버리고 나머지는 살린다", () => {
+    const stored = JSON.stringify([null, 1, { riotName: "가" }, player("나")]);
+    localStorage.setItem("recentSearches", stored);
+    localStorage.setItem("favoriteSearches", stored);
+    expect(getRecentSearches()).toEqual([player("나")]);
+    expect(getFavoriteSearches()).toEqual([player("나")]);
+  });
 });

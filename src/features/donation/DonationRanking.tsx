@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import useDonationRanking from "@/hooks/donation/useDonationRanking";
+import LoadError from "@/components/ui/LoadError";
 import SkeletonBar from "@/components/ui/SkeletonBar";
 import { RankingSkeleton } from "@/features/donation/DonationSkeleton";
 import {
@@ -37,13 +38,15 @@ const DonationRanking = () => {
     setMonth(latest);
   }, []);
 
-  const { ranking, isLoading, isError, isPlaceholderData } = useDonationRanking(month);
+  const { ranking, isLoading, isLoadingError, isPlaceholderData, refetch } =
+    useDonationRanking(month);
   const canGoPrev = !!month && month > DONATION_START_MONTH;
   const canGoNext = !!month && !!latestMonth && month < latestMonth;
 
   const renderBody = () => {
     if (!month || isLoading) return <RankingSkeleton />;
-    if (isError) return <SectionMessage>랭킹을 불러오지 못했습니다.</SectionMessage>;
+    if (isLoadingError)
+      return <LoadError message="랭킹을 불러오지 못했습니다." onRetry={refetch} />;
     if (ranking.length === 0) {
       return <SectionMessage>이 달에는 아직 승인된 후원이 없습니다.</SectionMessage>;
     }

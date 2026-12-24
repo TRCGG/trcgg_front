@@ -1,7 +1,6 @@
-export interface RecentSearch {
-  riotName: string;
-  riotTag: string;
-}
+import { parseSavedPlayers, SavedPlayer } from "./savedPlayers";
+
+export type RecentSearch = SavedPlayer;
 
 const STORAGE_KEY = "recentSearches";
 const MAX_RECENT_SEARCHES = 10;
@@ -20,8 +19,7 @@ export const getRecentSearches = (): RecentSearch[] => {
       return [];
     }
 
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
+    return parseSavedPlayers(stored);
   } catch (error) {
     console.error("Failed to load recent searches:", error);
     return [];

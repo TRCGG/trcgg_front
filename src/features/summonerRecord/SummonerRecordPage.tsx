@@ -13,6 +13,8 @@ import UserRecordPanel from "@/features/summonerRecord/UserRecordPanel";
 import MultiplePlayersCard from "@/features/summonerRecord/MultiplePlayersCard";
 import { SummonerPageSkeleton } from "@/features/summonerRecord/SummonerSkeletons";
 import usePageHeader from "@/hooks/common/usePageHeader";
+import AuthCheckError from "@/components/ui/AuthCheckError";
+import LoadErrorCard from "@/components/ui/LoadErrorCard";
 import TextCard from "@/components/ui/TextCard";
 import { addRecentSearch } from "@/utils/recentSearches";
 import { isApiError } from "@/services/apiError";
@@ -25,7 +27,7 @@ const SummonerRecordPage = () => {
   const riotName = params.riotName ?? "";
   const riotTag = params.riotTag ?? "";
 
-  const { guildId, guilds, isLoggedIn, isLoadingGuilds } = usePageHeader();
+  const { guildId, guilds, isLoggedIn, isAuthError, isLoadingGuilds } = usePageHeader();
 
   const {
     data: userRecordData,
@@ -73,6 +75,7 @@ const SummonerRecordPage = () => {
   // 렌더링 전 HTML에 noindex가 있으면 Google이 렌더링을 건너뛰어, 결과 없음이 확정된 뒤에만 붙인다(404 외 요청 실패는 제외)
   // 클랜에 없는 소환사는 빈 결과가 아니라 404로 온다
   const isNotGuildMember = isApiError(userRecordError) && userRecordError.status === 404;
+  const isLoadFailed = !!userRecordError && !userRecordData && !isNotGuildMember;
   const { data: linkedRank, isLoading: isLoadingLinkedRank } = useLinkedRank(
     riotName,
     riotTag,
@@ -107,6 +110,7 @@ const SummonerRecordPage = () => {
   const isConfirmedEmpty =
     isReady &&
     !isLoadingGuilds &&
+    !isAuthError &&
     (guilds.length === 0 || (isUserRecordLoaded && !hasRecord) || isNotGuildMember);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gmok.kr";
   const pageTitle = riotName ? `${riotName}#${riotTag} - GMOK` : "GMOK - 전적 검색";
@@ -131,6 +135,7 @@ const SummonerRecordPage = () => {
           {(() => {
             // 공개 길드가 있으면 비로그인도 볼 수 있어, 볼 수 있는 길드가 없을 때만 막는다
             if (!isLoadingGuilds && guilds.length === 0) {
+              if (isAuthError) return <AuthCheckError className="mt-14" />;
               return (
                 <TextCard text={isLoggedIn ? "소속된 클랜이 없습니다" : "로그인 후 이용해주세요"} />
               );
@@ -169,6 +174,16 @@ const SummonerRecordPage = () => {
                   riotTag={riotTag}
                   guildName={guildName}
                   rank={linkedRank}
+                />
+              );
+            }
+
+            if (isLoadFailed) {
+              return (
+                <LoadErrorCard
+                  className="mt-14"
+                  message="전적을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+                  onRetry={refetchUserRecords}
                 />
               );
             }

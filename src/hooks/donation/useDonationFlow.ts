@@ -17,6 +17,8 @@ export type DonationStep = "form" | "pay" | "done";
 export interface DonationFormValues {
   amount: number;
   isCustomAmount: boolean;
+  /** 금액 칸에 숫자가 아닌 글자가 섞였을 때만 적힌 그대로 둔다. 조용히 지우면 `1.5`가 15가 된다. */
+  amountText: string;
   message: string;
   displayName: string;
   depositorName: string;
@@ -36,10 +38,12 @@ interface DonationDraft {
 
 const DRAFT_KEY = "donation-draft";
 const AMOUNT_INPUT_DIGITS = 9;
+const AMOUNT_TEXT_MAX = 20;
 
 const INITIAL_VALUES: DonationFormValues = {
   amount: 5000,
   isCustomAmount: false,
+  amountText: "",
   message: "",
   displayName: "",
   depositorName: "",
@@ -48,7 +52,9 @@ const INITIAL_VALUES: DonationFormValues = {
 
 const validate = (values: DonationFormValues): DonationFormErrors => {
   const errors: DonationFormErrors = {};
-  if (values.amount < DONATION_AMOUNT_MIN || values.amount > DONATION_AMOUNT_MAX) {
+  if (values.amountText) {
+    errors.amount = "금액은 숫자로만 입력해 주세요. (예: 5000)";
+  } else if (values.amount < DONATION_AMOUNT_MIN || values.amount > DONATION_AMOUNT_MAX) {
     errors.amount = `${DONATION_AMOUNT_MIN.toLocaleString("ko-KR")}원 이상 ${DONATION_AMOUNT_MAX.toLocaleString("ko-KR")}원 이하로 입력해 주세요.`;
   }
   if (!values.isAnonymous && !values.displayName.trim()) {
@@ -63,10 +69,14 @@ const submitErrorMessage = (error: unknown): string => {
     return `승인 대기 중인 후원이 이미 ${DONATION_PENDING_LIMIT}건 있습니다. 운영진이 확인한 뒤 다시 시도해 주세요.`;
   }
   if (isApiError(error) && error.status === 400) return "입력한 내용을 다시 확인해 주세요.";
+  // 응답만 못 받았을 수 있어 실패했다고 단정하지 않는다. 서버는 같은 후원이 두 번 와도 걸러 내지 않는다.
+  if (isApiError(error) && error.isNetworkError) {
+    return "연결이 끊겨 접수됐는지 확인하지 못했습니다. 이미 접수됐을 수 있으니 송금은 다시 하지 마세요. 다시 누르면 두 번 접수될 수 있으니 디스코드로 먼저 문의해 주세요.";
+  }
   return "후원 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.";
 };
 
-// 로그인은 페이지를 떠나는 OAuth 리다이렉트라, 입력값과 단계를 sessionStorage에 남겨 돌아왔을 때 복원한다.
+// 은행 앱에 다녀오는 사이 휴대폰이 페이지를 다시 불러오거나 로그인하러 떠나도 이어 가도록 입력값과 단계를 남긴다.
 const saveDraft = (draft: DonationDraft) => {
   try {
     sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -75,10 +85,17 @@ const saveDraft = (draft: DonationDraft) => {
   }
 };
 
-const takeDraft = (): DonationDraft | null => {
+const clearDraft = () => {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // 저장소를 못 쓰면 남긴 것도 없다.
+  }
+};
+
+const readDraft = (): DonationDraft | null => {
   try {
     const raw = sessionStorage.getItem(DRAFT_KEY);
-    sessionStorage.removeItem(DRAFT_KEY);
     if (!raw) return null;
     const draft = JSON.parse(raw) as Partial<DonationDraft>;
     return { step: draft.step ?? "form", values: { ...INITIAL_VALUES, ...draft.values } };
@@ -89,7 +106,7 @@ const takeDraft = (): DonationDraft | null => {
 
 /** 후원 3단계(정보 입력 → 송금 → 승인 대기)의 입력값·검증·접수·로그인 유도를 묶는다. */
 const useDonationFlow = () => {
-  const { isLoggedIn, isAuthPending } = useGuildManagement();
+  const { isLoggedIn, isAuthPending, isAuthError } = useGuildManagement();
   const { isDemo } = useDemo();
   const createDonation = useCreateDonation();
   const [step, setStep] = useState<DonationStep>("form");
@@ -99,16 +116,29 @@ const useDonationFlow = () => {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isPayRequested, setIsPayRequested] = useState(false);
 
+  const [isDraftRead, setIsDraftRead] = useState(false);
+
   useEffect(() => {
-    const draft = takeDraft();
+    const draft = readDraft();
+    setIsDraftRead(true);
     if (!draft) return;
     setValues(draft.values);
-    // 송금 단계에서 세션이 끊긴 사람은 이미 돈을 보냈을 수 있어 첫 단계로 되돌리지 않는다.
+    // 송금 단계였던 사람은 이미 돈을 보냈을 수 있어 첫 단계로 되돌리지 않는다.
     setStep(draft.step);
   }, []);
 
+  useEffect(() => {
+    // 되살리기 전에 저장하면 남겨 둔 값을 빈 값으로 덮어쓴다.
+    if (!isDraftRead) return;
+    if (step === "done" || values === INITIAL_VALUES) clearDraft();
+    else saveDraft({ step, values });
+  }, [isDraftRead, step, values]);
+
   const errors = useMemo(() => validate(values), [values]);
-  const visibleErrors = touched ? errors : {};
+  const visibleErrors: DonationFormErrors = useMemo(() => {
+    if (touched) return errors;
+    return values.amountText ? { amount: errors.amount } : {};
+  }, [touched, errors, values.amountText]);
 
   const update = useCallback(
     <K extends keyof DonationFormValues>(key: K, value: DonationFormValues[K]) =>
@@ -117,13 +147,19 @@ const useDonationFlow = () => {
   );
 
   const pickPreset = (amount: number) =>
-    setValues((prev) => ({ ...prev, amount, isCustomAmount: false }));
+    setValues((prev) => ({ ...prev, amount, isCustomAmount: false, amountText: "" }));
 
-  const pickCustom = () => setValues((prev) => ({ ...prev, amount: 0, isCustomAmount: true }));
+  const pickCustom = () =>
+    setValues((prev) => ({ ...prev, amount: 0, isCustomAmount: true, amountText: "" }));
 
   const changeCustomAmount = (input: string) => {
-    const digits = input.replace(/[^0-9]/g, "").slice(0, AMOUNT_INPUT_DIGITS);
-    update("amount", digits ? Number(digits) : 0);
+    const compact = input.replace(/[,\s원]/g, "");
+    const isNumeric = /^\d*$/.test(compact);
+    setValues((prev) => ({
+      ...prev,
+      amount: isNumeric ? Number(compact.slice(0, AMOUNT_INPUT_DIGITS)) : 0,
+      amountText: isNumeric ? "" : input.slice(0, AMOUNT_TEXT_MAX),
+    }));
   };
 
   const changeMessage = (input: string) => update("message", input.slice(0, DONATION_MESSAGE_MAX));
@@ -135,6 +171,7 @@ const useDonationFlow = () => {
 
   const goToPay = () => {
     setTouched(true);
+    setSubmitError("");
     if (Object.keys(errors).length === 0) setIsPayRequested(true);
   };
 
@@ -143,6 +180,12 @@ const useDonationFlow = () => {
     if (!isPayRequested || isAuthPending) return;
     setIsPayRequested(false);
     if (Object.keys(errors).length > 0) return;
+    if (!isLoggedIn && isAuthError) {
+      setSubmitError(
+        "로그인 상태를 확인하지 못했습니다. 화면 위의 '로그인 다시 확인'을 누른 뒤 다시 시도해 주세요."
+      );
+      return;
+    }
     // 데모는 로그인한 것처럼 보이지만 접수 요청이 막혀 있어 비로그인으로 다룬다.
     if (!isLoggedIn || isDemo) {
       setIsLoginOpen(true);
@@ -150,7 +193,7 @@ const useDonationFlow = () => {
     }
     setSubmitError("");
     setStep("pay");
-  }, [isPayRequested, isAuthPending, isLoggedIn, isDemo, errors]);
+  }, [isPayRequested, isAuthPending, isAuthError, isLoggedIn, isDemo, errors]);
 
   const backToForm = () => {
     setSubmitError("");
@@ -190,7 +233,6 @@ const useDonationFlow = () => {
   const closeLogin = useCallback(() => setIsLoginOpen(false), []);
 
   const login = () => {
-    saveDraft({ step, values });
     startDiscordLoginFrom("/donation");
   };
 

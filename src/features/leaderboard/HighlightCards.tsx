@@ -1,10 +1,12 @@
 import Link from "next/link";
+import LoadError from "@/components/ui/LoadError";
 import { HighlightCategory, Highlights } from "@/data/types/leaderboard";
 
 interface Props {
   highlights: Highlights | undefined;
   isLoading: boolean;
   isError: boolean;
+  onRetry: () => void;
 }
 
 const CATEGORIES: { key: HighlightCategory; label: string }[] = [
@@ -29,9 +31,9 @@ const shortDate = (date: string) => {
   return `${m}월 ${d}일`;
 };
 
-const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
+const HighlightCards = ({ highlights, isLoading, isError, onRetry }: Props) => {
   if (isError) {
-    return <p className="mt-3.5 py-8 text-center text-sm text-redText">불러오지 못했어요</p>;
+    return <LoadError message="명장면을 불러오지 못했어요" onRetry={onRetry} />;
   }
   if (isLoading || !highlights) {
     return (

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CompetitionDetail } from "@/data/types/competition";
 import { getCompetitionDetail } from "@/services/competition";
+import { isApiError } from "@/services/apiError";
 import { STALE_TIME } from "@/constants/staleTime";
 
 /**
@@ -8,7 +9,7 @@ import { STALE_TIME } from "@/constants/staleTime";
  * @param guildId Base64 인코딩된 길드 ID
  */
 const useCompetitionDetail = (guildId: string, competitionId: number | null) => {
-  const { data, isError, isLoading, refetch } = useQuery<CompetitionDetail>({
+  const { data, isLoadingError, error, isLoading, refetch } = useQuery<CompetitionDetail>({
     queryKey: ["competitionDetail", guildId, competitionId],
     queryFn: () => getCompetitionDetail(guildId, competitionId as number),
     enabled: !!guildId && competitionId !== null,
@@ -17,8 +18,8 @@ const useCompetitionDetail = (guildId: string, competitionId: number | null) => 
 
   return {
     competition: data ?? null,
-    isError,
-    status: data?.status,
+    /** 없는 대회(404)는 조회 실패로 치지 않는다. */
+    isLoadFailed: isLoadingError && !(isApiError(error) && error.status === 404),
     isLoading,
     refetch,
   };

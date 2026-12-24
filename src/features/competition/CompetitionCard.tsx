@@ -56,7 +56,9 @@ const CompetitionCard = ({ competition, isManager }: Props) => {
 
       <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[17px] font-semibold text-primary1">{competition.name}</span>
+          <span className="min-w-0 break-words text-[17px] font-semibold text-primary1">
+            {competition.name}
+          </span>
           <span
             className={`rounded px-2 py-0.5 text-[11px] font-semibold ${status.textClass} ${status.bgClass}`}
           >

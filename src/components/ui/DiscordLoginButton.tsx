@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { FaDiscord } from "react-icons/fa";
+import { confirmLeave } from "@/hooks/common/useLeaveWarning";
 import useClickOutside from "@/hooks/common/useClickOutside";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import { canManageGuild } from "@/data/types/guildMember";
@@ -138,8 +139,16 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
-  const { currentRole, avatar, guilds, guildId, handleGuildChange, canUploadReplay } =
-    useGuildManagement();
+  const {
+    currentRole,
+    avatar,
+    guilds,
+    guildId,
+    handleGuildChange,
+    canUploadReplay,
+    isAuthError,
+    retryAuth,
+  } = useGuildManagement();
   // 클랜이 하나뿐이면 고를 게 없으니 클랜 전환과 현재 클랜 표시를 모두 숨긴다.
   const canSwitchClan = guilds.length > 1;
   const currentClanName = guilds.find((guild) => guild.id === guildId)?.name ?? "";
@@ -200,8 +209,21 @@ const DiscordLoginButton = ({ onClick, username }: DiscordLoginButtonProps) => {
 
   const navigate = (path: string) => {
     closeMenu();
-    router.push(path);
+    if (confirmLeave()) router.push(path);
   };
+
+  if (!username && isAuthError) {
+    return (
+      <button
+        type="button"
+        onClick={retryAuth}
+        title="로그인 상태를 확인하지 못했습니다"
+        className="flex h-10 items-center whitespace-nowrap rounded-lg border border-surface-chipBorder bg-surface-card px-3 text-[13px] text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
+      >
+        로그인 다시 확인
+      </button>
+    );
+  }
 
   return (
     <div

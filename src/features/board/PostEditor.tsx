@@ -9,6 +9,8 @@ import {
   POST_CONTENT_MAX,
   POST_TITLE_MAX,
 } from "@/data/types/post";
+import useExpiryDraft from "@/hooks/auth/useExpiryDraft";
+import useLeaveWarning from "@/hooks/common/useLeaveWarning";
 import usePostMutations from "@/hooks/post/usePostMutations";
 import useImageUpload, { imageFilesOf } from "@/hooks/post/useImageUpload";
 import { useBoardToast } from "@/features/board/BoardToast";
@@ -55,7 +57,7 @@ const fieldBorder = (error?: string) =>
 const labelClass = "mb-1.5 block text-[13px] text-landing-bodySecondary";
 const errorClass = "mt-1 text-[12.5px] text-board-dangerText";
 const inputClass =
-  "w-full rounded border bg-surface-field px-2.5 text-sm text-board-heading placeholder:text-board-faint";
+  "w-full rounded border bg-surface-field px-2.5 text-base text-board-heading placeholder:text-board-faint";
 
 type ContentView = "edit" | "preview" | "split";
 
@@ -101,6 +103,16 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
   );
   const uploading = uploadingCount > 0;
   const titleLength = form.title.trim().length;
+
+  const hasUnsaved =
+    !create.isSuccess && !remove.isSuccess && (post ? dirty : !!(form.title || form.content));
+  useLeaveWarning(hasUnsaved || uploading);
+  useExpiryDraft({
+    name: `post:${post?.id ?? "new"}`,
+    values: form,
+    isDirty: hasUnsaved,
+    onRestore: setForm,
+  });
 
   const setField =
     (key: keyof PostForm) =>
@@ -240,7 +252,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                 id="post-category"
                 value={form.category}
                 onChange={setField("category")}
-                className={`${inputClass} h-10 border-surface-chipBorder [color-scheme:dark]`}
+                className={`${inputClass} h-10 md:text-sm border-surface-chipBorder [color-scheme:dark]`}
               >
                 {POST_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
@@ -271,7 +283,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
               maxLength={POST_TITLE_MAX}
               value={form.title}
               onChange={setField("title")}
-              className={`${inputClass} h-[42px] px-3 text-[15px] ${fieldBorder(errors.title)}`}
+              className={`${inputClass} h-[42px] px-3 md:text-[15px] ${fieldBorder(errors.title)}`}
             />
           </label>
           {errors.title && (
@@ -331,7 +343,7 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
                   onPaste={handleContentPaste}
                   onDragOver={handleContentDragOver}
                   onDrop={handleContentDrop}
-                  className={`block min-h-[380px] w-full resize-y rounded border bg-surface-field px-3.5 py-3 font-mono text-sm leading-[1.7] text-board-subheading ${fieldBorder(
+                  className={`block min-h-[380px] w-full resize-y rounded border bg-surface-field px-3.5 py-3 font-mono text-base leading-[1.7] md:text-sm text-board-subheading ${fieldBorder(
                     errors.content
                   )}`}
                 />

@@ -4,7 +4,9 @@ import { getPosts } from "@/services/post";
 import { STALE_TIME } from "@/constants/staleTime";
 
 const usePostList = (query: PostListQuery, enabled = true) => {
-  const { data, isError, isLoading, isPlaceholderData } = useQuery<PostPage<PostListItem>>({
+  const { data, isLoadingError, isLoading, isPlaceholderData, refetch } = useQuery<
+    PostPage<PostListItem>
+  >({
     queryKey: ["post", "list", query],
     queryFn: () => getPosts(query),
     enabled,
@@ -17,9 +19,10 @@ const usePostList = (query: PostListQuery, enabled = true) => {
     posts: data?.items ?? [],
     totalCount: data?.totalCount ?? 0,
     totalPages: data?.totalPages ?? 0,
-    isError,
+    isLoadingError,
     isLoading,
     isPlaceholderData,
+    refetch,
   };
 };
 

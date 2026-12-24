@@ -1,4 +1,5 @@
 import { PostCategory, POST_CATEGORY_LABEL } from "@/data/types/post";
+import parsePositiveInt from "@/utils/parsePositiveInt";
 
 export type BoardTab = PostCategory | "all";
 
@@ -47,11 +48,6 @@ export const parseBoardTab = (value: unknown): BoardTab =>
   typeof value === "string" && BOARD_TABS.some((tab) => tab.key === value)
     ? (value as BoardTab)
     : "all";
-
-const parsePositiveInt = (value: unknown): number | null => {
-  const n = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : NaN;
-  return Number.isSafeInteger(n) && n >= 1 ? n : null;
-};
 
 export const parsePage = (value: unknown): number => parsePositiveInt(value) ?? 1;
 

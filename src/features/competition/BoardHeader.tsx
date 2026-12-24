@@ -67,7 +67,9 @@ const BoardHeader = ({
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xl font-semibold text-primary1">{competition.name}</span>
+          <span className="min-w-0 break-words text-xl font-semibold text-primary1">
+            {competition.name}
+          </span>
           <span
             className={`rounded px-2 py-0.5 text-[11px] font-semibold ${status.textClass} ${status.bgClass}`}
           >
