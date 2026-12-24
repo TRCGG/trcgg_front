@@ -20,6 +20,8 @@ interface Props {
   isDisabled?: (position: Position) => boolean;
   /** 640px 미만에서 라인 이름을 빼고 아이콘 아래 비중만 적어 한 줄에 다 보이게 한다 */
   iconOnlyOnMobile?: boolean;
+  /** 비중을 적지 않는 화면에서 640px 미만 높이를 옆의 PeriodFilter(42px)와 맞춘다 */
+  compactOnMobile?: boolean;
 }
 
 const positions: Array<{ label: string; value: Position; icon: StaticImageData | null }> = [
@@ -38,6 +40,7 @@ const PositionFilter = ({
   share,
   isDisabled,
   iconOnlyOnMobile = false,
+  compactOnMobile = false,
 }: Props) => {
   return (
     <div
@@ -66,9 +69,9 @@ const PositionFilter = ({
             onClick={() => onSelectPosition(position.value)}
             className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-[13px] ${
               iconOnlyOnMobile
-                ? "max-sm:h-11 max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-0.5 max-sm:px-0"
+                ? "max-sm:min-w-0 max-sm:flex-1 max-sm:flex-col max-sm:justify-center max-sm:gap-0.5 max-sm:px-0"
                 : ""
-            } transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText disabled:cursor-not-allowed disabled:opacity-35 ${stateClass}`}
+            } ${iconOnlyOnMobile && !compactOnMobile ? "max-sm:h-11" : ""} transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blueText disabled:cursor-not-allowed disabled:opacity-35 ${stateClass}`}
           >
             {position.icon && (
               <Image

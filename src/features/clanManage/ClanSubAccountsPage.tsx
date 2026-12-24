@@ -256,7 +256,7 @@ const ClanSubAccountsPage = () => {
           key={k}
           aria-pressed={active}
           onClick={() => setSelectedKey(k)}
-          className={`${inPage ? "flex" : "hidden md:flex"} h-[52px] w-full items-center gap-2.5 border-t border-surface-rowLine px-5 text-left transition-colors first:border-t-0 ${
+          className={`${inPage ? "flex" : "hidden lg:flex"} h-[52px] w-full items-center gap-2.5 border-t border-surface-rowLine px-5 text-left transition-colors first:border-t-0 ${
             active ? "bg-surface-accentBg" : "hover:bg-surface-hoverBg"
           }`}
         >
@@ -305,7 +305,7 @@ const ClanSubAccountsPage = () => {
             부계정 추가
           </h3>
           <div className="flex gap-2">
-            <div ref={draftRef} className="relative flex-1">
+            <div ref={draftRef} className="relative min-w-0 flex-1">
               <label
                 htmlFor="sub-account-draft"
                 className="flex h-11 items-center gap-2 rounded-lg border border-surface-chipBorder bg-surface-field px-3.5 focus-within:border-surface-hoverBorder"
@@ -365,8 +365,9 @@ const ClanSubAccountsPage = () => {
               type="button"
               disabled={isAdding}
               aria-busy={isAdding}
+              aria-label="연결"
               onClick={handleAdd}
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-surface-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-surface-accentHover disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-surface-accent text-sm sm:w-auto sm:px-5 font-semibold text-white transition-colors hover:bg-surface-accentHover disabled:opacity-50"
             >
               {isAdding ? (
                 <ButtonSpinner />
@@ -383,7 +384,7 @@ const ClanSubAccountsPage = () => {
                   <path d="M12 5v14M5 12h14" />
                 </svg>
               )}
-              연결
+              <span className="hidden sm:inline">연결</span>
             </button>
           </div>
           <p className="mt-2 text-xs leading-[1.6] text-surface-muted">
@@ -449,8 +450,8 @@ const ClanSubAccountsPage = () => {
     <>
       <ClanErrorBanner message={errorMsg} />
 
-      <div className="flex flex-col items-stretch gap-4 md:flex-row">
-        <ClanCard className="flex w-full shrink-0 flex-col overflow-hidden md:w-[320px]">
+      <div className="flex flex-col items-stretch gap-4 lg:flex-row">
+        <ClanCard className="flex w-full shrink-0 flex-col overflow-hidden lg:w-[320px]">
           <div className="flex items-center justify-between px-5 pb-3 pt-5">
             <h2 className="text-[15px] font-semibold text-surface-heading">본계정</h2>
             <span className="text-xs tabular-nums text-surface-muted">{mains.length}명</span>
@@ -493,10 +494,10 @@ const ClanSubAccountsPage = () => {
               placeholder="본계정 닉네임 검색"
             />
           </div>
-          <div className="flex-1 overflow-y-auto border-t border-surface-rowLine md:max-h-[520px]">
+          <div className="flex-1 overflow-y-auto border-t border-surface-rowLine lg:max-h-[520px]">
             {renderMainList()}
           </div>
-          <div className="flex justify-end border-t border-surface-rowLine px-5 py-3 md:hidden">
+          <div className="flex justify-end border-t border-surface-rowLine px-5 py-3 lg:hidden">
             <ClanPagination page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>
         </ClanCard>

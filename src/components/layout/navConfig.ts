@@ -37,10 +37,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "통계",
-    href: "/champion",
+    href: "/user",
     children: [
-      { href: "/champion", label: "챔피언 분석" },
       { href: "/user", label: "유저 분석" },
+      { href: "/champion", label: "챔피언 분석" },
     ],
   },
   {

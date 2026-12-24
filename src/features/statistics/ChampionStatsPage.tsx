@@ -120,6 +120,7 @@ const ChampionStatsPage = () => {
             selectedPosition={selectedPosition}
             onSelectPosition={setSelectedPosition}
             iconOnlyOnMobile
+            compactOnMobile
           />
         </div>
 
