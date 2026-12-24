@@ -47,7 +47,7 @@
 
 ### 요구 사항
 
-- Node.js 18.18 이상 — `@typescript-eslint`와 husky가 요구합니다
+- Node.js 22.19 이상 — E2E 서버로 쓰는 wrangler가 요구합니다
 - 백엔드 API 서버 — 로그인과 데이터 조회 모두 백엔드가 필요합니다
 
 ### 설치와 실행
@@ -75,41 +75,95 @@ npm run dev             # http://localhost:3000
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog 프로젝트 API 키(`phc_...`) |
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog 수집 주소. 비우면 US 리전(`https://us.i.posthog.com`)을 씁니다 |
 
-로컬에서 dev API를 쓰려면 `.env.local`에 `NEXT_PUBLIC_API_BASE_URL=http://localhost:3000`과 `API_PROXY_TARGET=https://dev-api.gmok.kr`을 넣습니다.
+로컬에서 dev API를 쓰려면 `.env.local`에 `NEXT_PUBLIC_API_BASE_URL=http://localhost:3000`과 `API_PROXY_TARGET=https://dev-api.gmok.kr`을 넣습니다. 이 설정은 `npm run dev`에서만 동작합니다. `npm start`는 `/api` 요청을 넘겨주지 않으므로, 빌드 결과를 확인할 때는 `NEXT_PUBLIC_API_BASE_URL`에 실제 API 주소를 넣고 다시 빌드합니다.
 
 ## 스크립트
 
 ```bash
-npm run dev      # 개발 서버
-npm run build    # 프로덕션 빌드
-npm start        # 빌드 결과 실행
-npm run lint     # ESLint
-npm run format   # Prettier
+npm run dev          # 개발 서버
+npm run build        # 배포용 정적 파일을 out/에 생성
+npm run build:static # build와 같음 (Cloudflare 빌드 명령)
+npm start            # 빌드 결과(out/)를 Cloudflare 로컬 서버로 실행
+npm run lint         # ESLint
+npm run format       # Prettier
+npm test             # 단위 테스트 (Jest)
+npm run test:watch   # 단위 테스트를 파일 변경마다 다시 실행
+npm run test:e2e     # E2E 테스트 (Playwright, API mock)
+npm run test:e2e:ui  # E2E 테스트를 Playwright UI 모드로 실행
 ```
 
 커밋 시 husky pre-commit 훅이 `npm run build && npm run lint`를 실행합니다. 타입 오류나 lint
-오류가 있으면 커밋이 막힙니다.
+오류가 있으면 커밋이 막힙니다. 테스트는 훅에서 돌지 않고, PR을 올리면
+GitHub Actions(`.github/workflows/test.yml`)가 단위 테스트와 E2E를 돌립니다.
+
+## 테스트
+
+### 단위 테스트 (Jest)
+
+`*.test.ts(x)` 파일을 대상 파일 옆에 둡니다. 환경은 jsdom이고 시간대는 `Asia/Seoul`로 고정돼
+있습니다. 컴포넌트와 훅은 Testing Library로 테스트합니다. 여러 테스트가 함께 쓰는
+모집 데이터와 React Query 래퍼는 `src/testUtils/`에 있고, 모집 데이터는 E2E도 씁니다.
+
+### E2E 테스트 (Playwright)
+
+처음 한 번 브라우저를 설치합니다.
+
+```bash
+npx playwright install chromium
+```
+
+`e2e/*.spec.ts`가 `page.route`로 만든 가짜 응답으로 화면 흐름을 확인합니다. 먼저 빌드한
+결과(`out/`)를 Cloudflare 로컬 서버(wrangler)로 `localhost:3100`에 직접 띄우므로 `npm run dev`가 없어도 됩니다. `.next`를 같이 쓰므로 같은 폴더의
+`npm run dev`나 `npm run build`와 동시에 돌리지 않습니다. 실패한 테스트의 trace와 리포트는
+`test-results/`, `playwright-report/`에 남습니다(`npx playwright show-report`).
+
+- 코드를 고친 뒤에는 E2E를 다시 실행해야 반영됩니다. UI 모드도 껐다가 다시 켭니다
+- E2E가 만든 빌드는 실제 API에 연결되지 않습니다. `npm start`를 쓰려면 `npm run build`를 다시 합니다
+- `test`와 `expect`는 `@playwright/test`가 아니라 `e2e/fixtures.ts`에서 가져옵니다
+- 등록하지 않은 `/api/**` 요청은 모두 404로 끝나 실제 서버로 새지 않습니다. 필요한 API만
+  `page.route(path("/api/..."), ...)`로 등록하고 응답은 `envelope(data)`로 감쌉니다
+- 로그인 상태는 `test.use({ auth: "member" })`로 바꿉니다. `guest`(기본)·`member`·`noGuild`가 있고,
+  클랜 역할은 `guildRole`로 정합니다
 
 ## 기술 스택
 
-- **Next.js 12** (Pages Router) · **React 18** · TypeScript
+- **Next.js 16** (App Router, 정적 export) · **React 19** · TypeScript
 - **TanStack Query v5** + **axios**
 - **PostHog** — 제품 분석. 이벤트 이름과 호출은 `src/utils/analytics.ts`에 모아 둡니다
 - **Tailwind CSS** — 색상 토큰은 `src/styles/colors.js` 한 곳에서 관리합니다
+- **Jest** + **Testing Library** — 단위 테스트
+- **Playwright** — E2E 테스트
 
 ## 구조
 
 ```
 src/
+├── app/          # 라우트 (제목·색인 설정·레이아웃만 두고 본문은 features에서 가져온다)
 ├── components/   # 범용 UI (layout, form, modal, ui)
-├── features/     # 도메인 단위 컴포넌트
-├── pages/        # 라우트
+├── features/     # 도메인 단위 컴포넌트, 페이지 본문(*Page.tsx)
 ├── services/     # API 레이어
-├── hooks/        # React Query 훅
+├── hooks/        # React Query 훅, 주소·이동 훅(navigation/)
 ├── data/types/   # 타입 정의
 ├── utils/        # 유틸리티
 └── styles/       # 전역 CSS, 색상 팔레트
 ```
+
+### 라우트와 정적 배포
+
+`npm run build`가 페이지마다 HTML을 만들고 Cloudflare가 그 파일을 그대로 내려줍니다. 실행 중인
+Next.js 서버는 없습니다. 모든 페이지에 공통인 태그는 `src/app/layout.tsx`에, 헤더·푸터와
+React Query 설정은 `src/app/providers.tsx`에 있습니다.
+
+`/recruits/[recruitId]` 같은 동적 주소는 빌드할 때 값을 알 수 없어 `_`를 넣은 파일 하나만 만들고,
+`public/_redirects`가 실제 주소를 그 파일로 연결합니다. 동적 주소를 새로 만들 때는 다음을 함께 고칩니다.
+
+1. `page.tsx`에 `generateStaticParams`를 두고 값을 `_`로 돌려줍니다
+2. `public/_redirects`에 화면, 이동용 데이터(`.txt`), 미리 받기(`__next.*`) 규칙을 추가합니다
+3. `e2e/routes.spec.ts`의 주소 목록에 추가합니다
+
+같은 자리에 있는 고정 주소(`/recruits/new` 등)와 목록 페이지의 미리 받기 파일(`/recruits/__next.*`)은
+동적 규칙에 걸리므로, 그보다 위에 자기 자신으로 보내는 규칙을 둡니다. 개발 서버는 이 규칙을 쓰지
+않으므로 `npm run build` 뒤 `npm start`로 확인합니다.
 
 ### API 레이어
 

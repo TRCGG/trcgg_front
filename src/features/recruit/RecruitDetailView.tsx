@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { ReactNode, useState } from "react";
 import Toast from "@/components/ui/Toast";
 import { TierEmblem } from "@/features/matchHistory/SoloRankPanel";
@@ -270,8 +270,8 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
           text={applyBlockReason(listItem) ?? ""}
           action={
             applyBlock === "riot-link-required" && (
-              <Link href={RIOT_LINK_PATH}>
-                <a className={buttonClass("primary", "sm")}>라이엇 계정 연동</a>
+              <Link href={RIOT_LINK_PATH} className={buttonClass("primary", "sm")}>
+                라이엇 계정 연동
               </Link>
             )
           }
@@ -387,8 +387,8 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
         aria-label="현재 위치"
         className="flex items-center gap-1.5 text-[12.5px] text-surface-muted"
       >
-        <Link href={recruitListPath()}>
-          <a className="shrink-0 hover:text-surface-heading">게임모집</a>
+        <Link href={recruitListPath()} className="shrink-0 hover:text-surface-heading">
+          게임모집
         </Link>
         <Chevron className="-rotate-90" />
         <span className="truncate text-surface-subtle">{detail.title}</span>
@@ -409,8 +409,8 @@ const RecruitDetailView = ({ guildId, detail }: Props) => {
           {detail.me.canEdit && (
             <>
               {!detail.isClosed && (
-                <Link href={`/recruits/${detail.id}/edit`}>
-                  <a className={buttonClass("ghost", "sm")}>수정</a>
+                <Link href={`/recruits/${detail.id}/edit`} className={buttonClass("ghost", "sm")}>
+                  수정
                 </Link>
               )}
               <button

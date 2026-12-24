@@ -8,13 +8,24 @@ yarn.lock
 pnpm-lock.yaml
 
 # Next.js build output
+next-env.d.ts
 .next/
 out/
 build/
 
+# Cloudflare 로컬 서버(wrangler) 상태
+.wrangler/
+
 # TypeScript build output
 dist/
 *.tsbuildinfo
+
+# Test coverage output
+coverage/
+
+# Playwright output
+test-results/
+playwright-report/
 
 # Env files
 .env

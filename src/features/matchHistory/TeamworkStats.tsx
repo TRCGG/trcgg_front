@@ -1,4 +1,4 @@
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { SynergyStats } from "@/data/types/record";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { getWinRateColor } from "@/utils/statColors";

@@ -1,3 +1,5 @@
+"use client";
+
 import useDonationFlow from "@/hooks/donation/useDonationFlow";
 import DonationSteps from "@/features/donation/DonationSteps";
 import DonationInfoStep from "@/features/donation/DonationInfoStep";

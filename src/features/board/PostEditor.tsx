@@ -1,6 +1,6 @@
 import { ChangeEvent, ClipboardEvent, DragEvent, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import {
   AdminPostDetail,
   PostCategory,
@@ -202,11 +202,11 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
 
   return (
     <div className="mx-auto max-w-[900px]">
-      <Link href={listHref}>
-        <a className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-board-meta hover:text-primary1">
-          <span aria-hidden="true">←</span>
-          관리 목록으로
-        </a>
+      <Link
+        href={listHref}
+        className="mb-5 inline-flex items-center gap-1.5 text-[13px] text-board-meta hover:text-primary1"
+      >
+        <span aria-hidden="true">←</span>관리 목록으로
       </Link>
       <div className="mb-[22px] flex flex-wrap items-baseline gap-2.5">
         <h1 className="text-[22px] font-bold tracking-[-0.4px] text-board-heading sm:text-[26px]">
@@ -221,10 +221,11 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
             >
               {POST_STATUS_LABEL[getPostStatus(post)]}
             </span>
-            <Link href={`/board/${post.id}`}>
-              <a className="ml-1 text-[13px] text-landing-bodySecondary underline underline-offset-[3px]">
-                사용자 화면에서 보기
-              </a>
+            <Link
+              href={`/board/${post.id}`}
+              className="ml-1 text-[13px] text-landing-bodySecondary underline underline-offset-[3px]"
+            >
+              사용자 화면에서 보기
             </Link>
           </>
         )}
@@ -394,8 +395,8 @@ const PostEditor = ({ post, initialCategory = "devlog", listHref }: PostEditorPr
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={listHref}>
-              <a className={`${BTN_CANCEL} px-4 py-[9px]`}>취소</a>
+            <Link href={listHref} className={`${BTN_CANCEL} px-4 py-[9px]`}>
+              취소
             </Link>
             {post ? (
               <>

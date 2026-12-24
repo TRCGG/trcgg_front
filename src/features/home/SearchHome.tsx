@@ -27,7 +27,7 @@ const SearchHome = () => {
 
   return (
     <>
-      {/* `/`는 비로그인 시 소개 화면이라 _app이 공용 여백·푸터를 주지 않는다. 여기서 직접 붙인다. */}
+      {/* `/`는 비로그인 시 소개 화면이라 app/providers.tsx가 공용 여백·푸터를 주지 않는다. 여기서 직접 붙인다. */}
       <div>
         {/* 화면 높이에 비례해 위아래를 띄워, 큰 화면에서도 검색 영역이 위로 몰리지 않게 한다. */}
         <main className="mx-auto flex w-full max-w-[672px] flex-col items-center px-4 pb-[max(72px,12vh)] pt-[max(40px,8vh)] md:pb-[max(112px,12vh)] md:pt-[max(72px,12vh)]">

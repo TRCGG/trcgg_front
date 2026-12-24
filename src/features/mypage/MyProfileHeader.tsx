@@ -65,7 +65,7 @@ const RiotChip = ({
 }: Pick<Props, "notify"> & {
   riotLink: RiotLinkView;
   highlighted: boolean;
-  linkRef: RefObject<HTMLAnchorElement>;
+  linkRef: RefObject<HTMLAnchorElement | null>;
 }) => {
   const { riotName, riotTag } = riotLink;
   const [isCopying, setIsCopying] = useState(false);
@@ -92,20 +92,19 @@ const RiotChip = ({
     >
       {/* 코치마크가 같은 말을 하는 동안에는 툴팁을 띄우지 않는다. */}
       <Tooltip content={highlighted ? null : "내 전적 보기"} compact>
-        <Link href={summonerPath(riotName, riotTag)}>
-          <a
-            ref={linkRef}
-            className={`inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors ${CHIP_HOVER[highlighted ? "highlighted" : "normal"]}`}
-          >
-            <RiotCircleBadge />
-            <span>
-              <span className="font-medium text-surface-heading">{riotName}</span>
-              <span className="ml-1 text-surface-muted">#{riotTag}</span>
-            </span>
-            <span className={highlighted ? "text-surface-accentText" : undefined}>
-              <ChevronIcon size={12} />
-            </span>
-          </a>
+        <Link
+          href={summonerPath(riotName, riotTag)}
+          ref={linkRef}
+          className={`inline-flex h-[30px] items-center gap-2 rounded-full pl-1.5 pr-1.5 text-surface-muted transition-colors ${CHIP_HOVER[highlighted ? "highlighted" : "normal"]}`}
+        >
+          <RiotCircleBadge />
+          <span>
+            <span className="font-medium text-surface-heading">{riotName}</span>
+            <span className="ml-1 text-surface-muted">#{riotTag}</span>
+          </span>
+          <span className={highlighted ? "text-surface-accentText" : undefined}>
+            <ChevronIcon size={12} />
+          </span>
         </Link>
       </Tooltip>
       <span
@@ -130,7 +129,7 @@ const RiotChipCoachMark = ({
   returnFocusRef,
 }: {
   onClose: () => void;
-  returnFocusRef: RefObject<HTMLAnchorElement>;
+  returnFocusRef: RefObject<HTMLAnchorElement | null>;
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -208,17 +207,18 @@ const LinkIcon = () => (
 );
 
 const RiotLinkButton = () => (
-  <Link href={RIOT_LINK_PATH}>
-    <a className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-accent px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-6px_theme(colors.surface.accent/0.7)] transition-[background-color,box-shadow,transform] hover:bg-surface-accentHover hover:shadow-[0_10px_28px_-6px_theme(colors.surface.accent/0.9)] active:scale-[0.97] max-md:w-full">
-      <LinkIcon />
-      라이엇 계정 연동하기
-      <span
-        aria-hidden="true"
-        className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-      >
-        ›
-      </span>
-    </a>
+  <Link
+    href={RIOT_LINK_PATH}
+    className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-surface-accent px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-6px_theme(colors.surface.accent/0.7)] transition-[background-color,box-shadow,transform] hover:bg-surface-accentHover hover:shadow-[0_10px_28px_-6px_theme(colors.surface.accent/0.9)] active:scale-[0.97] max-md:w-full"
+  >
+    <LinkIcon />
+    라이엇 계정 연동하기
+    <span
+      aria-hidden="true"
+      className="transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+    >
+      ›
+    </span>
   </Link>
 );
 
@@ -303,10 +303,11 @@ const MyProfileHeader = ({
                   highlighted={isCoachMarkOpen}
                   linkRef={chipLinkRef}
                 />
-                <Link href={RIOT_LINK_PATH}>
-                  <a className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] text-surface-muted transition-colors hover:bg-surface-hoverBg hover:text-surface-heading">
-                    변경
-                  </a>
+                <Link
+                  href={RIOT_LINK_PATH}
+                  className="inline-flex h-8 items-center rounded-full px-2.5 text-[13px] text-surface-muted transition-colors hover:bg-surface-hoverBg hover:text-surface-heading"
+                >
+                  변경
                 </Link>
               </>
             ) : (

@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 import useDemo from "@/hooks/demo/useDemo";
+import { onRouteChange } from "@/hooks/navigation/routeEvents";
 import { identifyUser, initAnalytics, setDemoProperty, trackPageview } from "@/utils/analytics";
 
 const AnalyticsTracker = () => {
-  const router = useRouter();
   const { userId, isAuthPending } = useGuildManagement();
   const { isDemo } = useDemo();
   const [ready, setReady] = useState(false);
@@ -28,11 +27,8 @@ const AnalyticsTracker = () => {
   useEffect(() => {
     if (!ready) return undefined;
     trackPageview();
-    router.events.on("routeChangeComplete", trackPageview);
-    return () => {
-      router.events.off("routeChangeComplete", trackPageview);
-    };
-  }, [ready, router.events]);
+    return onRouteChange(trackPageview);
+  }, [ready]);
 
   return null;
 };

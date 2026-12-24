@@ -65,10 +65,13 @@ const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
             <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-surface-card from-35% to-transparent" />
             {top && (
               // 카드 전체를 누를 수 있게 덮는다. 같은 곳으로 가는 이름 링크가 있어 탭 순서·스크린리더에서는 뺀다.
-              <Link href={summonerHref(top.riotName, top.riotNameTag)}>
-                <a aria-hidden="true" tabIndex={-1} className="absolute inset-0">
-                  <span className="sr-only">{top.riotName} 전적 보기</span>
-                </a>
+              <Link
+                href={summonerHref(top.riotName, top.riotNameTag)}
+                aria-hidden="true"
+                tabIndex={-1}
+                className="absolute inset-0"
+              >
+                <span className="sr-only">{top.riotName} 전적 보기</span>
               </Link>
             )}
             <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex flex-col gap-0.5">
@@ -79,13 +82,12 @@ const HighlightCards = ({ highlights, isLoading, isError }: Props) => {
               {top ? (
                 <>
                   <div className="flex items-baseline gap-1 min-w-0 whitespace-nowrap">
-                    <Link href={summonerHref(top.riotName, top.riotNameTag)} passHref>
-                      <a
-                        title={`${top.riotName}#${top.riotNameTag} 전적 보기`}
-                        className="pointer-events-auto min-w-0 truncate text-xs font-semibold text-surface-heading transition-colors hover:text-blueText"
-                      >
-                        {top.riotName}
-                      </a>
+                    <Link
+                      href={summonerHref(top.riotName, top.riotNameTag)}
+                      title={`${top.riotName}#${top.riotNameTag} 전적 보기`}
+                      className="pointer-events-auto min-w-0 truncate text-xs font-semibold text-surface-heading transition-colors hover:text-blueText"
+                    >
+                      {top.riotName}
                     </Link>
                     {entries.length > 1 && (
                       <span className="shrink-0 text-[11px] text-surface-muted">

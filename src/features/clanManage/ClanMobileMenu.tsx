@@ -37,17 +37,17 @@ const ClanMobileMenu = ({ activePath }: Props) => {
             {CLAN_MENUS.map((menu) => {
               const active = activePath === menu.href;
               return (
-                <Link key={menu.href} href={menu.href}>
-                  <a
-                    aria-current={active ? "page" : undefined}
-                    className={`inline-flex h-9 items-center whitespace-nowrap rounded-full border px-4 text-[13px] transition-colors ${
-                      active
-                        ? "border-surface-accent bg-surface-accentBg font-semibold text-surface-heading"
-                        : "border-surface-chipBorder text-surface-subtle"
-                    }`}
-                  >
-                    {menu.label}
-                  </a>
+                <Link
+                  key={menu.href}
+                  href={menu.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex h-9 items-center whitespace-nowrap rounded-full border px-4 text-[13px] transition-colors ${
+                    active
+                      ? "border-surface-accent bg-surface-accentBg font-semibold text-surface-heading"
+                      : "border-surface-chipBorder text-surface-subtle"
+                  }`}
+                >
+                  {menu.label}
                 </Link>
               );
             })}

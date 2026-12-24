@@ -35,8 +35,8 @@ const FooterLinkItem = ({ href, label, external }: FooterLink) =>
       {label}
     </a>
   ) : (
-    <Link href={href}>
-      <a className={linkClass}>{label}</a>
+    <Link href={href} className={linkClass}>
+      {label}
     </Link>
   );
 
@@ -45,18 +45,16 @@ const Footer = () => (
     <div className="site-container">
       <div className="flex flex-col gap-10 md:flex-row md:justify-between">
         <div className="min-w-0 md:max-w-[680px] md:flex-1">
-          <Link href="/">
-            <a aria-label="GMOK 홈" className="inline-flex">
-              <Wordmark className="h-5 text-primary1" />
-            </a>
+          <Link href="/" aria-label="GMOK 홈" className="inline-flex">
+            <Wordmark className="h-5 text-primary1" />
           </Link>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-board-meta">
             <span>© 2026 GMOK. All rights reserved.</span>
-            <Link href="/privacy">
-              <a className={metaLinkClass}>개인정보처리방침</a>
+            <Link href="/privacy" className={metaLinkClass}>
+              개인정보처리방침
             </Link>
-            <Link href="/terms">
-              <a className={metaLinkClass}>이용약관</a>
+            <Link href="/terms" className={metaLinkClass}>
+              이용약관
             </Link>
           </div>
           {/* 라이엇 개발자 정책이 요구하는 고지 문구라 표현을 바꾸지 않는다. */}

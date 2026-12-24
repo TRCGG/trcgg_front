@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import useRecentDonations from "@/hooks/donation/useRecentDonations";
 import { RecentSkeleton } from "@/features/donation/DonationSkeleton";

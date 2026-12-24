@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import NoIndex from "@/components/layout/NoIndex";
 import useGuildManagement from "@/hooks/auth/useGuildManagement";
 
 const Notice = ({ text }: { text: string }) => (
@@ -25,12 +24,7 @@ const AdminGate = ({ children, loading }: Props) => {
     return <Notice text="게시판 관리 권한이 없습니다." />;
   })();
 
-  return (
-    <>
-      <NoIndex />
-      {body}
-    </>
-  );
+  return body;
 };
 
 export default AdminGate;

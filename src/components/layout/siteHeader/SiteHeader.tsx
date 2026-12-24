@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import Wordmark from "@/components/ui/Wordmark";
-import { useRouter } from "next/router";
+import useCurrentUrl from "@/hooks/navigation/useCurrentUrl";
+import useRoutePath from "@/hooks/navigation/useRoutePath";
 import DiscordLoginButton from "@/components/ui/DiscordLoginButton";
 import LoginHintBubble from "@/components/ui/LoginHintBubble";
 import SiteLiveTag from "@/features/statistics/SiteLiveTag";
@@ -24,12 +25,12 @@ const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText";
 
 /**
- * 모든 페이지가 함께 쓰는 상단 내비게이션(_app에서 한 번 그린다).
+ * 모든 페이지가 함께 쓰는 상단 내비게이션(app/providers.tsx에서 한 번 그린다).
  * 메인 바와 서브탭 바를 형제로 두어야 서브탭 바가 페이지 끝까지 sticky로 붙어 있다.
  */
 const SiteHeader = () => {
-  const router = useRouter();
-  const { pathname } = router;
+  const url = useCurrentUrl();
+  const pathname = useRoutePath();
   const { isLoggedIn, isAuthPending, username, canUploadReplay } = useGuildManagement();
 
   const isHome = pathname === "/";
@@ -70,7 +71,7 @@ const SiteHeader = () => {
 
   useEffect(() => {
     setMobileSearchOpen(false);
-  }, [router.asPath]);
+  }, [url]);
 
   const openSearch = () => {
     window.scrollTo({ top: 0 });
@@ -102,13 +103,12 @@ const SiteHeader = () => {
       >
         <div className="site-container">
           <div className="flex h-14 items-center gap-6 min-[761px]:h-[60px] lg:gap-9">
-            <Link href="/">
-              <a
-                aria-label="GMOK 홈"
-                className={`flex shrink-0 items-center rounded ${FOCUS_RING}`}
-              >
-                <Wordmark className="h-5 text-surface-heading min-[761px]:h-[22px]" />
-              </a>
+            <Link
+              href="/"
+              aria-label="GMOK 홈"
+              className={`flex shrink-0 items-center rounded ${FOCUS_RING}`}
+            >
+              <Wordmark className="h-5 text-surface-heading min-[761px]:h-[22px]" />
             </Link>
             <div className="hidden h-full shrink-0 min-[761px]:block">
               <MainTabs pathname={activePath} />
@@ -133,21 +133,20 @@ const SiteHeader = () => {
                 </>
               )}
               {canUploadReplay && (
-                <Link href="/replay">
-                  <a
-                    aria-current={replayActive ? "page" : undefined}
-                    aria-label="리플레이 업로드"
-                    title="리플레이 업로드"
-                    className={`hidden h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] lg:px-3 font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg min-[761px]:inline-flex ${FOCUS_RING} ${
-                      replayActive
-                        ? "border-surface-hoverBorder bg-surface-hoverBg"
-                        : "border-nav-buttonBorder"
-                    }`}
-                  >
-                    <UploadIcon className="h-4 w-4 text-blueText" />
-                    {/* 업로드는 주로 PC 넓은 화면에서 하므로 좁을 땐 아이콘만 남긴다. */}
-                    <span className="hidden lg:inline">리플레이 업로드</span>
-                  </a>
+                <Link
+                  href="/replay"
+                  aria-current={replayActive ? "page" : undefined}
+                  aria-label="리플레이 업로드"
+                  title="리플레이 업로드"
+                  className={`hidden h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[13px] lg:px-3 font-semibold text-primary1 transition-colors hover:border-surface-hoverBorder hover:bg-surface-hoverBg min-[761px]:inline-flex ${FOCUS_RING} ${
+                    replayActive
+                      ? "border-surface-hoverBorder bg-surface-hoverBg"
+                      : "border-nav-buttonBorder"
+                  }`}
+                >
+                  <UploadIcon className="h-4 w-4 text-blueText" />
+                  {/* 업로드는 주로 PC 넓은 화면에서 하므로 좁을 땐 아이콘만 남긴다. */}
+                  <span className="hidden lg:inline">리플레이 업로드</span>
                 </Link>
               )}
               {(showSearch || canUploadReplay) && (

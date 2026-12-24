@@ -169,24 +169,25 @@ const LinkCta = () => (
       <p className="mt-1 text-[13px] leading-snug text-surface-muted">
         연동하면 내 전적 페이지에 현 시즌 티어와 역대 최고 티어가 표시돼요.
       </p>
-      <Link href={RIOT_LINK_PATH}>
-        <a className="group mt-3 inline-flex h-10 items-center gap-1.5 rounded-xl px-4 bg-surface-accent text-sm font-semibold text-white shadow-[0_8px_22px_-8px_theme(colors.surface.accent/0.8)] transition-[background-color,transform] hover:bg-surface-accentHover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText">
-          라이엇 계정 연동하기
-          <svg
-            aria-hidden="true"
-            width={14}
-            height={14}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-          >
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </a>
+      <Link
+        href={RIOT_LINK_PATH}
+        className="group mt-3 inline-flex h-10 items-center gap-1.5 rounded-xl px-4 bg-surface-accent text-sm font-semibold text-white shadow-[0_8px_22px_-8px_theme(colors.surface.accent/0.8)] transition-[background-color,transform] hover:bg-surface-accentHover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blueText"
+      >
+        라이엇 계정 연동하기
+        <svg
+          aria-hidden="true"
+          width={14}
+          height={14}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+        >
+          <path d="M9 6l6 6-6 6" />
+        </svg>
       </Link>
     </div>
   </div>
