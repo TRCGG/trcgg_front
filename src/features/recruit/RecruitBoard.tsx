@@ -108,7 +108,7 @@ const RecruitBoard = ({ guildId }: { guildId: string }) => {
               onClick={() => setFilter({ type: key })}
               className={`h-11 rounded-full border px-3 sm:h-8 text-[12.5px] font-semibold transition-colors ${FOCUS_RING} ${
                 active
-                  ? "border-surface-heading bg-surface-heading text-page-bg"
+                  ? "border-surface-accent bg-surface-accentBg text-surface-heading"
                   : "border-surface-chipBorder bg-surface-chip text-surface-subtle hover:border-surface-hoverBorder"
               }`}
             >
