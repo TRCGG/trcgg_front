@@ -75,7 +75,7 @@ npm run dev             # http://localhost:3000
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog 프로젝트 API 키(`phc_...`) |
 | `NEXT_PUBLIC_POSTHOG_HOST` | PostHog 수집 주소. 비우면 US 리전(`https://us.i.posthog.com`)을 씁니다 |
 
-로컬에서 dev API를 쓰려면 `.env.local`에 `NEXT_PUBLIC_API_BASE_URL=http://localhost:3000`과 `API_PROXY_TARGET=https://dev-api.gmok.kr`을 넣습니다.
+로컬에서 dev API를 쓰려면 `.env.local`에 `NEXT_PUBLIC_API_BASE_URL=http://localhost:3000`과 `API_PROXY_TARGET=https://dev-api.gmok.kr`을 넣습니다. 이 설정은 `npm run dev`에서만 동작합니다. `npm start`는 `/api` 요청을 넘겨주지 않으므로, 빌드 결과를 확인할 때는 `NEXT_PUBLIC_API_BASE_URL`에 실제 API 주소를 넣고 다시 빌드합니다.
 
 ## 스크립트
 
